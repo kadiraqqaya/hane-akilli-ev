@@ -1,0 +1,70 @@
+---
+import Temel from '../layouts/Temel.astro';
+import Buton from './Buton.astro'; import Ikon from './Ikon.astro';
+import { metin } from '../i18n/index.js';
+const { dil } = Astro.props;
+const t = metin[dil].iletisim, f = t.form;
+const alan = (k: string) => ({ id: k, name: k, class: 'girdi', 'aria-describedby': `${k}-hata` });
+---
+<Temel sayfa="iletisim" {dil}>
+  <section class="sayfa" aria-labelledby="iletisim-baslik">
+    <div class="kap grid">
+      <div class="yazi">
+        <h1 id="iletisim-baslik">{t.baslik}</h1><p>{t.giris}</p>
+        <address><ul>{t.bilgi.map(([i, ad, v, href]) => <li><Ikon ad={i} /><div><span class="kucuk">{ad}</span>{href ? <a href={href}>{v}</a> : <span class="deger">{v}</span>}</div></li>)}</ul></address>
+        <p class="kucuk">{t.saat}</p>
+      </div>
+      <div class="kart">
+        <form novalidate data-hatalar={JSON.stringify(f.hatalar)}>
+          <h2>{f.baslik}</h2>
+          <p class="ozet hata" role="alert" hidden>{f.ozet}</p>
+          <div class="alan tam"><label for="ad">{f.ad}</label><input {...alan('ad')} autocomplete="name" required /><p class="hata" id="ad-hata" hidden></p></div>
+          <div class="alan"><label for="posta">{f.posta}</label><input {...alan('posta')} type="email" autocomplete="email" required /><p class="hata" id="posta-hata" hidden></p></div>
+          <div class="alan"><label for="telefon">{f.telefon} ({f.istege})</label><input {...alan('telefon')} type="tel" autocomplete="tel" /><p class="hata" id="telefon-hata" hidden></p></div>
+          <div class="alan tam"><label for="ev">{f.ev}</label><select {...alan('ev')} required><option value="">{f.evSec}</option>{f.evler.map((e) => <option>{e}</option>)}</select><p class="hata" id="ev-hata" hidden></p></div>
+          <fieldset class="tam"><legend class="etiket">{f.konu}</legend><div class="konular">{f.konular.map((k, i) => <label class="secim"><input type="checkbox" name="konu" value={k} checked={i === 0} />{k}</label>)}</div></fieldset>
+          <div class="alan tam"><label for="mesaj">{f.mesaj}</label><textarea {...alan('mesaj')} placeholder={f.mesajIpucu} required></textarea><p class="hata" id="mesaj-hata" hidden></p></div>
+          <Buton type="submit" class="tam gonder" data-bekle={f.gonderiliyor}>{f.gonder}</Buton>
+          <p class="kucuk ikincil tam">{f.not}</p>
+        </form>
+        <div class="tamam" tabindex="-1" hidden><span><Ikon ad="tamam" boyut={36} /></span><h2>{f.tamam}</h2><p>{f.tamamMetin}</p><Buton tur="ikincil" class="yeniden">{f.yeniden}</Buton></div>
+      </div>
+    </div>
+  </section>
+</Temel>
+<style>
+  .sayfa { background: var(--sabah); padding-block: var(--b4) var(--b8); }
+  .yazi { display: grid; gap: var(--b5); align-content: start; }
+  address { font-style: normal; } address li { display: flex; gap: var(--b4); padding-block: var(--b3); } address :global(svg) { flex: none; margin-top: 2px; }
+  address span, address a { display: block; } address a, .deger { font: var(--govde-guclu); } address a { padding-block: 5px; }
+  .kart { padding: var(--b5) var(--b4); border-radius: var(--r-panel); background: var(--beyaz); }
+  form { display: grid; gap: var(--b5) var(--aralik); } h2 { font: var(--h3); letter-spacing: 0; }
+  .ozet { padding: var(--b3) var(--b4); border-radius: var(--r-kontrol); background: #fbeceb; }
+  fieldset { padding: 0; border: 0; min-width: 0; } .konular { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--b1); }
+  select.girdi { appearance: none; padding-right: 44px; background: var(--beyaz) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316243f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E") right 14px center / 22px no-repeat; }
+  textarea::placeholder { color: var(--pasif-metin); }
+  .tamam { display: grid; gap: var(--b4); justify-items: start; align-content: center; min-height: 420px; } .tamam:focus { outline: none; } .tamam > span { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--lamba); box-shadow: 0 0 0 10px rgb(255 185 46 / 0.28); margin: 10px; }
+  @media (min-width: 640px) { .kart { padding: var(--b6); } form { grid-template-columns: 1fr 1fr; } h2, .ozet, .tam, form :global(.gonder) { grid-column: 1 / -1; } .konular { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1100px) { .sayfa { padding-block: var(--b7) var(--b9); --h1: 600 46px/54px var(--font-baslik); } .yazi { grid-column: 1 / span 5; } .kart { grid-column: 7 / -1; padding: var(--b7) 40px; } }
+</style>
+<script>
+  import { KURALLAR } from '../scripts/dogrula.js';
+  const form = document.querySelector<HTMLFormElement>('.kart form')!, tamam = document.querySelector<HTMLElement>('.tamam')!, ozet = form.querySelector<HTMLElement>('.ozet')!;
+  const hatalar = JSON.parse(form.dataset.hatalar!), gonder = form.querySelector<HTMLButtonElement>('.gonder')!, ilk = gonder.textContent;
+  const el = (k: string) => form.elements.namedItem(k) as HTMLInputElement;
+  const bak = (k: string) => {
+    const iyi = (KURALLAR as any)[k](el(k).value), h = document.getElementById(`${k}-hata`)!;
+    h.hidden = iyi; h.textContent = iyi ? '' : hatalar[k]; iyi ? el(k).removeAttribute('aria-invalid') : el(k).setAttribute('aria-invalid', 'true');
+    return iyi;
+  };
+  const adlar = Object.keys(KURALLAR);
+  adlar.forEach((k) => { el(k).addEventListener('change', () => bak(k)); el(k).addEventListener('input', () => { if (el(k).hasAttribute('aria-invalid')) bak(k); }); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const kotu = adlar.filter((k) => !bak(k)); ozet.hidden = kotu.length === 0;
+    if (kotu.length) return el(kotu[0]).focus();
+    gonder.disabled = true; gonder.textContent = gonder.dataset.bekle!;
+    setTimeout(() => { form.hidden = true; tamam.hidden = false; tamam.focus(); }, 900); // demo: ağ isteği yok
+  });
+  tamam.querySelector('.yeniden')!.addEventListener('click', () => { form.reset(); gonder.disabled = false; gonder.textContent = ilk; tamam.hidden = true; form.hidden = false; el('ad').focus(); });
+</script>

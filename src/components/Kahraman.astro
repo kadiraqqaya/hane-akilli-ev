@@ -1,0 +1,138 @@
+---
+import { Picture } from 'astro:assets';
+import sabah from '../assets/ev/ev-sabah.webp'; import aksam from '../assets/ev/ev-aksam.webp'; import gece from '../assets/ev/ev-gece.webp';
+import { metin, yol } from '../i18n/index.js';
+import { MODES, ROOMS, loadOf } from '../scripts/home-state.js';
+import Buton from './Buton.astro'; import Ikon from './Ikon.astro';
+const { dil } = Astro.props;
+const t = metin[dil].ana;
+const evler = { sabah, aksam, gece };
+const sayi = (n: number, k: number) => n.toLocaleString(dil, { minimumFractionDigits: k, maximumFractionDigits: k });
+const yuzde = (n: number) => (dil === 'tr' ? `%${n}` : `${n}%`);
+---
+<section class="kahraman" aria-labelledby="ana-baslik" data-durumlar={JSON.stringify(t.modlar)}>
+  <div class="kap ust-alan">
+    <div class="yazi">
+      <h1 id="ana-baslik">{t.baslik}</h1>
+      <p>{t.giris}</p>
+      <div class="eylem"><Buton href={yol('iletisim', dil)}>{metin[dil].menu.randevu}</Buton><Buton tur="ikincil" href={yol('enerji', dil)}>{t.enerjiLink}</Buton></div>
+    </div>
+    <div class="sahne">
+      {Object.entries(evler).map(([k, src]) => (
+        <Picture class="kare" src={src} alt={k === 'sabah' ? t.evAlt : ''} data-kare={k} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 940px, 100vw" formats={['avif', 'webp']} loading={k === 'sabah' ? 'eager' : 'lazy'} fetchpriority={k === 'sabah' ? 'high' : 'low'} />
+      ))}
+      <canvas aria-hidden="true"></canvas>
+    </div>
+  </div>
+  <div class="kap">
+    <div class="pano">
+      <fieldset class="modlar"><legend class="gizli">{t.modAd}</legend>
+        {Object.entries(t.modlar).map(([k, m]) => (
+          <label class="mod"><input class="gizli" type="radio" name="mod" value={k} checked={k === 'sabah'} /><Ikon ad={k} /><span><b>{m.ad}</b><small>{m.saat}</small></span></label>
+        ))}
+      </fieldset>
+      <div class="odalar" role="group" aria-label={t.isikAd}>
+        {ROOMS.map((r) => <button type="button" class="oda" data-oda={r} aria-pressed={String(MODES.sabah.rooms.includes(r))}><Ikon ad="lamba" boyut={22} />{t.odalar[r]}</button>)}
+      </div>
+      <p class="durum" aria-live="polite">{t.modlar.sabah.durum}</p>
+      <dl class="olcum">
+        <div><dt>{t.olcum.sicaklik}</dt><dd data-o="temp">{sayi(MODES.sabah.temp, 1)}°</dd></div>
+        <div><dt>{t.olcum.perde}</dt><dd data-o="curtain">{yuzde(MODES.sabah.curtain)}</dd></div>
+        <div><dt>{t.olcum.guc}</dt><dd data-o="kw">{sayi(loadOf('sabah', MODES.sabah.rooms), 2)} kW</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+<style>
+  .kahraman { background: var(--gok, var(--sabah)); color: var(--gok-metin, var(--gece)); padding-bottom: var(--b7); overflow: hidden; transition: background-color var(--gun), color var(--gun); }
+  .yazi { padding-top: var(--b4); }
+  .yazi p { margin-top: var(--b4); }
+  .eylem { display: none; }
+  .sahne { position: relative; aspect-ratio: 1.32; margin-inline: calc(var(--kenar-bosluk) * -1); }
+  .sahne :global(picture) { display: contents; }
+  .sahne :global(.kare), canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sahne :global(.kare) { object-fit: contain; opacity: 0; transition: opacity var(--gun); }
+  :global(html:not([data-mod])) .sahne :global([data-kare='sabah']), :global(html[data-mod='sabah']) .sahne :global([data-kare='sabah']),
+  :global(html[data-mod='aksam']) .sahne :global([data-kare='aksam']), :global(html[data-mod='gece']) .sahne :global([data-kare='gece']) { opacity: 1; }
+  canvas { opacity: 0; touch-action: pan-y; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .sahne.canli canvas { opacity: 1; }
+  .sahne.canli :global(.kare) { opacity: 0 !important; transition: none; }
+
+  .pano { display: grid; gap: var(--b5); padding: var(--b4); border-radius: var(--r-panel); background: var(--beyaz); color: var(--gece); transition: background-color var(--gun), color var(--gun); }
+  :global(html[data-mod='gece']) .pano { background: var(--gece-panel); color: var(--beyaz); --odak: var(--lamba); }
+  fieldset { min-width: 0; padding: 0; border: 0; }
+  .modlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--b1); }
+  .mod { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--b1); min-height: 84px; padding: var(--b2); border-radius: var(--r-kontrol); cursor: pointer; text-align: center; transition: background-color var(--hizli); }
+  .mod b { display: block; font: var(--govde-guclu); }
+  .mod small { font: var(--kucuk); }
+  .mod:hover { background: rgb(107 122 144 / 0.16); }
+  .mod:has(:checked) { background: var(--lamba); color: var(--gece); }
+  .mod:has(:focus-visible) { outline: 3px solid var(--odak, var(--gece)); outline-offset: 3px; }
+  .odalar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--b2); }
+  .oda { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 11px; white-space: nowrap; border: 1.5px solid var(--kenar); border-radius: var(--r-tam); background: none; font: var(--kucuk-guclu); text-align: left; transition: background-color var(--hizli), box-shadow var(--hizli), border-color var(--hizli); }
+  .oda :global(svg) { flex: none; }
+  .oda:hover { border-color: currentColor; }
+  .oda[aria-pressed='true'] { background: var(--lamba); border-color: var(--lamba); color: var(--gece); box-shadow: 0 0 0 4px rgb(255 185 46 / 0.28); }
+  .olcum { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--b3); }
+  dt { font: var(--kucuk); }
+  dd { margin: 0; font: 600 20px/28px var(--font-govde); }
+
+  @media (min-width: 640px) { .mod { flex-direction: row; gap: var(--b3); text-align: left; } .odalar { grid-template-columns: repeat(4, auto); } .oda { justify-content: center; } }
+  @media (min-width: 640px) and (max-width: 1099px) { .eylem { display: flex; gap: var(--b3); margin-top: var(--b5); } .pano { padding: var(--b5); } .sahne { margin-inline: 0; } }
+  @media (min-width: 1100px) {
+    .kahraman { padding-bottom: var(--b8); }
+    .ust-alan { position: relative; min-height: 580px; display: flex; align-items: center; }
+    .yazi { position: relative; z-index: 1; width: 486px; padding: 0 0 var(--b5); pointer-events: none; }
+    .yazi a { pointer-events: auto; }
+    .yazi p { margin-top: var(--b5); }
+    .eylem { display: flex; gap: var(--b3); margin-top: var(--b6); pointer-events: auto; white-space: nowrap; }
+    .sahne { position: absolute; left: 480px; top: -52px; width: 940px; margin: 0; }
+    .pano { position: relative; z-index: 1; grid-template-columns: 5fr 7fr; gap: var(--b5) var(--b6); padding: var(--b5); align-items: center; }
+    .mod { min-height: 68px; }
+    .odalar { gap: var(--b3); }
+    .oda { padding-inline: 10px; }
+    .olcum > div { display: flex; align-items: baseline; justify-content: center; gap: var(--b2); white-space: nowrap; }
+  }
+</style>
+<script>
+  import { MODES, loadOf } from '../scripts/home-state.js';
+  type Mod = keyof typeof MODES;
+  const kok = document.documentElement, dil = kok.lang;
+  const bolum = document.querySelector<HTMLElement>('.kahraman')!;
+  const metinler = JSON.parse(bolum.dataset.durumlar!);
+  const sahne = bolum.querySelector<HTMLElement>('.sahne')!, tuval = sahne.querySelector('canvas')!;
+  const odalar = [...bolum.querySelectorAll<HTMLButtonElement>('[data-oda]')];
+  const o = (k: string) => bolum.querySelector(`[data-o=${k}]`)!;
+  const sayi = (n: number, k: number) => n.toLocaleString(dil, { minimumFractionDigits: k, maximumFractionDigits: k });
+  let mod: Mod = 'sabah', acik: string[] = [...MODES.sabah.rooms], ev: any, yukleniyor: Promise<void> | undefined;
+
+  const yaz = () => {
+    const m = MODES[mod];
+    odalar.forEach((b) => b.setAttribute('aria-pressed', String(acik.includes(b.dataset.oda!))));
+    o('temp').textContent = sayi(m.temp, 1) + '°';
+    o('curtain').textContent = dil === 'tr' ? `%${m.curtain}` : `${m.curtain}%`;
+    o('kw').textContent = sayi(loadOf(mod, acik), 2) + ' kW';
+  };
+  const odaDegis = (r: string) => { acik = acik.includes(r) ? acik.filter((x) => x !== r) : [...acik, r]; yaz(); ev?.setRooms(acik); };
+
+  // Three.js yalnızca gerektiğinde iner; o ana kadar aynı kadrajdan alınmış görseller görünür.
+  const yukle = () => (yukleniyor ??= import('../scripts/house.js').then(({ createHouse }) => {
+    ev = createHouse(tuval, { mode: mod, rooms: acik, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onRoom: odaDegis });
+    ev.setMode(mod); ev.setRooms(acik);
+    requestAnimationFrame(() => requestAnimationFrame(() => sahne.classList.add('canli')));
+  }).catch((e) => { console.warn('3B sahne açılamadı, görsel kullanılıyor.', e); }));
+
+  bolum.querySelectorAll<HTMLInputElement>('[name=mod]').forEach((r) => r.addEventListener('change', () => {
+    mod = r.value as Mod; acik = [...MODES[mod].rooms]; kok.dataset.mod = mod;
+    bolum.querySelector('.durum')!.textContent = metinler[mod].durum;
+    yaz(); ev?.setMode(mod); ev?.setRooms(acik); yukle();
+  }));
+  odalar.forEach((b) => b.addEventListener('click', () => { odaDegis(b.dataset.oda!); yukle(); }));
+  sahne.addEventListener('pointerenter', yukle, { once: true });
+  sahne.addEventListener('pointerdown', yukle, { once: true });
+  if (matchMedia('(min-width: 1100px)').matches && !(navigator as any).connection?.saveData) addEventListener('load', () => setTimeout(yukle, 1200));
+  // Tarayıcı geri tuşunda seçili kalan modu eşitle
+  const secili = bolum.querySelector<HTMLInputElement>('[name=mod]:checked');
+  if (secili && secili.value !== 'sabah') secili.dispatchEvent(new Event('change'));
+</script>

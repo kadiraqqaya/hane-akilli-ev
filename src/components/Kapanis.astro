@@ -1,0 +1,23 @@
+---
+import { Picture } from 'astro:assets';
+import acik from '../assets/ev/ev-gece-tam.webp';
+import { yol } from '../i18n/index.js';
+import Buton from './Buton.astro';
+const { dil, baslik, metin, buton, alt } = Astro.props;
+---
+<section class="kapanis koyu">
+  <div class="kap grid">
+    <div class="yazi"><h2>{baslik}</h2><p>{metin}</p><Buton href={yol('iletisim', dil)}>{buton}</Buton></div>
+    <Picture class="ev" src={acik} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 1100px) 690px, 92vw" formats={['avif', 'webp']} loading="lazy" />
+  </div>
+</section>
+<style>
+  .kapanis { background: var(--gece-panel); color: var(--beyaz); padding-block: var(--b8) 0; overflow: hidden; }
+  .yazi { display: grid; gap: var(--b5); justify-items: start; }
+  .kapanis :global(.ev) { width: 100%; }
+  @media (min-width: 1100px) {
+    .kapanis { padding-block: var(--b7) var(--b5); }
+    .yazi { grid-column: 1 / span 5; align-self: center; }
+    .kapanis :global(picture) { grid-column: 6 / -1; margin-right: -40px; }
+  }
+</style>

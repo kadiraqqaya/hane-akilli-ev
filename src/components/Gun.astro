@@ -1,0 +1,45 @@
+---
+import { Picture } from 'astro:assets';
+import a from '../assets/ev/oda-uyanis.webp'; import b from '../assets/ev/oda-mutfak.webp'; import c from '../assets/ev/garaj.webp'; import d from '../assets/ev/oda-gece.webp';
+import { metin } from '../i18n/index.js';
+const t = metin[Astro.props.dil].ana.gun;
+const g = [a, b, c, d];
+---
+<section class="bolum" aria-labelledby="gun-baslik">
+  <div class="kap">
+    <div class="grid bas"><h2 id="gun-baslik">{t.baslik}</h2><p class="ikincil">{t.giris}</p></div>
+    <div class="grid gun">
+      <div class="gorseller">{t.adimlar.map((x, i) => <Picture src={g[i]} alt={x.alt} class:list={['gorsel', { acik: i === 0 }]} widths={[400, 800, 1400]} sizes="(min-width: 1100px) 690px, 92vw" formats={['avif', 'webp']} loading="lazy" aria-hidden={i ? 'true' : undefined} />)}</div>
+      <ol>{t.adimlar.map((x, i) => (
+        <li class:list={{ acik: i === 0 }}><h3><button type="button" aria-expanded={String(i === 0)} aria-controls={`gun-${i}`}><time>{x.saat}</time>{x.ad}</button></h3><div class="ac" id={`gun-${i}`}><p>{x.metin}</p></div></li>
+      ))}</ol>
+    </div>
+  </div>
+</section>
+<style>
+  .bas { margin-bottom: var(--b7); gap: var(--b4) var(--aralik); }
+  .gorseller { position: relative; aspect-ratio: 1.4; border-radius: var(--r-buyuk); overflow: hidden; background: var(--sabah); }
+  .gorseller :global(.gorsel) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 500ms; }
+  .gorseller :global(.gorsel.acik) { opacity: 1; }
+  li { border-radius: var(--r-panel); transition: background-color var(--hizli); }
+  li.acik { background: var(--sis); }
+  h3 button { display: flex; align-items: center; gap: var(--b4); width: 100%; min-height: 64px; padding: var(--b4); border: 0; border-radius: var(--r-panel); background: none; font: var(--h3); text-align: left; }
+  h3 button:hover time { background: var(--lamba); }
+  time { flex: none; padding: 4px 10px; border-radius: 8px; background: var(--sabah); font: 600 17px/24px var(--font-govde); transition: background-color var(--hizli); }
+  .acik time { background: var(--lamba); }
+  .ac { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 300ms, visibility 300ms; }
+  .acik .ac { grid-template-rows: 1fr; visibility: visible; }
+  .ac p { overflow: hidden; padding-inline: var(--b4); }
+  .acik .ac p { padding-bottom: var(--b5); }
+  @media (min-width: 1100px) {
+    .bas h2 { grid-column: 1 / span 6; } .bas p { grid-column: 8 / -1; align-self: end; }
+    .gun { align-items: center; } .gorseller { grid-column: 1 / span 7; } ol { grid-column: 8 / -1; min-height: 400px; }
+  }
+</style>
+<script>
+  const satir = [...document.querySelectorAll<HTMLElement>('.gun li')], gorsel = [...document.querySelectorAll('.gorsel')];
+  satir.forEach((li, i) => li.querySelector('button')!.addEventListener('click', () => {
+    satir.forEach((s, j) => { s.classList.toggle('acik', i === j); s.querySelector('button')!.setAttribute('aria-expanded', String(i === j)); });
+    gorsel.forEach((g, j) => { g.classList.toggle('acik', i === j); i === j ? g.removeAttribute('aria-hidden') : g.setAttribute('aria-hidden', 'true'); });
+  }));
+</script>

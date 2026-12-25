@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+import { metin, yol, dosya } from '../i18n/index.js';
+import Ust from '../components/Ust.astro'; import Alt from '../components/Alt.astro';
+import f1 from '../assets/fonts/MonaSansDisplayExpanded-SemiBold.woff2?url';
+import f2 from '../assets/fonts/MonaSans-Regular.woff2?url';
+interface Props { sayfa: 'ana' | 'enerji' | 'iletisim' | 'yok'; dil: 'tr' | 'en'; mod?: string; sema?: object }
+const { sayfa, dil, mod, sema } = Astro.props;
+const t = metin[dil];
+const { baslik, aciklama } = t.seo[sayfa];
+const tam = (p: string) => new URL(p, Astro.site).href;
+const kurum = { '@type': 'Organization', '@id': tam(yol('ana', 'tr')) + '#hane', name: 'Hane', url: tam(yol('ana', 'tr')), logo: tam(dosya('favicon.svg')), description: t.alt.aciklama };
+const grafik = { '@context': 'https://schema.org', '@graph': [kurum, { '@type': 'WebPage', url: tam(yol(sayfa, dil)), name: baslik, description: aciklama, inLanguage: dil, publisher: { '@id': kurum['@id'] } }, ...(sema ? [sema] : [])] };
+---
+<!doctype html>
+<html lang={dil} data-mod={mod}>
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{baslik}</title><meta name="description" content={aciklama} /><meta name="theme-color" content="#d9e6ee" />
+  {sayfa === 'yok' ? <meta name="robots" content="noindex" /> : <Fragment>
+    <link rel="canonical" href={tam(yol(sayfa, dil))} />
+    <link rel="alternate" hreflang="tr" href={tam(yol(sayfa, 'tr'))} /><link rel="alternate" hreflang="en" href={tam(yol(sayfa, 'en'))} /><link rel="alternate" hreflang="x-default" href={tam(yol(sayfa, 'tr'))} />
+  </Fragment>}
+  <meta property="og:type" content="website" /><meta property="og:site_name" content="Hane" /><meta property="og:locale" content={t.og} />
+  <meta property="og:title" content={baslik} /><meta property="og:description" content={aciklama} /><meta property="og:url" content={tam(yol(sayfa, dil))} />
+  <meta property="og:image" content={tam(dosya(`og-${dil}.jpg`))} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={t.ana.evAlt} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href={dosya('favicon.svg')} />
+  <link rel="preload" as="font" type="font/woff2" href={f1} crossorigin /><link rel="preload" as="font" type="font/woff2" href={f2} crossorigin />
+  <script type="application/ld+json" set:html={JSON.stringify(grafik)} />
+</head>
+<body>
+  <a class="atla" href="#icerik">{t.atla}</a>
+  <Ust {sayfa} {dil} />
+  <main id="icerik" tabindex="-1"><slot /></main>
+  <Alt {sayfa} {dil} />
+</body>
+</html>
+<style is:global>
+  html[data-mod='aksam'] { --gok: var(--aksam); }
+  html[data-mod='gece'] { --gok: var(--gece); --gok-metin: var(--beyaz); }
+  html[data-mod='gece'] .ust { --odak: var(--lamba); }
+  html[data-mod='gece'] .ust .buton.ikincil:hover { background: var(--beyaz); color: var(--gece); }
+  main:focus { outline: none; }
+</style>

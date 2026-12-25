@@ -1,0 +1,15 @@
+---
+interface Props { href?: string; tur?: 'birincil' | 'ikincil'; type?: 'button' | 'submit'; [k: string]: any }
+const { href, tur = 'birincil', type = 'button', class: sinif, ...kalan } = Astro.props;
+const Etiket = href ? 'a' : 'button';
+---
+<Etiket class:list={['buton', tur, sinif]} href={href} type={href ? undefined : type} {...kalan}><slot /></Etiket>
+<style is:global>
+  .buton { display: inline-flex; align-items: center; justify-content: center; gap: var(--b2); min-height: 52px; padding: 12px 24px; border: 1.5px solid transparent; border-radius: var(--r-kontrol); font: var(--govde-guclu); text-decoration: none; text-align: center; transition: background-color var(--hizli), border-color var(--hizli), color var(--hizli), box-shadow var(--hizli); }
+  .buton.birincil { background: var(--lamba); color: var(--gece); }
+  .buton.birincil:hover { background: var(--lamba-koyu); box-shadow: 0 0 0 5px rgb(255 185 46 / 0.32); }
+  .buton.ikincil { border-color: currentColor; background: transparent; color: inherit; }
+  .buton.ikincil:hover { background: var(--gece); border-color: var(--gece); color: var(--beyaz); }
+  .koyu .buton.ikincil:hover { background: var(--beyaz); border-color: var(--beyaz); color: var(--gece); }
+  .buton:disabled, .buton[aria-disabled='true'] { background: var(--pasif); border-color: var(--pasif); color: var(--pasif-metin); box-shadow: none; cursor: not-allowed; }
+</style>

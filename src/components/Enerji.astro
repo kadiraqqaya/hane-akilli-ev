@@ -1,0 +1,145 @@
+---
+import { Picture } from 'astro:assets';
+import cati from '../assets/ev/cati.webp';
+import Temel from '../layouts/Temel.astro';
+import Kapanis from './Kapanis.astro'; import Buton from './Buton.astro'; import Ikon from './Ikon.astro';
+import { metin, yol } from '../i18n/index.js';
+import { TUKETIM, GUNES } from '../scripts/gun-verisi.js';
+const { dil } = Astro.props;
+const t = metin[dil], e = t.enerji, g = e.grafik;
+const ondalik = (n: number) => n.toLocaleString(dil, { minimumFractionDigits: 1 });
+const saat = (i: number) => String(i).padStart(2, '0') + (dil === 'tr' ? '.00' : ':00');
+const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.map(([s, c]) => ({ '@type': 'Question', name: s, acceptedAnswer: { '@type': 'Answer', text: c } })) };
+---
+<Temel sayfa="enerji" {dil} {sema}>
+  <section class="giris" aria-labelledby="enerji-baslik">
+    <div class="kap grid">
+      <div class="yazi"><h1 id="enerji-baslik">{e.baslik}</h1><p>{e.giris}</p><Buton href="#hesap">{t.ana.enerjiLink}</Buton></div>
+      <Picture src={cati} alt={e.alt} widths={[480, 800, 1400]} sizes="(min-width: 1100px) 690px, 92vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+    </div>
+  </section>
+
+  <section class="bolum" id="hesap" aria-labelledby="hesap-baslik">
+    <div class="kap grid hesap" data-para={e.hesap.para}>
+      <form>
+        <h2 id="hesap-baslik">{e.hesap.baslik}</h2><p class="ikincil">{e.hesap.giris}</p>
+        <div class="fatura"><label for="fatura">{e.hesap.fatura}</label><output for="fatura" id="fatura-deger">2.400 TL</output>
+          <input id="fatura" type="range" min="600" max="8000" step="100" value="2400" /></div>
+        <fieldset><legend class="etiket">{e.hesap.secenek}</legend>
+          {e.hesap.kalemler.map(([k, ad, oran]) => <label class="secim"><input type="checkbox" name="kalem" value={oran} checked={k !== 'gunes'} /><span>{ad}</span><span class="oran">{dil === 'tr' ? `%${oran}` : `${oran}%`}</span></label>)}
+        </fieldset>
+      </form>
+      <div class="sonuc koyu">
+        <div aria-live="polite" aria-atomic="true"><p>{e.hesap.aylik}</p><p class="tutar" id="aylik"></p></div>
+        <dl><div><dt>{e.hesap.yeni}</dt><dd id="yeni"></dd></div><div><dt>{e.hesap.yillik}</dt><dd id="yillik"></dd></div></dl>
+        <p class="kucuk">{e.hesap.not}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum sis" aria-labelledby="grafik-baslik">
+    <div class="kap">
+      <div class="gbas"><h2 id="grafik-baslik">{g.baslik}</h2><p class="ikincil">{g.giris}</p></div>
+      <figure class="kart">
+        <ul class="gosterge" aria-hidden="true"><li><i class="t"></i>{g.tuketim}</li><li><i class="g"></i>{g.gunes}</li><li class="birim">{g.birim}</li></ul>
+        <div class="cizim" role="img" aria-label={g.alt}>
+          <div class="eksen" aria-hidden="true">{[3, 2, 1, 0].map((n) => <span style={`bottom:${(n / 3) * 100}%`}>{n}</span>)}</div>
+          <div class="saatler" aria-hidden="true">
+            {TUKETIM.map((v, i) => (
+              <div class="saat" data-ipucu={`${saat(i)}|${ondalik(v)}|${ondalik(GUNES[i])}`}>
+                <span class="cubuk t" style={`height:${(v / 3) * 100}%`}></span><span class="cubuk g" style={`height:${(GUNES[i] / 3) * 100}%`}></span>
+                {i % 3 === 0 && <span class="s">{String(i).padStart(2, '0')}</span>}
+              </div>
+            ))}
+          </div>
+          <div class="ipucu" hidden></div>
+        </div>
+        <figcaption class="kucuk ikincil">{g.not}</figcaption>
+        <details><summary>{g.tablo}</summary>
+          <div class="tablo" tabindex="0" role="region" aria-label={g.baslik}><table><thead><tr><th scope="col">{g.saat}</th><th scope="col">{g.tuketim} (kWh)</th><th scope="col">{g.gunes} (kWh)</th></tr></thead>
+            <tbody>{TUKETIM.map((v, i) => <tr><th scope="row">{saat(i)}</th><td>{ondalik(v)}</td><td>{ondalik(GUNES[i])}</td></tr>)}</tbody></table></div>
+        </details>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bolum" aria-labelledby="olcer-baslik">
+    <div class="kap grid iki">
+      <h2 id="olcer-baslik">{e.olcer.baslik}</h2>
+      <ul class="olcer">{e.olcer.liste.map((x, i) => <li><Ikon ad={['enerji', 'gece', 'sabah'][i]} boyut={30} /><div><h3>{x.ad}</h3><p class="ikincil">{x.metin}</p></div></li>)}</ul>
+      <h2 class="sss">{e.sorular.baslik}</h2>
+      <div class="sorular">{e.sorular.liste.map(([s, c]) => <details><summary>{s}<Ikon ad="arti" /></summary><p>{c}</p></details>)}</div>
+    </div>
+  </section>
+  <Kapanis {dil} baslik={e.kapanis.baslik} metin={e.kapanis.metin} alt={t.ana.kapanis.alt} buton={t.menu.randevu} />
+</Temel>
+<style>
+  .giris { background: var(--sabah); overflow: hidden; }
+  .giris .yazi { display: grid; gap: var(--b5); justify-items: start; padding-top: var(--b4); }
+  .giris :global(img) { width: 100%; }
+  form { display: grid; gap: var(--b5); align-content: start; min-width: 0; }
+  .fatura { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: var(--b2); font: var(--govde-guclu); }
+  .fatura output { font: 600 24px/32px var(--font-govde); }
+  [type='range'] { --p: 24%; appearance: none; grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; background: linear-gradient(to right, var(--lamba) var(--p), var(--pasif) var(--p)) center / 100% 10px no-repeat; border-radius: 6px; cursor: pointer; }
+  [type='range']::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; border: 3px solid var(--gece); border-radius: 50%; background: var(--lamba); }
+  [type='range']::-moz-range-thumb { width: 24px; height: 24px; border: 3px solid var(--gece); border-radius: 50%; background: var(--lamba); }
+  fieldset { padding: 0; border: 0; min-width: 0; } legend { margin-bottom: var(--b2); }
+  .secim { min-height: 52px; border-bottom: 1px solid var(--cizgi); } .oran { margin-left: auto; font: var(--govde-guclu); }
+  .sonuc { display: flex; flex-direction: column; justify-content: space-between; gap: var(--b6); padding: var(--b5); border-radius: var(--r-buyuk); background: var(--gece); color: var(--beyaz); }
+  .tutar { font: 600 clamp(40px, 11vw, 68px)/1.15 var(--font-baslik); letter-spacing: -0.02em; color: var(--lamba); }
+  .sonuc dl > div { display: flex; justify-content: space-between; gap: var(--b4); padding-block: var(--b3); border-top: 1px solid var(--kenar); }
+  dd { margin: 0; font: var(--govde-guclu); } .sonuc .kucuk { color: var(--cizgi); }
+
+  .gbas { display: grid; gap: var(--b4); margin-bottom: var(--b6); }
+  .kart { padding: var(--b5) var(--b4); border-radius: var(--r-panel); background: var(--beyaz); }
+  .gosterge { display: flex; flex-wrap: wrap; gap: var(--b2) var(--b5); font: var(--kucuk-guclu); margin-bottom: var(--b5); } .gosterge li { display: flex; align-items: center; gap: var(--b2); }
+  .birim { color: var(--metin-ikincil); margin-left: auto; }
+  i { width: 14px; height: 14px; border-radius: 4px; } .t { background: var(--veri-tuketim); } .g { background: var(--veri-gunes); }
+  .cizim { position: relative; height: 300px; padding: 0 0 32px 26px; }
+  .eksen { position: absolute; inset: 0 0 32px 0; }
+  .eksen span { position: absolute; left: 0; right: 0; height: 0; border-bottom: 1px solid var(--pasif); font: 400 14px/1 var(--font-govde); color: var(--metin-ikincil); }
+  .eksen span::first-line { line-height: 0; }
+  .saatler { position: relative; display: grid; grid-template-columns: repeat(24, 1fr); height: 100%; }
+  .saat { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-radius: 6px 6px 0 0; }
+  .saat:hover { background: var(--sis); }
+  .cubuk { width: min(38%, 16px); border-radius: 4px 4px 0 0; }
+  .s { position: absolute; top: calc(100% + 8px); left: 50%; translate: -50%; font: 400 14px/20px var(--font-govde); color: var(--metin-ikincil); }
+  .ipucu { position: absolute; top: 0; z-index: 2; padding: 10px 14px; border-radius: var(--r-kontrol); background: var(--gece); color: var(--beyaz); font: var(--kucuk); white-space: pre; pointer-events: none; }
+  figcaption { margin-block: var(--b4) var(--b2); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: var(--b4); min-height: 44px; cursor: pointer; font: var(--kucuk-guclu); text-decoration: underline; text-underline-offset: 4px; list-style: none; } summary::-webkit-details-marker { display: none; }
+  .tablo { max-height: 340px; overflow: auto; margin-top: var(--b3); } table { width: 100%; border-collapse: collapse; font: var(--kucuk); font-feature-settings: 'tnum'; } th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--pasif); } th:first-child { text-align: left; } thead th { position: sticky; top: 0; background: var(--beyaz); }
+
+  .olcer { display: grid; gap: var(--b6); } .olcer li { display: flex; gap: var(--b4); } .olcer :global(svg) { flex: none; margin-top: 1px; } .olcer h3 { margin-bottom: var(--b1); }
+  .sss { margin-top: var(--b5); }
+  .sorular details { border-bottom: 1px solid var(--cizgi); } .sorular summary { min-height: 68px; padding-block: var(--b3); font: var(--h3); text-decoration: none; } .sorular :global(svg) { flex: none; transition: rotate var(--hizli); } .sorular [open] :global(svg) { rotate: 45deg; } .sorular p { padding-bottom: var(--b5); }
+  @media (min-width: 1100px) {
+    .giris .yazi { grid-column: 1 / span 6; align-self: center; padding: 0; } .giris :global(picture) { grid-column: 7 / -1; margin-right: -120px; }
+    .hesap form { grid-column: 1 / span 6; } .sonuc { grid-column: 8 / -1; padding: var(--b6); }
+    .gbas { grid-template-columns: repeat(12, 1fr); column-gap: var(--aralik); } .gbas h2 { grid-column: span 6; } .gbas p { grid-column: 8 / -1; align-self: end; }
+    .kart { padding: var(--b6); } .cizim { height: 380px; }
+    .iki { row-gap: var(--b9); } .iki h2 { grid-column: 1 / span 4; margin: 0; } .olcer, .sorular { grid-column: 6 / -1; }
+  }
+</style>
+<script>
+  import { hesapla } from '../scripts/hesap.js';
+  const dil = document.documentElement.lang, kutu = document.querySelector<HTMLElement>('.hesap')!;
+  const fatura = document.getElementById('fatura') as HTMLInputElement, kalem = [...kutu.querySelectorAll<HTMLInputElement>('[name=kalem]')];
+  const tl = (n: number) => `${n.toLocaleString(dil)} ${kutu.dataset.para}`;
+  const yaz = () => {
+    const f = Number(fatura.value), s = hesapla(f, kalem.filter((k) => k.checked).map((k) => Number(k.value)));
+    fatura.style.setProperty('--p', `${((f - 600) / 7400) * 100}%`); fatura.setAttribute('aria-valuetext', tl(f));
+    const koy = (id: string, v: number) => { document.getElementById(id)!.textContent = tl(v); };
+    koy('fatura-deger', f); koy('aylik', s.aylik); koy('yeni', s.yeni); koy('yillik', s.yillik);
+  };
+  kutu.querySelector('form')!.addEventListener('input', yaz); kutu.querySelector('form')!.addEventListener('submit', (e) => e.preventDefault()); yaz();
+
+  const cizim = document.querySelector<HTMLElement>('.cizim')!, ipucu = cizim.querySelector<HTMLElement>('.ipucu')!;
+  const [a, b] = [...document.querySelectorAll('.gosterge li')].map((l) => l.textContent);
+  cizim.addEventListener('pointerover', (e) => {
+    const s = (e.target as HTMLElement).closest<HTMLElement>('.saat'); if (!s) return;
+    const [saat, x, y] = s.dataset.ipucu!.split('|');
+    ipucu.textContent = `${saat}\n${a}: ${x} kWh\n${b}: ${y} kWh`; ipucu.hidden = false;
+    ipucu.style.left = Math.max(0, Math.min(s.offsetLeft + 26 - ipucu.offsetWidth / 2, cizim.offsetWidth - ipucu.offsetWidth)) + 'px';
+  });
+  cizim.addEventListener('pointerleave', () => { ipucu.hidden = true; });
+</script>

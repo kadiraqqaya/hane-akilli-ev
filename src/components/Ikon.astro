@@ -1,0 +1,22 @@
+---
+interface Props { ad: string; boyut?: number }
+const { ad, boyut = 24 } = Astro.props;
+const yollar: Record<string, string> = {
+  sabah: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+  aksam: '<path d="M7.2 16a4.8 4.8 0 0 1 9.6 0M2.8 16h18.4M7 20h10M12 5v3.4M4.8 9l1.9 1.6M19.2 9l-1.9 1.6"/>',
+  gece: '<path d="M19.8 14.2A8.2 8.2 0 0 1 9.8 4.2a8.2 8.2 0 1 0 10 10Z"/>',
+  lamba: '<path d="M12 2.8v4M5.2 14.4a6.8 6.8 0 0 1 13.6 0ZM9.8 14.6a2.2 2.2 0 0 0 4.4 0M7 19l-.9 1.8M17 19l.9 1.8M12 19.4v2"/>',
+  isi: '<path d="M9.6 13.6V5.4a2.4 2.4 0 0 1 4.8 0v8.2a4.2 4.2 0 1 1-4.8 0ZM12 9v7.6"/>',
+  kilit: '<rect x="4.8" y="10.4" width="14.4" height="10" rx="2.4"/><path d="M8 10.4V7.2a4 4 0 0 1 8 0v3.2M12 14.4v2.2"/>',
+  enerji: '<path d="M13.2 2.8 5 13.6h6l-.4 7.6L19 10.4h-6.2Z"/>',
+  telefon: '<path d="M6 3.4h2.8l1.7 4.4-2 1.6a12 12 0 0 0 6.1 6.1l1.6-2 4.4 1.7V18a2.6 2.6 0 0 1-2.8 2.6A16.4 16.4 0 0 1 3.4 6.2 2.6 2.6 0 0 1 6 3.4Z"/>',
+  posta: '<rect x="3" y="5" width="18" height="14" rx="2.4"/><path d="m3.6 7 8.4 6.2L20.4 7"/>',
+  konum: '<path d="M12 21.2s7-6.1 7-11.4a7 7 0 1 0-14 0c0 5.3 7 11.4 7 11.4Z"/><circle cx="12" cy="9.8" r="2.4"/>',
+  menu: '<path d="M3.6 7.6h16.8M3.6 16.4h16.8"/>',
+  kapat: '<path d="m5.6 5.6 12.8 12.8M18.4 5.6 5.6 18.4"/>',
+  arti: '<path d="M12 5v14M5 12h14"/>',
+  eksi: '<path d="M5 12h14"/>',
+  tamam: '<path d="m4.4 12.6 5.2 5.2L19.8 7"/>',
+};
+---
+<svg class="ikon" width={boyut} height={boyut} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={yollar[ad]} />

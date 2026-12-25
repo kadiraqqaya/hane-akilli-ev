@@ -1,0 +1,11 @@
+---
+import Temel from '../layouts/Temel.astro';
+import Kahraman from './Kahraman.astro'; import Gun from './Gun.astro'; import Sistem from './Sistem.astro'; import Kurulum from './Kurulum.astro'; import Kapanis from './Kapanis.astro';
+import { metin } from '../i18n/index.js';
+const { dil } = Astro.props;
+const t = metin[dil];
+---
+<Temel sayfa="ana" {dil} mod="sabah">
+  <Kahraman {dil} /><Gun {dil} /><Sistem {dil} /><Kurulum {dil} />
+  <Kapanis {dil} baslik={t.ana.kapanis.baslik} metin={t.ana.kapanis.metin} alt={t.ana.kapanis.alt} buton={t.menu.randevu} />
+</Temel>

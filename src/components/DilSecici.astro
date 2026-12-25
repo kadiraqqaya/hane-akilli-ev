@@ -1,0 +1,15 @@
+---
+import { metin, yol } from '../i18n/index.js';
+const { sayfa, dil } = Astro.props;
+---
+<div class="dil" role="group" aria-label={metin[dil].menu.dil}>
+  {[['tr', 'Türkçe', 'TR'], ['en', 'English', 'EN']].map(([k, ad, kisa]) => (
+    <a href={yol(sayfa, k)} lang={k} hreflang={k} data-dil aria-label={`${kisa}, ${ad}`} aria-current={k === dil ? 'true' : undefined}>{kisa}</a>
+  ))}
+</div>
+<style>
+  .dil { display: flex; gap: 2px; }
+  a { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: var(--r-kontrol); font: var(--kucuk-guclu); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a[aria-current] { font-weight: 600; box-shadow: inset 0 0 0 1.5px currentColor; }
+</style>

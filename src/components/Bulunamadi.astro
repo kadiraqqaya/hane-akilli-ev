@@ -1,0 +1,25 @@
+---
+import { Picture } from 'astro:assets';
+import kapali from '../assets/ev/oda-gece.webp'; import acik from '../assets/ev/oda-gece-acik.webp';
+import Temel from '../layouts/Temel.astro'; import Buton from './Buton.astro';
+import { metin, yol } from '../i18n/index.js';
+const { dil } = Astro.props; const t = metin[dil].yok;
+const p = { widths: [480, 800, 1400], sizes: '(min-width: 1100px) 690px, 92vw', formats: ['avif', 'webp'] as any };
+---
+<Temel sayfa="yok" {dil} mod="gece">
+  {dil === 'tr' && <script is:inline define:vars={{ en: yol('yok', 'en'), kok: yol('ana', 'en') }}>if (location.pathname.startsWith(kok)) location.replace(en);</script>}
+  <section class="koyu"><div class="kap grid">
+    <div class="yazi"><h1>{t.baslik}</h1><p>{t.metin}</p><div class="eylem"><Buton class="anahtar" aria-pressed="false" data-yak={t.yak} data-sondur={t.sondur}>{t.yak}</Buton><Buton tur="ikincil" href={yol('ana', dil)}>{t.don}</Buton></div></div>
+    <div class="oda"><Picture src={kapali} alt={t.alt} loading="eager" {...p} /><Picture class="acik" src={acik} alt="" loading="eager" {...p} /></div>
+  </div></section>
+</Temel>
+<style>
+  section { background: var(--gece); color: var(--beyaz); padding-block: var(--b5) var(--b8); }
+  .yazi { display: grid; gap: var(--b5); align-content: center; } .eylem { display: flex; flex-wrap: wrap; gap: var(--b3); }
+  .oda { position: relative; border-radius: var(--r-buyuk); overflow: hidden; } .oda :global(img) { width: 100%; } .oda :global(.acik) { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity 350ms; } .oda.yandi :global(.acik) { opacity: 1; }
+  @media (min-width: 1100px) { section { padding-block: var(--b8) var(--b10); } .yazi { grid-column: 1 / span 5; } .oda { grid-column: 6 / -1; } }
+</style>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('.anahtar')!;
+  b.addEventListener('click', () => { const y = document.querySelector('.oda')!.classList.toggle('yandi'); b.setAttribute('aria-pressed', String(y)); b.textContent = y ? b.dataset.sondur! : b.dataset.yak!; });
+</script>

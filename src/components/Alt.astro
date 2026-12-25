@@ -1,0 +1,30 @@
+---
+import { metin, yol } from '../i18n/index.js';
+import Logo from './Logo.astro'; import DilSecici from './DilSecici.astro';
+const { sayfa, dil } = Astro.props;
+const t = metin[dil];
+---
+<footer class="koyu">
+  <div class="kap ic">
+    <div class="tanim"><div class="marka"><Logo /></div><p>{t.alt.aciklama}</p></div>
+    <nav aria-label={t.alt.sayfalar}><h2>{t.alt.sayfalar}</h2><ul>{['ana', 'enerji', 'iletisim'].map((l) => <li><a href={yol(l, dil)}>{t.menu[l]}</a></li>)}</ul></nav>
+    <section aria-label={t.alt.iletisim}><h2>{t.alt.iletisim}</h2><ul>{t.iletisim.bilgi.map(([, , deger, href]) => <li>{href ? <a href={href}>{deger}</a> : <span>{deger}</span>}</li>)}</ul></section>
+    <DilSecici {sayfa} {dil} />
+    <p class="not">{t.alt.not}</p>
+  </div>
+</footer>
+<style>
+  footer { padding-block: var(--b8) var(--b6); background: var(--gece); color: var(--beyaz); font: var(--kucuk); }
+  .ic { display: grid; gap: var(--b6) var(--aralik); }
+  .marka { display: flex; align-items: center; gap: 10px; margin-bottom: var(--b4); font: 600 25px/1 var(--font-baslik); }
+  h2 { font: var(--govde-guclu); letter-spacing: 0; margin-bottom: var(--b2); }
+  li a, li span { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  li a:hover { text-decoration: underline; }
+  .not { padding-top: var(--b5); border-top: 1px solid var(--gece-panel); color: var(--cizgi); max-width: none; }
+  @media (min-width: 1000px) {
+    .ic { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .tanim { grid-column: span 4; } nav { grid-column: span 2; } section { grid-column: span 4; }
+    .ic > :global(.dil) { grid-column: span 2; justify-self: end; align-self: start; }
+    .not { grid-column: 1 / -1; }
+  }
+</style>
