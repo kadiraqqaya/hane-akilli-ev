@@ -1,377 +1,236 @@
-// Hane'nin kesit halindeki 3B evi. Sahne yalnızca bir şey değiştiğinde çizilir.
+// Hane'nin 3B evi. Model ve ışık Blender'da hazırlanır (araclar/blender/ev.py):
+// sabit parçaların ışığı dokuya pişirilmiştir, burada günün saatine ve lambalara göre karıştırılır.
 import {
-  ACESFilmicToneMapping, BoxGeometry, CanvasTexture, CircleGeometry, Color, ConeGeometry,
-  CylinderGeometry, DirectionalLight, Group, HemisphereLight, IcosahedronGeometry, Mesh,
-  MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
-  PointLight, Raycaster, Scene, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
-  WebGLRenderer,
+  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, DirectionalLight, DoubleSide, Group, HemisphereLight,
+  LinearSRGBColorSpace, Mesh, MeshBasicMaterial, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PointLight, Points,
+  Raycaster, Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { MODES, ROOMS } from './home-state.js';
-
-const LOOK = {
-  sabah: { sun: '#fff1d6', sunI: 3.4, pos: [9, 11, 9], sky: '#eaf4fa', ground: '#9fb09a', hemi: 1.5, window: '#cfe8f6', winI: 0.9, exposure: 1.0 },
-  aksam: { sun: '#ffa574', sunI: 2.3, pos: [-12, 5, 9], sky: '#e8c3c4', ground: '#6d6078', hemi: 0.95, window: '#ffb48a', winI: 0.75, exposure: 1.0 },
-  gece: { sun: '#8fb0ff', sunI: 0.65, pos: [7, 12, 6], sky: '#5872ad', ground: '#1a2440', hemi: 0.5, window: '#1c2f5c', winI: 0.5, exposure: 1.05 },
-};
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { ROOMS, MODES, evKur, petek } from './home-state.js';
+import olcek from '../assets/ev3b/olcek.json';
+import glb from '../assets/ev3b/ev.glb?url';
+const dokular = import.meta.glob('../assets/ev3b/*.webp', { query: '?url', import: 'default', eager: true });
 
 export const VIEWS = {
-  hero: { pos: [8.0, 7.9, 26], at: [1.45, 2.35, 0], fov: 32 },
-  salon: { pos: [-0.2, 2.5, 9.6], at: [-2.0, 1.25, -0.6], fov: 32 },
-  mutfak: { pos: [4.4, 2.6, 9], at: [2.7, 1.2, -0.6], fov: 30 },
-  yatak: { pos: [-1.4, 5.0, 8.6], at: [-2.75, 4.1, -0.6], fov: 29 },
-  cati: { pos: [7.6, 11.4, 11.5], at: [-0.7, 5.1, 0], fov: 30 },
-  garaj: { pos: [12.6, 3.3, 10.6], at: [6, 1.1, 0], fov: 30 },
+  hero: { pos: [11.2, 9.4, 33], at: [1.7, 2.3, 0], fov: 31 },
+  salon: { pos: [-1.9, 2.35, 7.7], at: [-3.55, 1.28, -0.6], fov: 34 },
+  mutfak: { pos: [2.0, 2.35, 7.2], at: [0.72, 1.25, -0.6], fov: 33 },
+  banyo: { pos: [4.35, 2.35, 6.2], at: [3.82, 1.2, -0.6], fov: 32 },
+  yatak: { pos: [-2.8, 5.35, 7.4], at: [-3.95, 4.18, -0.6], fov: 32 },
+  calisma: { pos: [0.4, 5.35, 6.9], at: [-0.42, 4.2, -0.6], fov: 31 },
+  cati: { pos: [6.4, 12.2, 12.2], at: [-1.7, 5.7, 0], fov: 33 },
+  garaj: { pos: [13.4, 3.6, 10.6], at: [7.2, 1.1, 0.2], fov: 32 },
 };
+// Cihaz düğmelerinin evdeki yeri
+export const NOKTALAR = {
+  'salon.isik': [-3.5, 2.0, 0.35], 'salon.petek': [-4.2, 0.62, -2.0], 'salon.perde': [-5.72, 2.15, -1.9], 'salon.pencere': [-4.75, 1.62, -2.1], 'salon.klima': [-2.55, 2.42, -1.9], 'salon.tv': [-1.92, 1.02, -2.0], 'salon.robot': [-2.6, 0.25, 1.75],
+  'mutfak.isik': [0.15, 2.0, 0.75], 'mutfak.petek': [-0.88, 1.3, -2.0], 'mutfak.perde': [0.78, 1.62, -1.95], 'mutfak.pencere': [0.05, 1.78, -2.1], 'mutfak.buzdolabi': [2.4, 1.95, -1.4], 'mutfak.firin': [1.42, 0.44, -1.5], 'mutfak.ocak': [1.3, 1.12, -1.8], 'mutfak.bulasik': [-0.2, 0.62, -1.5], 'mutfak.kahve': [-0.42, 1.24, -1.8],
+  'banyo.isik': [3.75, 2.6, 0.2], 'banyo.petek': [4.5, 1.8, -2.0], 'banyo.pencere': [3.05, 1.95, -2.1], 'banyo.camasir': [4.8, 0.3, -1.5],
+  'yatak.isik': [-4.0, 4.95, 0.5], 'yatak.petek': [-2.6, 3.42, -2.0], 'yatak.perde': [-2.05, 4.9, -1.9], 'yatak.pencere': [-2.95, 4.6, -2.1], 'yatak.klima': [-5.05, 5.3, -1.9],
+  'calisma.isik': [-0.4, 4.95, 0.3], 'calisma.petek': [0.78, 3.5, -2.0], 'calisma.perde': [0.62, 4.75, -1.9], 'calisma.pencere': [-0.1, 4.85, -2.1], 'calisma.monitor': [-0.78, 4.02, -1.8],
+};
+const LOOK = {
+  sabah: { sun: '#fff0d8', sunI: 1.5, pos: [9, 11, 12], sky: '#eef5fa', ground: '#b5a48e', hemi: 2.1, cam: '#d6e9f4', exp: 1.02 },
+  aksam: { sun: '#ff9d66', sunI: 1.1, pos: [-13, 6, 11], sky: '#e8c3c4', ground: '#8d6d63', hemi: 1.45, cam: '#f6c3a6', exp: 1.0 },
+  gece: { sun: '#8fb0ff', sunI: 0.25, pos: [7, 12, 10], sky: '#6f88c4', ground: '#26314f', hemi: 0.95, cam: '#22345f', exp: 1.15 },
+};
+const KANAL = { salon: ['alt', 0], mutfak: ['alt', 1], banyo: ['alt', 2], yatak: ['ust', 0], calisma: ['ust', 1], tv: ['ust', 2] };
+const ISIK_YER = { salon: [-3.5, 1.7, 0.45, 9], mutfak: [0.65, 1.7, 0.4, 9], banyo: [3.75, 2.2, 0.3, 7], yatak: [-4, 4.6, 0.5, 8], calisma: [-0.4, 4.6, 0.3, 7] };
+const MODLAR = ['sabah', 'aksam', 'gece'];
 
-const mat = (color, roughness = 0.85, extra = {}) => new MeshStandardMaterial({ color, roughness, ...extra });
+const kose = `varying vec2 vI; varying vec3 vN; varying vec3 vV; void main(){ vI=uv; vec4 p=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-p.xyz); gl_Position=projectionMatrix*p; }`;
+const piksel = `uniform vec3 renk; uniform float parlak; uniform sampler2D tS,tA,tG,tAlt,tUst; uniform vec3 mod,olcek; uniform vec2 olcekL; uniform vec3 alt,ust; uniform vec3 gok; varying vec2 vI; varying vec3 vN; varying vec3 vV;
+vec3 oku(sampler2D t,float s){ vec3 c=texture2D(t,vI).rgb; return c*c*s; }
+void main(){ vec3 g=vec3(0.);
+ if(mod.x>.001) g+=oku(tS,olcek.x)*mod.x; if(mod.y>.001) g+=oku(tA,olcek.y)*mod.y; if(mod.z>.001) g+=oku(tG,olcek.z)*mod.z;
+ vec3 a=oku(tAlt,olcekL.x)*alt, u=oku(tUst,olcekL.y)*ust; vec3 sicak=vec3(1.,.69,.36), tv=vec3(.45,.68,1.);
+ g+=sicak*(a.r+a.g+a.b+u.r+u.g)+tv*u.b;
+ float f=pow(1.-clamp(dot(normalize(vN),normalize(vV)),0.,1.),4.)*parlak; float ust1=.5+.5*normalize(vN).y;
+ gl_FragColor=vec4(renk*g+gok*g*f*.6*ust1,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;
+}`;
 
-export function createHouse(canvas, { view = 'hero', mode = 'sabah', rooms, reduced = false, interactive = true, pixelRatio, onRoom } = {}) {
+const sekilDokusu = (ciz, w = 512, h = 288) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace;
+  return { t, ciz: (s) => { ciz(g, w, h, s); t.needsUpdate = true; } };
+};
+// Televizyon: kırda gün batımı ve geçen tren
+const tvCiz = (g, w, h, s) => {
+  const gk = g.createLinearGradient(0, 0, 0, h); gk.addColorStop(0, '#25407c'); gk.addColorStop(0.55, '#e58a78'); gk.addColorStop(0.75, '#ffcf77');
+  g.fillStyle = gk; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff1c4'; g.beginPath(); g.arc(w * 0.66, h * 0.56, 34, 0, 7); g.fill();
+  [['#6d5a8c', 0.6, 26, 6], ['#3f5180', 0.7, 22, 14], ['#1f3a52', 0.82, 16, 30]].forEach(([r, y, a, v], i) => {
+    g.fillStyle = r; g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += 8) g.lineTo(x, h * y + Math.sin((x + s * v) / (70 - i * 14)) * a * 0.6 + Math.sin((x + s * v) / 31) * a * 0.25);
+    g.lineTo(w, h); g.fill();
+  });
+  const x = ((s * 90) % (w + 340)) - 300;
+  g.fillStyle = '#f4f0e4'; for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(x + i * 70, h * 0.83, 66, 26, 6); g.fill(); }
+  g.fillStyle = '#ffb92e'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) g.fillRect(x + 8 + i * 70 + j * 14, h * 0.83 + 7, 9, 8);
+};
+// Monitör: Hane'nin kendi enerji ekranı
+const monCiz = (g, w, h, s) => {
+  g.fillStyle = '#16243f'; g.fillRect(0, 0, w, h); g.fillStyle = '#22355a'; g.fillRect(0, 0, 90, h);
+  g.fillStyle = '#ffb92e'; g.beginPath(); g.roundRect(24, 24, 42, 42, 10); g.fill();
+  g.fillStyle = '#4a6190'; for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(24, 96 + i * 44, 42, 20, 6); g.fill(); }
+  g.fillStyle = '#e8eef5'; g.fillRect(120, 30, 150, 16); g.fillStyle = '#7f93b8'; g.fillRect(120, 56, 90, 9);
+  for (let i = 0; i < 16; i++) { const b = 40 + 60 * (1 + Math.sin(i * 0.7 + s * 0.8)) * (0.6 + 0.4 * Math.sin(i * 1.9)); g.fillStyle = i % 4 === 1 ? '#ffb92e' : '#5fa3d6'; g.beginPath(); g.roundRect(122 + i * 23, h - 34 - b, 14, b, 4); g.fill(); }
+};
+// Yumuşak hava akımı: klima ve petek
+const havaGolge = `varying vec2 vU; uniform float s,guc; uniform vec3 renk; float n(vec2 p){ return sin(p.x)*sin(p.y); }
+void main(){ float y=vU.y; float x=vU.x+sin(y*4.-s*1.3)*.05*y; float q=.45+.35*n(vec2(x*13.,y*3.5-s*2.4+1.))+.3*n(vec2(x*23.+2.,y*5.-s*3.1)); float k=smoothstep(0.,.22,vU.x)*smoothstep(1.,.78,vU.x)*smoothstep(0.,.1,y)*pow(1.-y,1.3); gl_FragColor=vec4(renk,max(q,0.)*k*guc); }`;
+
+export async function createHouse(canvas, { view = 'hero', durum = evKur('sabah'), reduced = false, interactive = true, pixelRatio, onNokta, onOda, onKare, kucuk = false } = {}) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: !interactive });
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.outputColorSpace = SRGBColorSpace;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-  renderer.setPixelRatio(pixelRatio ?? Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = NeutralToneMapping; renderer.outputColorSpace = SRGBColorSpace;
+  renderer.setPixelRatio(pixelRatio ?? Math.min(devicePixelRatio, kucuk ? 1.75 : 2));
+  const scene = new Scene(), camera = new PerspectiveCamera(32, 1, 0.3, 90), ev3b = new Group(); scene.add(ev3b);
+  const yukleyici = new TextureLoader(), ek = kucuk ? '-k' : '';
+  const ortak = { mod: { value: new Vector3(1, 0, 0) }, alt: { value: new Vector3() }, ust: { value: new Vector3() }, gok: { value: new Color() } };
+  const bos = new CanvasTexture(document.createElement('canvas'));
+  const dokuAl = async (ad) => { const t = await yukleyici.loadAsync(dokular[`../assets/ev3b/${ad}${ek}.webp`]); t.flipY = false; t.colorSpace = LinearSRGBColorSpace; t.anisotropy = 4; return t; };
+  const set = {}; // kabuk ve eşya için ortak doku yuvaları
+  for (const p of ['kabuk', 'esya']) set[p] = { tS: { value: bos }, tA: { value: bos }, tG: { value: bos }, tAlt: { value: bos }, tUst: { value: bos }, olcek: { value: new Vector3(...MODLAR.map((m) => olcek[`${m}_${p}`] * (m === 'gece' ? 1.7 : 1.08))) }, olcekL: { value: new Vector2(olcek[`alt_${p}`], olcek[`ust_${p}`]) } };
+  const yuva = { sabah: 'tS', aksam: 'tA', gece: 'tG', alt: 'tAlt', ust: 'tUst' }, bekleyen = {};
+  const dokuYukle = (k) => (bekleyen[k] ??= Promise.all(['kabuk', 'esya'].map(async (p) => { set[p][yuva[k]].value = await dokuAl(`${k}_${p}`); })).then(() => { hazir[k] = true; iste(); }));
+  const hazir = {}; let kareNo = 0, gorunur = false, son = 0;
 
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(31, 1, 0.5, 80);
-  const home = new Group();
-  scene.add(home);
+  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const [model] = await Promise.all([gltf.loadAsync(glb), dokuYukle(durum.mod), dokuYukle('alt'), dokuYukle('ust')]);
+  const N = {}; model.scene.traverse((o) => { if (o.name) N[o.name] = o; }); ev3b.add(model.scene);
+  const boya = (o, m) => { o?.traverse((x) => { if (x.isMesh) x.material = m; }); return m; };
+  const PARLAK = { metal: 1, karo: 0.7, karo2: 0.7, beyaz: 0.35, araba: 1, camkoyu: 1.2, panel: 1.2, siyah: 0.5, su: 1 };
+  const oncek = {};
+  for (const p of ['kabuk', 'esya']) N[p].traverse((o) => { if (o.isMesh) { const m = o.material; o.material = oncek[p + m.name] ??= new ShaderMaterial({ vertexShader: kose, fragmentShader: piksel, uniforms: { ...ortak, ...set[p], renk: { value: m.color }, parlak: { value: PARLAK[m.name] ?? 0.08 } } }); } });
+  model.scene.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.metalness = 0; } });
 
-  const M = {
-    wall: mat('#f4f3ef'), slab: mat('#e3e4e2'), dark: mat('#22355a', 0.6), wood: mat('#b98a5e', 0.7), woodLight: mat('#d8b48a', 0.75),
-    tile: mat('#cfd9dc', 0.5), petrol: mat('#1c7479', 0.8), petrolLight: mat('#8fbcbc', 0.9), dusk: mat('#d79a8f', 0.9), cream: mat('#f0e7d8', 0.95),
-    white: mat('#ffffff', 0.6), grass: mat('#8fae84', 1), grassDark: mat('#5f8a68', 1), stone: mat('#c9ccca', 1), metal: mat('#9aa7b4', 0.35, { metalness: 0.7 }),
-    screen: mat('#101a30', 0.25), panel: mat('#1a3566', 0.22, { metalness: 0.45 }), car: mat('#e9edf0', 0.25, { metalness: 0.2 }), glassDark: mat('#25364f', 0.15),
-    rail: mat('#bfe0ea', 0.1, { transparent: true, opacity: 0.32 }), rug: mat('#e9c46a', 1), plant: mat('#4b8a5f', 1),
-  };
-
-  const add = (geo, material, x, y, z, opt = {}) => {
-    const m = new Mesh(geo, material);
-    m.position.set(x, y, z);
-    if (opt.r) m.rotation.set(...opt.r);
-    m.castShadow = opt.cast !== false;
-    m.receiveShadow = opt.receive !== false;
-    if (opt.room) m.userData.room = opt.room;
-    (opt.parent ?? home).add(m);
-    return m;
-  };
-  const box = (w, h, d, material, x, y, z, opt) => add(new BoxGeometry(w, h, d), material, x, y, z, opt);
-  const soft = (w, h, d, material, x, y, z, opt = {}) =>
-    add(new RoundedBoxGeometry(w, h, d, 3, Math.min(opt.radius ?? 0.08, w / 2.01, h / 2.01, d / 2.01)), material, x, y, z, opt);
-  const cyl = (rt, rb, h, material, x, y, z, opt) => add(new CylinderGeometry(rt, rb, h, 28), material, x, y, z, opt);
-
-  // Maket tabanı ve bahçe
-  soft(17.4, 0.5, 8.4, M.slab, 1.4, -0.4, 0.5, { radius: 0.22 });
-  soft(17.0, 0.12, 8.0, M.grass, 1.4, -0.12, 0.5, { radius: 0.05 });
-  soft(4.2, 0.06, 7.2, M.stone, 6.9, -0.05, 0.75, { radius: 0.02 });
-  for (let i = 0; i < 5; i++) soft(0.95, 0.06, 0.62, M.stone, -3.6 + i * 1.2, -0.05, 3.3 + (i % 2) * 0.16, { radius: 0.03 });
-
-  // Taşıyıcı kabuk: x -4.5..4.5, üst kat -4.5..1.5
-  const D = 4.4;
-  box(9.3, 0.14, D + 0.2, M.wall, 0, 0, 0);
-  box(9.3, 0.24, D + 0.2, M.wall, 0, 2.84, 0);
-  box(6.3, 0.22, D + 0.5, M.wall, -1.5, 5.7, 0.05);
-  const back = -D / 2;
-  const backWall = (x0, x1, y0, y1, material, win, room) => {
-    const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2;
-    if (!win) return box(w, h, 0.14, material, cx, y0 + h / 2, back, { room });
-    const [wx, wy, ww, wh] = win;
-    const l = wx - ww / 2 - x0, r = x1 - wx - ww / 2, b = wy - wh / 2, t = h - wy - wh / 2;
-    if (l > 0) box(l, h, 0.14, material, x0 + l / 2, y0 + h / 2, back, { room });
-    if (r > 0) box(r, h, 0.14, material, x1 - r / 2, y0 + h / 2, back, { room });
-    if (b > 0) box(ww, b, 0.14, material, wx, y0 + b / 2, back, { room });
-    if (t > 0) box(ww, t, 0.14, material, wx, y1 - t / 2, back, { room });
-  };
-  const windowMat = new MeshBasicMaterial({ color: '#cfe8f6' });
-  const curtains = [];
-  const windowAt = (x, y, w, h, curtainMat, sleeping) => {
-    add(new PlaneGeometry(w, h), windowMat, x, y, back - 0.05, { cast: false, receive: false });
-    for (const s of [-1, 1]) box(0.06, h, 0.1, M.dark, x + (s * w) / 2, y, back + 0.04);
-    for (const s of [-1, 1]) box(w + 0.06, 0.06, 0.1, M.dark, x, y + (s * h) / 2, back + 0.04);
-    box(0.04, h, 0.06, M.dark, x, y, back + 0.03);
-    for (const s of [-1, 1]) {
-      const c = box(w / 2 + 0.1, h + 0.25, 0.08, curtainMat, x, y, back + 0.16);
-      c.userData = { s, x, w, sleeping };
-      curtains.push(c);
-    }
-  };
-  backWall(-4.5, 0.8, 0.07, 2.72, M.petrolLight, [-2.35, 1.5, 2.5, 1.5], 'salon');
-  backWall(0.8, 4.5, 0.07, 2.72, M.cream, [2.8, 1.72, 1.5, 0.85], 'mutfak');
-  backWall(-4.5, -1, 2.96, 5.6, M.dusk, [-2.75, 1.45, 1.7, 1.3], 'yatak');
-  backWall(-1, 1.5, 2.96, 5.6, M.cream, [0.3, 1.5, 1.3, 1.1], 'calisma');
-  windowAt(-2.35, 1.57, 2.5, 1.5, M.white, false);
-  windowAt(2.8, 1.79, 1.5, 0.85, M.white, false);
-  windowAt(-2.75, 4.41, 1.7, 1.3, M.cream, true);
-  windowAt(0.3, 4.46, 1.3, 1.1, M.white, false);
-  box(0.16, 5.75, D + 0.2, M.wall, -4.58, 2.88, 0);
-  box(0.16, 2.8, D + 0.2, M.wall, 4.58, 1.4, 0);
-  box(0.16, 2.9, D + 0.2, M.wall, 1.58, 4.2, 0);
-  box(0.12, 2.65, D - 1.5, M.wall, 0.8, 1.4, -0.75);
-  box(0.12, 2.65, D - 0.4, M.wall, -1, 4.28, -0.2);
-  box(5.2, 0.04, D, M.wood, -1.85, 0.09, 0, { room: 'salon' });
-  box(3.7, 0.04, D, M.tile, 2.68, 0.09, 0, { room: 'mutfak' });
-  box(3.45, 0.04, D, M.woodLight, -2.76, 2.98, 0, { room: 'yatak' });
-  box(2.45, 0.04, D, M.woodLight, 0.28, 2.98, 0, { room: 'calisma' });
-
-  // Salon
-  const R = { room: 'salon' };
-  soft(3.1, 0.03, 2.1, M.rug, -2.3, 0.13, 0.5, { ...R, radius: 0.015 });
-  soft(2.5, 0.42, 0.95, M.dark, -2.4, 0.36, -0.95, { ...R, radius: 0.12 });
-  soft(2.5, 0.7, 0.28, M.dark, -2.4, 0.72, -1.36, { ...R, radius: 0.12 });
-  for (const s of [-1, 1]) soft(0.26, 0.6, 0.95, M.dark, -2.4 + s * 1.25, 0.46, -0.95, { ...R, radius: 0.1 });
-  soft(0.5, 0.42, 0.16, M.dusk, -3.1, 0.8, -1.08, { r: [-0.25, 0, 0.1], radius: 0.07 });
-  soft(0.5, 0.42, 0.16, M.cream, -1.75, 0.8, -1.08, { r: [-0.25, 0, -0.08], radius: 0.07 });
-  cyl(0.55, 0.55, 0.06, M.woodLight, -2.3, 0.5, 0.55, R);
-  cyl(0.05, 0.22, 0.38, M.dark, -2.3, 0.3, 0.55);
-  cyl(0.07, 0.06, 0.12, M.white, -2.12, 0.59, 0.6);
-  soft(0.95, 0.4, 0.9, M.petrol, -0.25, 0.36, 0.45, { r: [0, -0.7, 0], radius: 0.14, room: 'salon' });
-  soft(0.95, 0.7, 0.24, M.petrol, -0.02, 0.68, 0.18, { r: [0, -0.7, 0], radius: 0.11 });
-  soft(0.05, 0.85, 1.5, M.screen, -4.44, 1.5, 0.4, { radius: 0.02 });
-  soft(0.42, 0.4, 2.0, M.woodLight, -4.25, 0.32, 0.4, { radius: 0.03 });
-  const plant = (x, y, z, k = 1) => {
-    cyl(0.17 * k, 0.12 * k, 0.32 * k, M.white, x, y + 0.16 * k, z);
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * Math.PI * 2;
-      const leaf = add(new SphereGeometry(0.17 * k, 12, 8), M.plant, x + Math.cos(a) * 0.15 * k, y + (0.55 + (i % 3) * 0.15) * k, z + Math.sin(a) * 0.15 * k);
-      leaf.scale.set(0.55, 1.5, 0.55);
-      leaf.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
-    }
-  };
-  plant(-4.05, 0.1, -1.7, 1.25);
-  soft(0.26, 0.4, 0.05, M.white, 0.45, 1.5, back + 0.12, { radius: 0.03 }); // termostat
-  const dial = add(new TorusGeometry(0.075, 0.016, 10, 28), new MeshBasicMaterial({ color: '#ffb92e' }), 0.45, 1.53, back + 0.16, { cast: false });
-
-  // Mutfak
-  const K = { room: 'mutfak' };
-  soft(3.3, 0.85, 0.62, M.petrol, 2.72, 0.53, -1.82, { ...K, radius: 0.03 });
-  soft(3.36, 0.06, 0.68, M.white, 2.72, 0.98, -1.82, { ...K, radius: 0.02 });
-  soft(0.8, 2.1, 0.68, M.metal, 4.06, 1.16, -1.8, { ...K, radius: 0.05 });
-  soft(0.03, 1.2, 0.04, M.dark, 3.75, 1.45, -1.44, { radius: 0.01 });
-  soft(0.7, 0.03, 0.42, M.screen, 1.6, 1.02, -1.8, { radius: 0.01 });
-  cyl(0.13, 0.12, 0.17, M.dusk, 1.45, 1.12, -1.84);
-  soft(1.8, 0.8, 0.75, M.white, 2.55, 0.5, 0.35, { ...K, radius: 0.04 });
-  soft(2.05, 0.07, 0.95, M.wood, 2.55, 0.94, 0.35, { ...K, radius: 0.03 });
-  for (const x of [2.05, 3.05]) {
-    cyl(0.2, 0.2, 0.07, M.dark, x, 0.68, 1.2);
-    cyl(0.025, 0.025, 0.55, M.metal, x, 0.4, 1.2);
-    cyl(0.17, 0.17, 0.03, M.metal, x, 0.12, 1.2);
+  // Hareketli parçaların malzemeleri
+  const PM = {}, AM = {};
+  const cam = new MeshStandardMaterial({ color: '#d6e9f4', roughness: 0.08, transparent: true, opacity: 0.42, depthWrite: false });
+  for (const o of ROOMS) {
+    PM[o] = boya(N[`${o}_petek`], new MeshStandardMaterial({ color: '#fbfbf9', roughness: 0.45, emissive: '#ff5a1f', emissiveIntensity: 0 }));
+    AM[o] = boya(N[`${o}_ampul`], new MeshBasicMaterial({ color: '#ffffff', toneMapped: false }));
+    for (const n of 'lr') { boya(N[`${o}_cam_${n}`], cam); if (N[`${o}_perde_${n}`]) N[`${o}_perde_${n}`].position.z += 0.07; N[`${o}_perde_${n}`]?.traverse((x) => { if (x.isMesh) x.material.side = DoubleSide; }); }
   }
-  cyl(0.2, 0.12, 0.1, M.petrolLight, 2.9, 1.03, 0.3);
-  for (const [x, z] of [[2.86, 0.27], [2.95, 0.34], [2.92, 0.24]]) add(new SphereGeometry(0.065, 14, 10), M.rug, x, 1.09, z);
-
-  // Yatak odası
-  const Y = { room: 'yatak' };
-  soft(1.9, 0.3, 2.2, M.wood, -2.75, 3.18, -0.75, { ...Y, radius: 0.05 });
-  soft(1.8, 0.28, 2.1, M.white, -2.75, 3.44, -0.75, { ...Y, radius: 0.1 });
-  soft(1.86, 0.2, 1.4, M.petrol, -2.75, 3.56, -0.36, { ...Y, radius: 0.09 });
-  soft(2.1, 0.75, 0.12, M.wood, -2.75, 3.55, -1.9, { ...Y, radius: 0.05 });
-  for (const s of [-1, 1]) soft(0.72, 0.18, 0.42, M.cream, -2.75 + s * 0.43, 3.65, -1.45, { r: [0.15, 0, 0], radius: 0.08 });
-  for (const s of [-1, 1]) soft(0.42, 0.42, 0.42, M.woodLight, -2.75 + s * 1.25, 3.21, -1.75, { radius: 0.03 });
-  soft(2.4, 0.03, 0.9, M.cream, -2.75, 3.02, 1.1, { radius: 0.015 });
-
-  // Çalışma odası
-  const C = { room: 'calisma' };
-  soft(1.7, 0.06, 0.75, M.wood, 0.35, 3.75, -1.65, { ...C, radius: 0.02 });
-  for (const s of [-1, 1]) box(0.05, 0.75, 0.65, M.dark, 0.35 + s * 0.78, 3.37, -1.65);
-  soft(0.85, 0.5, 0.04, M.screen, 0.3, 4.1, -1.8, { radius: 0.02 });
-  box(0.05, 0.2, 0.05, M.metal, 0.3, 3.86, -1.8);
-  soft(0.56, 0.1, 0.54, M.dusk, 0.3, 3.45, -0.85, { ...C, radius: 0.05 });
-  soft(0.54, 0.6, 0.09, M.dusk, 0.3, 3.82, -0.58, { radius: 0.05 });
-  cyl(0.03, 0.03, 0.4, M.metal, 0.3, 3.22, -0.85);
-  cyl(0.24, 0.24, 0.04, M.metal, 0.3, 3.03, -0.85);
-  plant(1.15, 3.0, 0.9, 0.95);
-
-  // Teras
-  box(3.0, 0.05, D, M.woodLight, 3.1, 2.99, 0);
-  box(2.95, 0.75, 0.04, M.rail, 3.12, 3.4, 2.18, { cast: false });
-  box(0.04, 0.75, D, M.rail, 4.58, 3.4, 0, { cast: false });
-  box(2.95, 0.05, 0.07, M.dark, 3.12, 3.8, 2.18);
-  box(0.07, 0.05, D, M.dark, 4.58, 3.8, 0);
-  soft(0.75, 0.3, 1.5, M.cream, 3.1, 3.2, -0.6, { radius: 0.1 });
-  soft(0.75, 0.6, 0.18, M.cream, 3.1, 3.5, -1.35, { r: [-0.4, 0, 0], radius: 0.08 });
-  plant(4.1, 3.0, -1.6, 1.15);
-
-  // Çatı panelleri
-  for (let i = 0; i < 4; i++) {
-    const g = new Group();
-    g.position.set(-3.75 + i * 1.48, 6.18, -0.1);
-    g.rotation.x = 0.38;
-    home.add(g);
-    soft(1.36, 0.07, 2.5, M.metal, 0, 0, 0, { parent: g, radius: 0.02 });
-    for (let a = 0; a < 3; a++) for (let b = 0; b < 5; b++) box(0.4, 0.02, 0.45, M.panel, -0.43 + a * 0.43, 0.045, -0.96 + b * 0.48, { parent: g, cast: false });
-    box(0.05, 0.75, 0.05, M.metal, -3.75 + i * 1.48, 6.1, -1.1);
-  }
-
-  // Araç, şarj ünitesi, saçak
-  box(4.0, 0.14, 5, M.wall, 6.66, 2.84, 0);
-  for (const z of [-2.2, 2.2]) box(0.13, 2.85, 0.13, M.dark, 8.5, 1.38, z);
-  const car = new Group();
-  car.position.set(6.6, 0, 0.35);
-  home.add(car);
-  soft(1.75, 0.62, 3.7, M.car, 0, 0.58, 0, { parent: car, radius: 0.26 });
-  soft(1.5, 0.62, 2.0, M.glassDark, 0, 1.08, -0.2, { parent: car, radius: 0.28 });
-  soft(1.36, 0.08, 1.5, M.car, 0, 1.39, -0.2, { parent: car, radius: 0.04 });
-  for (const sx of [-0.8, 0.8]) for (const sz of [-1.15, 1.15]) {
-    cyl(0.34, 0.34, 0.22, M.screen, sx, 0.34, sz, { parent: car, r: [0, 0, Math.PI / 2] });
-    cyl(0.18, 0.18, 0.24, M.metal, sx, 0.34, sz, { parent: car, r: [0, 0, Math.PI / 2] });
-  }
-  const headMat = new MeshBasicMaterial({ color: '#fff7df' });
-  for (const s of [-1, 1]) soft(0.36, 0.1, 0.06, headMat, s * 0.57, 0.68, 1.84, { parent: car, radius: 0.03, cast: false });
-  soft(0.3, 0.6, 0.16, M.white, 4.78, 1.35, 1.2, { radius: 0.05, r: [0, Math.PI / 2, 0] });
-  const chargeMat = new MeshBasicMaterial({ color: '#ffb92e' });
-  soft(0.02, 0.05, 0.16, chargeMat, 4.88, 1.5, 1.2, { radius: 0.01, cast: false });
-
-  // Ağaçlar
-  const tree = (x, z, k) => {
-    cyl(0.07 * k, 0.11 * k, 1.3 * k, M.wood, x, 0.6 * k, z);
-    for (const [dx, dy, dz, r] of [[0, 1.9, 0, 0.72], [0.4, 1.55, 0.15, 0.5], [-0.42, 1.6, -0.1, 0.52], [0.05, 2.4, -0.05, 0.48]])
-      add(new IcosahedronGeometry(r * k, 2), M.grassDark, x + dx * k, dy * k, z + dz * k);
+  const yuzey = (ad, tex) => { // ekran yüzeyi: modeldeki plakanın önüne düzlem
+    const b = N[ad]; b.traverse((x) => x.geometry?.computeBoundingBox()); let bb; b.traverse((x) => { if (x.geometry) bb = x.geometry.boundingBox; });
+    const p = new Mesh(new PlaneGeometry(bb.max.x - bb.min.x, bb.max.y - bb.min.y), new MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, toneMapped: false })); p.position.set(0, (bb.max.y + bb.min.y) / 2, bb.max.z + 0.004); b.add(p); return p.material;
   };
-  tree(-6.1, -0.9, 1.35);
-  tree(-5.9, 2.7, 0.72);
-  tree(9.2, -2.4, 1.15);
-  for (const [x, z, r] of [[-5.2, 1.6, 0.3], [-5.5, 1.1, 0.4], [9.2, 2.9, 0.42], [9.3, 3.5, 0.28], [4.75, 3.2, 0.3]]) add(new IcosahedronGeometry(r, 2), M.grassDark, x, r * 0.55, z);
+  const tv = sekilDokusu(tvCiz), mon = sekilDokusu(monCiz); tv.ciz(0); mon.ciz(0);
+  const tvM = yuzey('salon_tv', tv.t), monM = yuzey('calisma_monitor', mon.t);
+  const duz = (ad, c) => boya(N[ad], new MeshBasicMaterial({ color: c, toneMapped: false }));
+  const firinM = duz('mutfak_firin_ic', '#1b2234'), dolapM = duz('mutfak_dolap_ic', '#dfe9ee'), ocakM = duz('mutfak_ocak', '#2a3040'), ekranM = duz('banyo_ekran', '#1b2234'), sarjM = duz('garaj_sarj', '#ffb92e');
+  const klimaI = { salon: duz('salon_klima_isik', '#c9d2da'), yatak: duz('yatak_klima_isik', '#c9d2da') };
+  const kapakM = boya(N.banyo_kapak, new MeshStandardMaterial({ color: '#9fc3cf', roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false }));
+  boya(N.banyo_ayna, new MeshStandardMaterial({ color: '#c9e2ea', roughness: 0.05, emissive: '#7fa9b5', emissiveIntensity: 0.18 }));
 
-  // Tabanın altındaki yumuşak gölge
-  const shade = document.createElement('canvas');
-  shade.width = shade.height = 256;
-  const g2 = shade.getContext('2d');
-  const grad = g2.createRadialGradient(128, 128, 20, 128, 128, 126);
-  grad.addColorStop(0, 'rgba(16,28,54,.55)');
-  grad.addColorStop(0.62, 'rgba(16,28,54,.28)');
-  grad.addColorStop(1, 'rgba(16,28,54,0)');
-  g2.fillStyle = grad;
-  g2.fillRect(0, 0, 256, 256);
-  add(new PlaneGeometry(23, 12.5), new MeshBasicMaterial({ map: new CanvasTexture(shade), transparent: true, depthWrite: false }), 1.4, -0.68, 0.8, { r: [-Math.PI / 2, 0, 0], cast: false, receive: false });
+  { const g = new Mesh(new CircleGeometry(0.2, 32), new MeshBasicMaterial({ color: '#101c36', transparent: true, opacity: 0.28, depthWrite: false })); g.rotation.x = -Math.PI / 2; g.position.y = 0.012; N.salon_robot.add(g); }
 
-  // Lambalar
-  const lamps = {};
-  const lampAt = (room, x, y, z, ceiling, power, reach) => {
-    const bulb = new MeshBasicMaterial({ color: '#ffffff' });
-    cyl(0.012, 0.012, ceiling - y, M.dark, x, (ceiling + y) / 2, z, { cast: false });
-    add(new ConeGeometry(0.3, 0.26, 32, 1, true), M.dark, x, y + 0.02, z, { cast: false, room });
-    add(new SphereGeometry(0.12, 20, 14), bulb, x, y - 0.1, z, { cast: false, receive: false, room });
-    const light = new PointLight('#ffc065', 0, reach, 1.7);
-    light.position.set(x, y - 0.35, z + 0.25);
-    home.add(light);
-    lamps[room] = { bulb, light, power, level: 0, target: 0 };
-  };
-  lampAt('salon', -2.3, 2.05, 0.5, 2.72, 15, 7);
-  lampAt('mutfak', 2.55, 2.05, 0.35, 2.72, 12, 6);
-  lampAt('yatak', -2.75, 4.95, 0.3, 5.6, 10, 5.5);
-  lampAt('calisma', 0.3, 4.95, 0.1, 5.6, 9, 5);
+  const hava = [];
+  const havaEkle = (ad, w, h, x, y, z, rx, renk) => { const m = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, vertexShader: 'varying vec2 vU; void main(){ vU=vec2(uv.x,1.-uv.y); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: havaGolge, uniforms: { s: { value: 0 }, guc: { value: 0 }, renk: { value: new Color(renk) } } }); const p = new Mesh(new PlaneGeometry(w, h, 1, 1), m); p.position.set(x, y, z); p.rotation.x = rx; ev3b.add(p); hava.push(m); return m; };
+  const KH = { salon: havaEkle('k', 0.95, 1.5, -2.55, 1.66, -1.36, -0.72, '#ffffff'), yatak: havaEkle('k', 0.95, 1.4, -4.75, 4.62, -1.38, -0.72, '#ffffff') };
+  const PH = {}; for (const [o, w, h, x, y] of [['salon', 1.4, 0.8, -4.75, 1.1, 0], ['mutfak', 0.42, 0.6, -0.88, 2.2], ['banyo', 0.5, 0.5, 4.5, 2.4], ['yatak', 1.1, 0.8, -2.95, 4.05], ['calisma', 0.6, 0.8, 0.78, 4.1]]) { PH[o] = havaEkle('p', w, h, x, y, -1.86, 0, '#ff9b5e'); PH[o].fragmentShader = havaGolge.replace('float y=vU.y', 'float y=1.-vU.y'); }
+  const buhar = havaEkle('b', 0.16, 0.42, -0.42, 1.2, -1.66, 0, '#ffffff'); buhar.fragmentShader = havaGolge.replace('float y=vU.y', 'float y=1.-vU.y');
 
-  const sun = new DirectionalLight('#fff', 3);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 11, bottom: -9, near: 1, far: 45 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.03;
-  sun.shadow.radius = 4;
-  const hemi = new HemisphereLight('#fff', '#999', 1);
-  scene.add(sun, hemi);
+  const sun = new DirectionalLight('#fff', 1), hemi = new HemisphereLight('#fff', '#999', 1); scene.add(sun, hemi);
+  const PL = {}; for (const o of ROOMS) { const [x, y, z, r] = ISIK_YER[o]; PL[o] = new PointLight('#ffbf73', 0, r * 0.55, 1.6); PL[o].position.set(x, y, z); scene.add(PL[o]); }
+  const firinL = new PointLight('#ff9a3d', 0, 2.2, 1.6); firinL.position.set(1.27, 0.5, -1.2); scene.add(firinL);
 
-  // Durum
-  const now = { sun: new Color(), sky: new Color(), ground: new Color(), window: new Color(), pos: new Vector3(), sunI: 0, hemi: 0, exposure: 1, curtain: 0, sleep: 0, winI: 1 };
-  let goal;
-  const bulbOff = new Color('#8b93a3'), bulbOn = new Color('#ffe3a6');
-  const aim = (m) => { goal = { ...LOOK[m], ...MODES[m] }; };
-  const step = (k) => {
-    const c = new Color();
-    now.sun.lerp(c.set(goal.sun), k); now.sky.lerp(c.set(goal.sky), k);
-    now.ground.lerp(c.set(goal.ground), k); now.window.lerp(c.set(goal.window), k);
-    now.pos.lerp(new Vector3(...goal.pos), k);
-    for (const p of ['sunI', 'hemi', 'exposure', 'winI']) now[p] += (goal[p] - now[p]) * k;
-    now.curtain += (goal.curtain / 100 - now.curtain) * k;
-    let rest = Math.abs(goal.sunI - now.sunI) + Math.abs(goal.curtain / 100 - now.curtain) + now.pos.distanceTo(new Vector3(...goal.pos)) * 0.1;
-    sun.color.copy(now.sun); sun.intensity = now.sunI; sun.position.copy(now.pos);
-    hemi.color.copy(now.sky); hemi.groundColor.copy(now.ground); hemi.intensity = now.hemi;
-    windowMat.color.copy(now.window); renderer.toneMappingExposure = now.exposure;
-    for (const c2 of curtains) {
-      const { s, x, w } = c2.userData;
-      const open = now.curtain, full = w / 2 + 0.1, width = full * (1 - open * 0.78);
-      c2.scale.x = width / full;
-      c2.position.x = x + s * (full - width / 2);
+  // Yumuşak taban gölgesi
+  const gl = document.createElement('canvas'); gl.width = gl.height = 256; const g2 = gl.getContext('2d'); g2.filter = 'blur(16px)'; g2.fillStyle = 'rgba(16,28,54,.5)'; g2.fillRect(38, 48, 180, 160);
+  const golge = new Mesh(new PlaneGeometry(29, 15.5), new MeshBasicMaterial({ map: new CanvasTexture(gl), transparent: true, depthWrite: false })); golge.rotation.x = -Math.PI / 2; golge.position.set(1.6, -0.72, 1.3); scene.add(golge);
+
+  // Yumuşatılmış durum: her değer hedefe doğru akar
+  const V = {}, H = {}; let ilk = true, canli = false;
+  const hedefle = () => {
+    MODLAR.forEach((m) => { H['m' + m] = +(durum.mod === m); });
+    for (const o of ROOMS) {
+      const d = durum.odalar[o], c = d.cihaz;
+      H[o + 'i'] = d.isik / 100; H[o + 'p'] = d.perde / 100; H[o + 'k'] = +!!c.pencere; H[o + 'h'] = petek(d);
+      for (const [k, a] of Object.entries(c)) if (k !== 'pencere') H[`${o}.${k}`] = +a;
     }
-    for (const l of Object.values(lamps)) {
-      l.level += (l.target - l.level) * Math.min(1, k * 1.6);
-      rest += Math.abs(l.target - l.level);
-      l.light.intensity = l.level * l.power;
-      l.bulb.color.copy(bulbOff).lerp(bulbOn, l.level);
+    canli = !reduced && ROOMS.some((o) => { const c = durum.odalar[o].cihaz; return c.klima || c.tv || c.robot || c.kahve || c.camasir || c.monitor || H[o + 'h'] > 0.3 || (c.pencere && 'perde' in durum.odalar[o]); });
+  };
+  const HIZ = { p: 0.045, k: 0.06, h: 0.04 };
+  const R = new Color(), kapali = new Color(), acik = new Color(), P = new Vector3(), simdi = { sun: new Color(), sky: new Color(), ground: new Color(), cam: new Color() };
+  const kar = (hed, alan) => { hed.setRGB(0, 0, 0); MODLAR.forEach((m) => { R.set(LOOK[m][alan]); hed.r += R.r * V['m' + m]; hed.g += R.g * V['m' + m]; hed.b += R.b * V['m' + m]; }); return hed; };
+  const sayi = (alan) => MODLAR.reduce((t, m) => t + LOOK[m][alan] * V['m' + m], 0);
+  const renkle = (m, a, b, k) => m.color.copy(kapali.set(a)).lerp(acik.set(b), k);
+  const yurut = (dt, s) => {
+    let fark = 0; const kare = dt * 60;
+    for (const k in H) { if (k[0] === 'm' && MODLAR.includes(k.slice(1)) && !hazir[k.slice(1)] && H[k]) { fark = 1; } const h = ilk || reduced ? 1 : 1 - (1 - (HIZ[k.at(-1)] && !k.includes('.') ? HIZ[k.at(-1)] : 0.085)) ** kare; V[k] = (V[k] ?? H[k]) + (H[k] - (V[k] ?? H[k])) * h; if (Math.abs(H[k] - V[k]) < 0.0015) V[k] = H[k]; fark += Math.abs(H[k] - V[k]); }
+    ortak.mod.value.set(V.msabah, V.maksam, V.mgece); P.set(0, 0, 0); MODLAR.forEach((m) => { P.x += LOOK[m].pos[0] * V['m' + m]; P.y += LOOK[m].pos[1] * V['m' + m]; P.z += LOOK[m].pos[2] * V['m' + m]; });
+    sun.position.copy(P); kar(sun.color, 'sun'); sun.intensity = sayi('sunI'); kar(hemi.color, 'sky'); kar(hemi.groundColor, 'ground'); hemi.intensity = sayi('hemi'); kar(cam.color, 'cam'); kar(ortak.gok.value, 'sky'); renderer.toneMappingExposure = sayi('exp');
+    const gz = 0.5 + 0.5 * V.mgece, titre = V['salon.tv'] ? 0.86 + 0.14 * Math.sin(s * 2.3) * Math.sin(s * 5.1) : 0;
+    for (const o of ROOMS) {
+      const i = V[o + 'i'], [u, ch] = KANAL[o]; ortak[u].value.setComponent(ch, i * (0.75 + 0.3 * V.mgece)); PL[o].intensity = i * 7; renkle(AM[o], '#cfd3d8', '#ffe7b8', i);
+      const ph = V[o + 'h']; PM[o].emissiveIntensity = Math.max(0, ph - 0.3) * 0.75; PH[o].uniforms.guc.value = Math.max(0, ph - 0.25) * 0.5 * gz;
+      const k = V[o + 'k'], es = k && !reduced ? Math.sin(s * 1.7 + ch) * 0.05 * k : 0;
+      for (const [n, y] of [['l', 1], ['r', -1]]) { const a = y * (k * 1.25 + es * 0.6); N[`${o}_kanat_${n}`].rotation.y = a; N[`${o}_cam_${n}`].rotation.y = a; const p = N[`${o}_perde_${n}`]; if (p) { p.scale.x = 1 - V[o + 'p'] * 0.76 + es * 0.4; p.scale.z = 1 + V[o + 'p'] * 0.6; p.rotation.x = es * 1.6 + k * 0.04; } }
     }
-    return rest;
+    ortak.ust.value.z = V['salon.tv'] * titre * (0.5 + 0.5 * V.mgece + 0.2 * V.maksam);
+    for (const o of ['salon', 'yatak']) { const k = V[`${o}.klima`]; N[`${o}_klima_kanat`].rotation.x = k * (0.75 + (reduced ? 0 : Math.sin(s * 0.9) * 0.22)); KH[o].uniforms.guc.value = k * 0.42; renkle(klimaI[o], '#c9d2da', '#35d07f', k); KH[o].uniforms.renk.value.set(durum.odalar[o].hedef >= durum.odalar[o].derece - 0.2 ? '#ffd0a8' : '#d3efff'); }
+    tvM.opacity = V['salon.tv']; monM.opacity = V['calisma.monitor']; if (V['salon.tv'] && !reduced) tv.ciz(s); if (V['calisma.monitor'] && !reduced) mon.ciz(s);
+    N.mutfak_buzdolabi_kapi.rotation.y = V['mutfak.buzdolabi'] * 1.38; renkle(dolapM, '#56636c', '#f6fcff', V['mutfak.buzdolabi']);
+    renkle(firinM, '#1b2234', '#ff9d3c', V['mutfak.firin']); firinL.intensity = V['mutfak.firin'] * 1.6; renkle(ocakM, '#2a3040', '#ff4b1f', V['mutfak.ocak']);
+    N.mutfak_bulasik_kapi.rotation.x = 0; duzBulasik.opacity = V['mutfak.bulasik']; buhar.uniforms.guc.value = V['mutfak.kahve'] * 0.55;
+    if (!reduced) N.banyo_tambur.rotation.z -= V['banyo.camasir'] * dt * 5.5; renkle(ekranM, '#1b2234', '#6fe0b0', V['banyo.camasir']);
+    const r = V['salon.robot']; if (N.salon_robot && !reduced) { yolR += r * dt * 0.55; const t = yolR; N.salon_robot.position.set(-3.35 + Math.cos(t) * 0.75 + Math.cos(t * 2) * 0.12, N.salon_robot.position.y, 1.78 + Math.sin(t * 2) * 0.16); N.salon_robot.rotation.y = -t; NOKTALAR['salon.robot'] = [N.salon_robot.position.x, 0.42, N.salon_robot.position.z]; }
+    renkle(sarjM, '#ffb92e', '#ffe3a6', 0.5 + 0.5 * Math.sin(s * 2)); for (const m of hava) m.uniforms.s.value = s;
+    ilk = false; return fark;
   };
+  let yolR = Math.PI / 2;
+  const duzBulasik = new MeshBasicMaterial({ color: '#6fe0b0', transparent: true, opacity: 0, toneMapped: false }); { const p = new Mesh(new BoxGeometry(0.07, 0.018, 0.004), duzBulasik); p.position.set(0.21, 0.82, -1.52); ev3b.add(p); }
 
-  let yaw = 0, pitch = 0, yawGoal = 0, pitchGoal = 0, cam = VIEWS[view], frame = 0, visible = true, first = true;
-  const place = () => {
-    const at = new Vector3(...cam.at), off = new Vector3(...cam.pos).sub(at);
-    // Dar tuvalde evin tamamı görünsün
-    const fit = cam === VIEWS.hero ? Math.max(1, 1.32 / camera.aspect) : 1;
-    off.multiplyScalar(fit).applyAxisAngle(new Vector3(0, 1, 0), yaw);
-    off.y += pitch * 6;
-    camera.position.copy(at).add(off);
-    camera.fov = cam.fov;
-    camera.updateProjectionMatrix();
-    camera.lookAt(at);
+  // Kamera: odalar arasında yumuşak uçuş
+  const kam = { pos: new Vector3(), at: new Vector3(), fov: 32 }, bas = { pos: new Vector3(), at: new Vector3(), fov: 32 }; let gor = VIEWS[view], ad = view, ucus = 1, sure = 1.5;
+  let yaw = 0, pitch = 0, yawH = 0, pitchH = 0, kayma = 0, kaymaH = 0, fareX = 0, fareY = 0;
+  const goster = (v) => { kam.pos.set(...v.pos); kam.at.set(...v.at); kam.fov = v.fov; }; goster(gor);
+  const e3 = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const yerles = (dt) => {
+    if (ucus < 1) { ucus = Math.min(1, ucus + dt / sure); const q = e3(ucus); kam.pos.set(...gor.pos).lerp(bas.pos, 1 - q); kam.at.set(...gor.at).lerp(bas.at, 1 - q); kam.fov = bas.fov + (gor.fov - bas.fov) * q; kam.pos.z += Math.sin(q * Math.PI) * 1.2; }
+    const k = reduced ? 1 : 1 - 0.88 ** (dt * 60); yaw += (yawH - yaw) * k; pitch += (pitchH - pitch) * k; kayma += (kaymaH - kayma) * k;
+    const off = kam.pos.clone().sub(kam.at), hero = ad === 'hero' || ad === 'cati' || ad === 'garaj'; const en = camera.aspect;
+    off.multiplyScalar(hero ? Math.max(1, 1.5 / en) : Math.max(1, 1.18 / en)).applyAxisAngle(new Vector3(0, 1, 0), yaw + fareX * (hero ? 0.03 : 0.05)); off.y += pitch * (hero ? 6 : 1.4) - fareY * (hero ? 0.25 : 0.12);
+    camera.position.copy(kam.at).add(off); camera.fov = kam.fov; camera.lookAt(kam.at);
+    const w = canvas.clientWidth, h = canvas.clientHeight; const ky = hero || kayma < 1 ? 0 : 42 * Math.min(1, kayma / 200); if (Math.abs(kayma) > 0.5) camera.setViewOffset(w, h, kayma, ky, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix();
+    return (1 - ucus) + Math.abs(yawH - yaw) + Math.abs(pitchH - pitch) + Math.abs(kaymaH - kayma) * 0.01;
   };
-  const draw = () => {
-    frame = 0;
-    const k = reduced || first ? 1 : 0.075;
-    first = false;
-    let rest = step(k);
-    yaw += (yawGoal - yaw) * (reduced ? 1 : 0.14); pitch += (pitchGoal - pitch) * (reduced ? 1 : 0.14);
-    rest += Math.abs(yawGoal - yaw) + Math.abs(pitchGoal - pitch);
-    place();
-    renderer.render(scene, camera);
-    if (rest > 0.004 && visible) request();
+  gorunur = true;
+  const ciz = (z) => {
+    kareNo = 0; const dt = Math.min(0.05, son ? (z - son) / 1000 : 0.016); son = z; hedefle();
+    const f = yurut(dt, z / 1000) + yerles(dt); renderer.render(scene, camera); onKare?.(ad, izdusum);
+    if ((f > 0.002 || canli) && gorunur) iste(); else son = 0;
   };
-  const request = () => { if (!frame && visible) frame = requestAnimationFrame(draw); };
-  const resize = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    if (frame) cancelAnimationFrame(frame);
-    draw();
-  };
+  function iste() { if (!kareNo && gorunur) kareNo = requestAnimationFrame(ciz); }
+  const izdusum = (p) => { const v = new Vector3(...p).project(camera); return [((v.x + 1) / 2) * canvas.clientWidth, ((1 - v.y) / 2) * canvas.clientHeight]; };
+  const boyutla = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; if (kareNo) cancelAnimationFrame(kareNo); ciz(performance.now()); };
+  new ResizeObserver(boyutla).observe(canvas); new IntersectionObserver(([x]) => { gorunur = x.isIntersecting; son = 0; iste(); }).observe(canvas); boyutla();
 
-  const setRooms = (on) => { for (const r of ROOMS) lamps[r].target = on.includes(r) ? 1 : 0; request(); };
-  aim(mode);
-  setRooms(rooms ?? MODES[mode].rooms);
-  new ResizeObserver(resize).observe(canvas);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; request(); }).observe(canvas);
-  resize();
-
+  // Dokunma: odaya veya cihaza en yakın nokta
   if (interactive) {
-    let start = null;
-    const ray = new Raycaster();
-    canvas.addEventListener('pointerdown', (e) => { start = { x: e.clientX, y: e.clientY, yaw: yawGoal, pitch: pitchGoal, moved: false }; });
+    let b = null; const isin = new Raycaster();
+    const oda = (p) => (p.z < -2.4 || p.z > 2.6 || p.x < -6.2 || p.x > 5.1 ? null : p.y > 2.92 ? (p.y > 5.7 ? null : p.x < -2 ? 'yatak' : p.x < 1.3 ? 'calisma' : null) : p.x < -1.2 ? 'salon' : p.x < 2.6 ? 'mutfak' : 'banyo');
+    const vur = (e) => { const k = canvas.getBoundingClientRect(); isin.setFromCamera(new Vector2(((e.clientX - k.left) / k.width) * 2 - 1, 1 - ((e.clientY - k.top) / k.height) * 2), camera); const h = isin.intersectObject(ev3b, true).find((x) => !x.object.material.uniforms?.guc); return h && oda(h.point); };
+    canvas.addEventListener('pointerdown', (e) => { b = { x: e.clientX, y: e.clientY, yaw: yawH, pitch: pitchH, git: false }; });
     addEventListener('pointermove', (e) => {
-      if (!start) return;
-      const dx = e.clientX - start.x, dy = e.clientY - start.y;
-      if (Math.abs(dx) + Math.abs(dy) > 6) start.moved = true;
-      if (!start.moved) return;
-      yawGoal = Math.max(-0.75, Math.min(0.45, start.yaw - dx * 0.004));
-      if (e.pointerType === 'mouse') pitchGoal = Math.max(-0.7, Math.min(0.9, start.pitch + dy * 0.004));
-      request();
+      if (!b) { if (e.pointerType === 'mouse' && !reduced && gorunur) { fareX = e.clientX / innerWidth - 0.5; fareY = e.clientY / innerHeight - 0.5; iste(); } return; }
+      const dx = e.clientX - b.x, dy = e.clientY - b.y; if (Math.abs(dx) + Math.abs(dy) > 6) b.git = true; if (!b.git) return;
+      const s = ad === 'hero' ? 0.75 : 0.32; yawH = Math.max(-s, Math.min(s * 0.6, b.yaw - dx * 0.0035)); if (e.pointerType === 'mouse') pitchH = Math.max(-0.8, Math.min(1, b.pitch + dy * 0.004)); iste();
     });
-    addEventListener('pointercancel', () => { start = null; });
-    addEventListener('pointerup', (e) => {
-      if (start && !start.moved) {
-        const b = canvas.getBoundingClientRect();
-        ray.setFromCamera(new Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), camera);
-        const hit = ray.intersectObjects(home.children, true).find((h) => h.object.userData.room);
-        if (hit) onRoom?.(hit.object.userData.room);
-      }
-      start = null;
-    });
+    let bakilan = null; canvas.addEventListener('pointermove', (e) => { if (b || ad !== 'hero' || e.pointerType !== 'mouse') return; const o = vur(e); if (o !== bakilan) { bakilan = o; canvas.style.cursor = o ? 'pointer' : 'grab'; } });
+    addEventListener('pointercancel', () => { b = null; });
+    addEventListener('pointerup', (e) => { if (b && !b.git && ad === 'hero') { const o = vur(e); if (o) onOda?.(o); } b = null; });
   }
-
+  const git = (v, { kay, aninda } = {}) => { bas.pos.copy(kam.pos); bas.at.copy(kam.at); bas.fov = kam.fov; gor = VIEWS[v]; ad = v; ucus = reduced || aninda ? 1 : 0; if (ucus) goster(gor); yawH = pitchH = 0; if (kay !== undefined) kaymaH = kay; if (aninda) { yaw = pitch = 0; kayma = kaymaH; } canvas.style.cursor = 'grab'; iste(); };
+  if (!kucuk || !interactive) setTimeout(() => MODLAR.forEach(dokuYukle), interactive ? 1500 : 0);
   return {
-    setMode(m) { aim(m); request(); },
-    setRooms,
-    snap(v, m, on) { cam = VIEWS[v]; aim(m); setRooms(on ?? MODES[m].rooms); first = true; step(1); for (const l of Object.values(lamps)) l.level = l.target; resize(); },
+    git, iste, kaydir: (k) => { kaymaH = k; iste(); },
+    async guncelle(d) { durum = d; await dokuYukle(d.mod); iste(); },
+    async snap(v, d) { durum = d; await dokuYukle(d.mod); git(v, { aninda: true, kay: 0 }); hedefle(); ilk = true; boyutla(); },
   };
 }

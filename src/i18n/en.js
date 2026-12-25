@@ -9,7 +9,7 @@ export default {
   },
   ana: {
     baslik: 'Let your home keep up with your day',
-    giris: 'Hane runs your lights, heating, locks and energy together. Change the time of day below and see what happens around the house.',
+    giris: 'Run the lights, heating, curtains and appliances from one place. Click a room and try it yourself.',
     enerjiLink: 'Estimate savings',
     evAlt: 'Cutaway model of a two-storey house: living room and kitchen below, bedroom and study above, solar panels on the roof',
     modAd: 'Time of day', isikAd: 'Lights', isikIpucu: 'Tap a room to switch its lamp.',
@@ -18,7 +18,16 @@ export default {
       aksam: { ad: 'Evening', saat: '19:30', durum: 'You are home: the lights came on and the car is plugged in.' },
       gece: { ad: 'Night', saat: '23:45', durum: 'Door locked, curtains closed, heating down to 19 degrees.' },
     },
-    odalar: { salon: 'Living room', mutfak: 'Kitchen', yatak: 'Bedroom', calisma: 'Study' },
+    odalar: { salon: 'Living room', mutfak: 'Kitchen', banyo: 'Bathroom', yatak: 'Bedroom', calisma: 'Study' },
+    kontrol: {
+      ad: 'Home control', odalar: 'Rooms', tum: 'Whole house', canli: 'Room settings', isik: 'Light', perde: 'Curtains', hedef: 'Target temperature', simdi: 'Now', cihazlar: 'Devices', ipucu: 'Click a room and run it yourself.', yukleniyor: 'Getting the house ready',
+      acik: 'On', kapali: 'Off', kapaliIsik: 'Off', ac: 'Turn on', kapat: 'Turn off',
+      cihaz: { pencere: 'Window', klima: 'Air conditioner', tv: 'Television', robot: 'Robot vacuum', buzdolabi: 'Fridge', firin: 'Oven', ocak: 'Hob', bulasik: 'Dishwasher', kahve: 'Coffee machine', camasir: 'Washing machine', monitor: 'Computer', petek: 'Radiator' },
+      calisir: { pencere: 'Open', klima: 'Running', tv: 'On', robot: 'Cleaning', buzdolabi: 'Door open', firin: '180°', ocak: 'On', bulasik: 'Washing', kahve: 'Brewing', camasir: 'Washing at 40°', monitor: 'On' },
+      durur: { buzdolabi: 'Door closed', robot: 'Docked', pencere: 'Closed' },
+      petek: { pencere: 'Window open, radiator off', klima: 'Air conditioner on, radiator off', isitiyor: 'Radiator is heating', tutuyor: 'Radiator on low, holding the temperature', kapali: 'Radiator off, the room is warm enough' },
+      olcum: { guc: 'Using now', gunes: 'Solar output', ic: 'Average indoors' },
+    },
     olcum: { sicaklik: 'Temperature', perde: 'Curtains open', guc: 'Power now' },
     gun: {
       baslik: 'What happens without you',

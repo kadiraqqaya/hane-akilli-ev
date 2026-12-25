@@ -9,7 +9,7 @@ export default {
   },
   ana: {
     baslik: 'Eviniz gününüze ayak uydursun',
-    giris: 'Hane ışıkları, ısıtmayı, kilitleri ve enerjiyi birlikte yönetir. Aşağıdan günün saatini değiştirin, evde neler olduğunu görün.',
+    giris: 'Işığı, kaloriferi, perdeyi ve cihazları tek yerden yönetin. Bir odaya tıklayın, içini siz çalıştırın.',
     enerjiLink: 'Tasarrufu hesapla',
     evAlt: 'İki katlı bir evin kesit maketi: altta salon ve mutfak, üstte yatak ve çalışma odası, çatıda güneş panelleri',
     modAd: 'Günün saati', isikAd: 'Işıklar', isikIpucu: 'Odaya dokunun, lambası yansın.',
@@ -18,7 +18,16 @@ export default {
       aksam: { ad: 'Akşam', saat: '19.30', durum: 'Eve döndünüz: ışıklar yandı, araç şarja bağlandı.' },
       gece: { ad: 'Gece', saat: '23.45', durum: 'Kapı kilitlendi, perdeler kapandı, ısıtma 19 dereceye indi.' },
     },
-    odalar: { salon: 'Salon', mutfak: 'Mutfak', yatak: 'Yatak odası', calisma: 'Çalışma odası' },
+    odalar: { salon: 'Salon', mutfak: 'Mutfak', banyo: 'Banyo', yatak: 'Yatak odası', calisma: 'Çalışma odası' },
+    kontrol: {
+      ad: 'Ev kontrolü', odalar: 'Odalar', tum: 'Tüm ev', canli: 'Oda ayarları', isik: 'Işık', perde: 'Perde', hedef: 'Hedef sıcaklık', simdi: 'Şu an', cihazlar: 'Cihazlar', ipucu: 'Bir odaya tıklayın, içini siz yönetin.', yukleniyor: 'Ev hazırlanıyor',
+      acik: 'Açık', kapali: 'Kapalı', kapaliIsik: 'Kapalı', ac: 'Aç', kapat: 'Kapat',
+      cihaz: { pencere: 'Pencere', klima: 'Klima', tv: 'Televizyon', robot: 'Robot süpürge', buzdolabi: 'Buzdolabı', firin: 'Fırın', ocak: 'Ocak', bulasik: 'Bulaşık makinesi', kahve: 'Kahve makinesi', camasir: 'Çamaşır makinesi', monitor: 'Bilgisayar', petek: 'Kalorifer' },
+      calisir: { pencere: 'Açık', klima: 'Çalışıyor', tv: 'Açık', robot: 'Süpürüyor', buzdolabi: 'Kapısı açık', firin: '180°', ocak: 'Yanıyor', bulasik: 'Yıkıyor', kahve: 'Demliyor', camasir: '40° yıkıyor', monitor: 'Açık' },
+      durur: { buzdolabi: 'Kapısı kapalı', robot: 'Bekliyor' },
+      petek: { pencere: 'Pencere açık, kalorifer kapandı', klima: 'Klima devrede, kalorifer kapandı', isitiyor: 'Kalorifer ısıtıyor', tutuyor: 'Kalorifer kısık, dereceyi koruyor', kapali: 'Kalorifer kapalı, oda yeterince sıcak' },
+      olcum: { guc: 'Anlık tüketim', gunes: 'Güneş üretimi', ic: 'Ev ortalaması' },
+    },
     olcum: { sicaklik: 'Sıcaklık', perde: 'Perde açıklığı', guc: 'Anlık tüketim' },
     gun: {
       baslik: 'Siz bir şey yapmadan olanlar',
