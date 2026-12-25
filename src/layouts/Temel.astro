@@ -16,6 +16,7 @@ const grafik = { '@context': 'https://schema.org', '@graph': [kurum, { '@type': 
 <html lang={dil} data-mod={mod}>
 <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <title>{baslik}</title><meta name="description" content={aciklama} /><meta name="theme-color" content="#d9e6ee" />
   {sayfa === 'yok' ? <meta name="robots" content="noindex" /> : <Fragment>
     <link rel="canonical" href={tam(yol(sayfa, dil, urun))} />
