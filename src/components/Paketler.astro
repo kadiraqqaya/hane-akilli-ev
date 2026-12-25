@@ -1,0 +1,74 @@
+---
+import { Picture } from 'astro:assets';
+import yedek from '../assets/ev/ev-aksam-k.webp';
+import { doldur, metin, tl, yol } from '../i18n/index.js';
+import { PAKETLER, adet, ayriAyri } from '../scripts/urunler.js';
+import { gorsel } from '../scripts/urun-gorsel.js';
+import Buton from './Buton.astro';
+const { dil } = Astro.props;
+const m = metin[dil].magaza, t = m.paket, u = metin[dil].urun, ILK = 'konfor';
+const paketler = Object.entries(PAKETLER).map(([k, p]) => ({ k, ...p, n: adet(p.icerik), ayri: ayriAyri(p.icerik) }));
+---
+<section class="bolum paketler koyu" id="paketler" aria-labelledby="paket-baslik" data-evde={JSON.stringify(t.evde)}>
+  <div class="kap">
+    <div class="bas"><h2 id="paket-baslik">{t.baslik}</h2><p>{t.giris}</p></div>
+    <div class="duzen">
+      <fieldset><legend class="gizli">{t.secim}</legend>
+        {paketler.map((p) => (
+          <label class="paket"><input class="gizli" type="radio" name="paket" value={p.k} checked={p.k === ILK} autocomplete="off" /><i aria-hidden="true"></i>
+            <span class="ust"><b>{t.ad[p.k]}</b>{p.k === ILK && <em>{t.populer}</em>}</span><span class="fiyat"><b>{tl(p.fiyat, dil)}</b><small>{t.dahil}</small></span>
+            <span class="ozet">{t.ozet[p.k]}</span></label>
+        ))}
+      </fieldset>
+      <div class="sahne" role="img" aria-label={t.evAlt}><Picture src={yedek} alt="" class="yedek" widths={[420, 720]} sizes="(min-width: 1100px) 620px, 92vw" formats={['avif']} fallbackFormat="webp" loading="lazy" /><div class="ev-yuva" aria-hidden="true"></div><p class="evde" aria-live="polite">{t.evde[ILK]}</p></div>
+    </div>
+    {paketler.map((p) => (
+      <div class="icerik" data-paket={p.k} hidden={p.k !== ILK}>
+        <h3>{t.icinde}: {doldur(t.cihaz, { n: p.n })}</h3>
+        <ul>{Object.entries(p.icerik).map(([id, n]) => <li><a href={yol('urunler', dil, id)}><Picture src={gorsel(id)} alt="" widths={[96, 192]} sizes="96px" formats={['avif']} fallbackFormat="webp" loading="lazy" /><span><b>{n} ×</b> {u[id].ad}</span></a></li>)}</ul>
+        <div class="son"><p>{doldur(t.ayri, { v: tl(p.ayri, dil) })}. <b>{doldur(t.kazanc, { v: tl(p.ayri - p.fiyat, dil) })}.</b></p>
+          <div class="eylemler"><Buton data-ekle={JSON.stringify({ [`paket-${p.k}`]: 1 })} aria-label={`${m.ekle}: ${t.tamAd[p.k]}`}>{m.ekle}</Buton><Buton tur="ikincil" href={yol('paketler', dil)}>{t.karsilastir}</Buton></div></div>
+      </div>
+    ))}
+  </div>
+</section>
+<style>
+  .paketler { background: var(--gece); color: var(--beyaz); }
+  .duzen { display: grid; gap: var(--b5) var(--b7); }
+  fieldset { display: grid; gap: var(--b3); align-content: center; min-width: 0; padding: 0; border: 0; }
+  .paket { position: relative; display: grid; grid-template-columns: 1fr auto; gap: var(--b1) var(--b4); padding: 20px 20px 20px 56px; border: 1.5px solid #40557f; border-radius: var(--r-panel); cursor: pointer; transition: background-color 220ms, color 220ms, border-color 220ms; }
+  .paket:hover { border-color: var(--beyaz); } .paket:has(:checked) { background: var(--lamba); border-color: var(--lamba); color: var(--gece); } .paket:has(:focus-visible) { outline: 3px solid var(--beyaz); outline-offset: 3px; }
+  .paket i { position: absolute; left: 20px; top: 24px; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; } .paket :checked ~ i { border-width: 7px; }
+  .ust { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b1) var(--b3); } .ust b { font: 600 22px/30px var(--font-baslik); } em { padding: 2px 10px; border-radius: var(--r-tam); background: var(--gece-panel); color: var(--beyaz); font: var(--kucuk-guclu); }
+  .fiyat { display: grid; justify-items: end; } .fiyat b { font: 600 20px/30px var(--font-govde); white-space: nowrap; } .fiyat small { font: var(--kucuk); }
+  .ozet { grid-column: 1 / -1; font: var(--kucuk); }
+  .sahne { position: relative; aspect-ratio: 1.2; border-radius: var(--r-buyuk); overflow: hidden; background: #1c2d4f; }
+  .sahne :global(.yedek) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 350ms; } .canli :global(.yedek) { opacity: 0; }
+  .sahne .ev-yuva { inset: -15%; width: 130%; height: 130%; }
+  .evde { position: absolute; left: var(--b4); right: var(--b4); bottom: var(--b4); width: fit-content; padding: 10px 16px; border-radius: var(--r-kontrol); background: var(--beyaz); color: var(--gece); font: var(--kucuk-guclu); pointer-events: none; }
+  .icerik { margin-top: var(--b7); } .icerik:not([hidden]) { animation: ac 380ms ease-out; } @keyframes ac { from { opacity: 0; translate: 0 12px; } }
+  .icerik ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--b3); margin-block: var(--b4) var(--b5); }
+  li a { display: grid; justify-items: center; height: 100%; align-content: start; padding: var(--b2) var(--b3) var(--b3); border-radius: var(--r-panel); background: var(--gece-panel); text-decoration: none; text-align: center; font: var(--kucuk); transition: background-color var(--hizli); } li a:hover { background: #2f4777; }
+  li :global(img) { width: 96px; }
+  .son { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--b4); padding-top: var(--b5); border-top: 1px solid #40557f; } .eylemler { display: flex; flex-wrap: wrap; gap: var(--b3); }
+  @media (max-width: 1099px) { .sahne { order: -1; } }
+  @media (min-width: 1100px) { .duzen { grid-template-columns: minmax(0, 1fr) 640px; } }
+</style>
+<script>
+  import { ROOMS, evKur } from '../scripts/home-state.js';
+  import { aktifAd, azHareket, sahneEkle } from '../scripts/ev-kontrol.js';
+  const bolum = document.querySelector<HTMLElement>('.paketler')!, sahne = bolum.querySelector<HTMLElement>('.sahne')!, radyo = [...bolum.querySelectorAll<HTMLInputElement>('[name=paket]')], evde = JSON.parse(bolum.dataset.evde!);
+  // Paket büyüdükçe evde daha çok şey çalışır; kamera da farkın en iyi göründüğü odaya gider
+  const YER: Record<string, string> = { isik: 'hero', konfor: 'yatak', tam: 'mutfak' };
+  const kur = (p: string) => {
+    const e: any = evKur('aksam'), konfor = p !== 'isik', tam = p === 'tam';
+    for (const o of ROOMS) { const d = e.odalar[o]; d.isik = 85; d.perde = konfor && o !== 'yatak' ? 45 : 100; d.derece = 18; d.hedef = konfor ? 22 : 15; for (const c in d.cihaz) d.cihaz[c] = false; }
+    if (tam) for (const [o, c] of [['salon', 'tv'], ['mutfak', 'firin'], ['mutfak', 'bulasik'], ['banyo', 'camasir'], ['calisma', 'monitor']]) e.odalar[o].cihaz[c] = true;
+    return e;
+  };
+  let ev: any, saat: ReturnType<typeof setTimeout>; const secili = () => radyo.find((r) => r.checked)!.value;
+  const goster = (aninda = false) => { if (ev && aktifAd() === 'paketler') { const p = secili(), e = kur(p); clearTimeout(saat); ev.guncelle(e); ev.git(YER[p], { kay: 0, aninda }); if (p !== 'isik') saat = setTimeout(() => { e.odalar.yatak.perde = 0; ev.guncelle(e); }, azHareket ? 0 : 1100); } };
+  const yaz = () => { const p = secili(); bolum.querySelectorAll<HTMLElement>('[data-paket]').forEach((x) => { x.hidden = x.dataset.paket !== p; }); bolum.querySelector('.evde')!.textContent = evde[p]; goster(); };
+  radyo.forEach((r) => r.addEventListener('change', yaz)); yaz();
+  sahneEkle('paketler', { bolum, kok: sahne, yuva: sahne.querySelector('.ev-yuva'), cik: () => clearTimeout(saat), gir: (e: any) => { ev = e; goster(true); } });
+</script>

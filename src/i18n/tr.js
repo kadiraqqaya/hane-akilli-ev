@@ -1,16 +1,18 @@
 export default {
   dil: 'tr', og: 'tr_TR', atla: 'İçeriğe geç',
-  menu: { ana: 'Ana sayfa', enerji: 'Enerji', iletisim: 'İletişim', ac: 'Menüyü aç', kapat: 'Menüyü kapat', ad: 'Ana menü', dil: 'Dil seçimi', randevu: 'Keşif randevusu al' },
+  menu: { ana: 'Ana sayfa', urunler: 'Ürünler', paketler: 'Paketler', enerji: 'Tasarruf', iletisim: 'İletişim', ac: 'Menüyü aç', kapat: 'Menüyü kapat', ad: 'Ana menü', dil: 'Dil seçimi', randevu: 'Ücretsiz keşif' },
   seo: {
-    ana: { baslik: 'Hane: Gününüze uyan akıllı ev sistemi', aciklama: 'Hane ışıkları, ısıtmayı, kilitleri ve enerjiyi tek sistemde toplar. Evi üç boyutlu gezin; sabah, akşam ve gece nasıl çalıştığını deneyin.' },
+    ana: { baslik: 'Hane: Akıllı ev ürünleri ve montajı', aciklama: 'Akıllı anahtar, petek vanası, kilit ve perde motoru. Üç boyutlu evde deneyin, paketinizi seçin, montajını Hane yapsın.' },
+    urunler: { baslik: 'Akıllı ev ürünleri ve fiyatları | Hane', aciklama: 'Merkez kutu, anahtar rölesi, termostat, petek vanası, akıllı kilit ve sensörler. Fiyatları görün, evdeki cihazınızla uyumunu kontrol edin.' },
+    paketler: { baslik: 'Akıllı ev paketleri, montaj dahil | Hane', aciklama: 'Işık, Konfor ve Tam Ev paketlerini karşılaştırın ya da oda sayınıza göre kendi paketinizi çıkarın. Paketlerde montaj fiyata dahildir.' },
     enerji: { baslik: 'Enerji yönetimi ve tasarruf hesabı | Hane', aciklama: 'Evinizdeki tüketimi cihaz cihaz görün, güneş üretimiyle karşılaştırın ve aylık faturanızdan ne kadar tasarruf edebileceğinizi hesaplayın.' },
     iletisim: { baslik: 'Keşif randevusu ve iletişim | Hane', aciklama: 'Hane ekibinden ücretsiz keşif randevusu isteyin. Evinizi gezelim, hangi cihazların gerçekten işe yarayacağını birlikte belirleyelim.' },
     yok: { baslik: 'Sayfa bulunamadı | Hane', aciklama: 'Aradığınız sayfa bulunamadı. Ana sayfaya dönebilir veya Hane ile iletişime geçebilirsiniz.' },
   },
   ana: {
-    baslik: 'Eviniz gününüze ayak uydursun',
-    giris: 'Işığı, kaloriferi, perdeyi ve cihazları tek yerden yönetin. Bir odaya tıklayın, içini siz çalıştırın.',
-    enerjiLink: 'Tasarrufu hesapla',
+    baslik: 'Evinizi bir günde akıllı yapıyoruz',
+    giris: 'Işık, kalorifer, perde ve kilit için akıllı cihazlar satıyor, montajını da yapıyoruz. Bir odaya tıklayın, almadan önce deneyin.',
+    fiyat: '3+1 ev için {v}’den, montaj dahil', paketGor: 'Paketleri gör', urunGor: 'Ürünlere bak', odaSeti: '{o} için gerekenler', enerjiLink: 'Tasarrufu hesapla',
     evAlt: 'İki katlı bir evin kesit maketi: altta salon ve mutfak, üstte yatak ve çalışma odası, çatıda güneş panelleri',
     modAd: 'Günün saati', isikAd: 'Işıklar', isikIpucu: 'Odaya dokunun, lambası yansın.',
     modlar: {
@@ -29,7 +31,7 @@ export default {
       olcum: { guc: 'Anlık tüketim', gunes: 'Güneş üretimi', ic: 'Ev ortalaması' },
     },
     gun: {
-      baslik: 'Evin bir günü', giris: 'Kaydırın, evin sabahtan geceye ne yaptığını izleyin.', yaptik: 'Hane ne yaptı?', guc: 'Tüketim', gunes: 'Güneş', saatler: 'Günün adımları',
+      baslik: 'Evin bir günü', giris: 'Kaydırın, evin sabahtan geceye ne yaptığını izleyin.', yaptik: 'Hane ne yaptı?', urun: 'Bunu yapan ürün', guc: 'Tüketim', gunes: 'Güneş', saatler: 'Günün adımları',
       adimlar: [
         { saat: '06.50', ad: 'Alarmdan on dakika önce', metin: 'Yatak odasının perdesi yavaşça açılır. Gün ışığı sizi alarmdan önce uyandırır.', is: [['perde', 'Perde on dakikada açıldı'], ['petek', 'Oda 19 dereceden 21’e çıktı']], kw: 0.5, gunes: 0.2 },
         { saat: '07.15', ad: 'Kahve siz inerken hazır', metin: 'Yatak odasından çıktığınızı hareket sensörü anlar. Mutfağın ışığı ve kahve makinesi o an çalışır.', is: [['kahve', 'Kahve makinesi başladı'], ['lamba', 'Mutfak ışığı %80 yandı']], kw: 1.6, gunes: 0.6 },
@@ -40,25 +42,8 @@ export default {
         { saat: '23.45', ad: 'İyi geceler', metin: 'Tek dokunuşla bütün ışıklar söner, kapı kilidi denetlenir. Bulaşık makinesi ucuz saatte çalışır.', is: [['kilit', 'Kapılar kontrol edildi'], ['bulasik', 'Bulaşık makinesi başladı'], ['petek', 'Yatak odası 19 derece']], kw: 1.3, gunes: 0 },
       ],
     },
-    senaryo: {
-      baslik: 'Kendi kuralınızı kurun', giris: 'Ne zaman, nerede ve ne olacağını seçin. Sonra evde deneyin, beğenirseniz saklayın.', hazir: 'Hazır kurallar', evAlt: 'Kuralın denendiği üç boyutlu ev',
-      sablon: { film: 'Film gecesi', cikis: 'Evden çıkış', uyku: 'Uyku', sabah: 'Yumuşak sabah' },
-      neZaman: 'Ne zaman?', nerede: 'Nerede?', neOlsun: 'Ne olsun?', saat: 'Saat', tum: 'Bütün ev',
-      tetik: { saat: 'Belirli saatte', cikis: 'Son kişi çıkınca', donus: 'İlk kişi gelince', batim: 'Güneş batınca', film: 'Televizyon açılınca' },
-      tetikCumle: { saat: 'Saat {s} olunca', cikis: 'Son kişi evden çıkınca', donus: 'İlk kişi eve gelince', batim: 'Güneş batınca', film: 'Televizyon açılınca' },
-      yer: { salon: 'salonda', mutfak: 'mutfakta', banyo: 'banyoda', yatak: 'yatak odasında', calisma: 'çalışma odasında' }, yerTum: 'bütün evde', ve: 've',
-      eylem: { isik: 'Işık', perde: 'Perde', hedef: 'Kalorifer', cihaz: 'Cihazlar', kapi: 'Dış kapı' }, dokunma: 'Karışma',
-      secenek: { isik: [['0', 'Sönsün', 'ışıklar sönsün'], ['20', 'Kısılsın', 'ışıklar %20’ye insin'], ['90', 'Yansın', 'ışıklar yansın']], perde: [['0', 'Kapansın', 'perdeler kapansın'], ['100', 'Açılsın', 'perdeler açılsın']], hedef: [['17', '17°', 'kalorifer 17 dereceye insin'], ['19', '19°', 'kalorifer 19 dereceye ayarlansın'], ['22', '22°', 'kalorifer 22 dereceye çıksın']], cihaz: [['0', 'Kapansın', 'açık cihazlar kapansın']], kapi: [['1', 'Kilitlensin', 'dış kapı kilitlensin']] },
-      bos: 'Ne olacağını seçin, kuralınız burada cümleye dönüşsün.', dene: 'Evde dene', sakla: 'Kuralı sakla', saklandi: 'Kural saklandı', denendi: 'Kural evde çalıştı', liste: 'Sakladığınız kurallar', listeBos: 'Henüz kural saklamadınız.', sil: 'Kuralı sil', not: 'Kurallar yalnızca bu tarayıcıda saklanır.',
-    },
-    guvenlik: {
-      baslik: 'Evde ne olduysa burada yazar', giris: 'Yukarıdaki evde yaptığınız her şey bu günlüğe düşer. Bir lamba yakın, sonra tekrar bakın.', kapi: 'Dış kapı', kilitli: 'Kilitli', acik: 'Kilidi açık', kilitle: 'Kapıyı kilitle', ac: 'Kilidi aç', kilitlendi: 'Dış kapı kilitlendi', acildi: 'Dış kapının kilidi açıldı', gunluk: 'Ev günlüğü', hepsi: 'Hepsi', tur: { isik: 'Işık', isi: 'Isı', cihaz: 'Cihaz', guvenlik: 'Güvenlik' }, bos: 'Bu türde kayıt yok.', ornek: 'örnek kayıt',
-      liste: [['guvenlik', '08.41', 'Dış kapı kilitlendi'], ['guvenlik', '13.05', 'Kargo görevlisi zili çaldı'], ['guvenlik', '16.20', 'Ece kendi koduyla girdi']],
-      ilke: [['Kayıtlar evde kalır', 'Görüntü ve günlük, dolaptaki kutuda durur. Bulut hesabı istemez.'], ['Herkese ayrı kod', 'Temizliğe gelen kişiye yalnızca salı 10.00–13.00 arası açılan bir kod verin.'], ['İnternetsiz çalışır', 'Bağlantı kopsa da kilitler, ışıklar ve kurallar görevini yapar.']],
-      olay: { isik: '{o}: ışık {v}', isikKapali: '{o}: ışık söndü', perde: '{o}: perde {v} açık', hedef: '{o}: hedef {v}', ac: '{o}: {c} açıldı', kapat: '{o}: {c} kapandı', mod: 'Ev {v} düzenine geçti', kural: 'Kural çalıştı: {v}' },
-    },
     uyum: {
-      baslik: 'Evdeki cihazınız çalışır mı?', giris: 'Yeni cihaz almadan önce elinizdekine bakın. Çoğu eski cihaz bir röle ya da akıllı prizle sisteme girer.', ara: 'Cihaz ara', araIpucu: 'Örneğin kombi, perde, priz', hepsi: 'Hepsi', sonuc: '{n} cihaz', yok: 'Bu adla bir cihaz bulamadık. İletişim sayfasından modelini yazın, bakalım.',
+      baslik: 'Evdeki cihazınız çalışır mı?', giris: 'Sepete eklemeden önce elinizdekine bakın. Çoğu eski cihaz bir röle ya da akıllı prizle sisteme girer.', ara: 'Cihaz ara', araIpucu: 'Örneğin kombi, perde, priz', hepsi: 'Hepsi', sonuc: '{n} cihaz', yok: 'Bu adla bir cihaz bulamadık. İletişim sayfasından modelini yazın, bakalım.',
       grup: { isik: 'Işık', isi: 'Isı', guvenlik: 'Güvenlik', ev: 'Ev aletleri' }, hal: { tam: 'Doğrudan çalışır', parca: 'Ek parçayla çalışır', yok: 'Çalışmaz' },
       liste: [
         ['lamba', 'isik', 'tam', 'Akıllı ampul', 'Matter veya Zigbee destekliyorsa kutuya bir dakikada eklenir.'], ['lamba', 'isik', 'parca', 'Normal ampul ve anahtar', 'Anahtarın arkasına röle takılır, anahtarınız aynı kalır.'], ['perde', 'isik', 'parca', 'Korniş ve stor perde', 'Kornişe takılan küçük motorla açılıp kapanır.'], ['perde', 'isik', 'tam', 'Motorlu panjur', 'Panjur motorunun kumanda hattına bağlanır.'],
@@ -68,8 +53,8 @@ export default {
       ],
     },
     kurulum: {
-      baslik: 'Eviniz için ne gerekir?', giris: 'Odaları ve işleri seçin. Kaç cihaz takılacağını ve kurulumun ne kadar süreceğini görün.', oda: 'Oda sayısı', azalt: 'Bir oda azalt', artir: 'Bir oda artır', isler: 'Hane neyi yönetsin?', is: { isik: 'Işık', isi: 'Isı', perde: 'Perde', guvenlik: 'Güvenlik', enerji: 'Enerji ölçümü' },
-      parca: { kutu: 'Merkez kutu', role: 'Anahtar rölesi', vana: 'Petek vanası', termostat: 'Termostat', motor: 'Perde motoru', kilit: 'Kapı motoru', sensor: 'Pencere sensörü', olcer: 'Pano sensörü', hareket: 'Hareket sensörü' }, toplam: 'Toplam cihaz', sure: 'Kurulum süresi', saat: 'saat', gun: 'gün', randevu: 'Bu listeyle randevu al', not: 'Liste ortalama bir ev içindir, kesin sayı keşifte belli olur.', planMetni: '{n} odalı evim için şunları istiyorum: {l}.',
+      baslik: 'Kendi paketinizi çıkarın', giris: 'Oda sayınızı ve istediğiniz işleri seçin. Ürünler, montaj ve toplam fiyat hemen çıksın.', oda: 'Oda sayısı', azalt: 'Bir oda azalt', artir: 'Bir oda artır', isler: 'Hane neyi yönetsin?', is: { isik: 'Işık', isi: 'Isı', perde: 'Perde', guvenlik: 'Güvenlik', enerji: 'Enerji ölçümü' },
+      toplam: 'Toplam cihaz', sure: 'Kurulum süresi', saat: 'saat', gun: 'gün', urunler: 'Ürünler', montaj: 'Montaj', tutar: 'Toplam', ekle: 'Hepsini sepete ekle', not: 'Liste ortalama bir ev içindir. Kesin sayı ücretsiz keşifte belli olur, fazla ürünü almazsınız.',
       surec: 'Kurulum günü',
       adimlar: [
         { ad: 'Evi gezeriz', metin: 'Bir teknisyen pano ile kombiyi inceler, gereken cihazları yazar.' },
@@ -77,7 +62,7 @@ export default {
         { ad: 'Birlikte ayarlarız', metin: 'İlk kurallarınızı sizinle kurar, bir hafta sonra arayıp düzeltiriz.' },
       ],
     },
-    kapanis: { baslik: 'Işıkları birlikte açalım', metin: 'Keşif ücretsizdir ve sizi hiçbir şeye bağlamaz.', alt: 'Gece karanlığında, odalarının ışığı yanan ev maketi' },
+    kapanis: { baslik: 'Işıkları birlikte açalım', metin: 'Evinizi ücretsiz gezelim, neyin gerçekten işe yarayacağını ve kaç lira tutacağını söyleyelim.', alt: 'Gece karanlığında, odalarının ışığı yanan ev maketi' },
   },
   enerji: {
     baslik: 'Faturanın nereden geldiğini görün',
@@ -127,11 +112,11 @@ export default {
       baslik: 'Keşif isteği', ad: 'Ad soyad', posta: 'E-posta', telefon: 'Telefon', istege: 'isteğe bağlı', ev: 'Ev tipi', evSec: 'Seçin', evler: ['Daire', 'Müstakil ev', 'Yazlık'],
       konu: 'Neyi yönetmek istiyorsunuz?', konular: ['Işık', 'Isı', 'Güvenlik', 'Enerji'], mesaj: 'Eviniz hakkında kısa bilgi', mesajIpucu: 'Oda sayısı, kombi markası, varsa güneş paneli…', gonder: 'Keşif iste', gonderiliyor: 'Gönderiliyor',
       not: 'Bu bir okul projesidir. Form doğrulanır ama yazdıklarınız hiçbir yere gönderilmez ve saklanmaz.',
-      ziyaret: 'Size uygun gün', ziyaretSaat: 'Saat', ziyaretYok: 'Önce bir gün seçin.', ziyaretTamam: 'Seçtiğiniz zaman: {v}', planGeldi: 'Hazırladığınız cihaz listesi mesaja eklendi.',
+      ziyaret: 'Size uygun gün', ziyaretSaat: 'Saat', ziyaretYok: 'Önce bir gün seçin.', ziyaretTamam: 'Seçtiğiniz zaman: {v}', 
       hatalar: { ad: 'Adınızı ve soyadınızı yazın.', posta: 'E-posta adresini ad@ornek.com biçiminde yazın.', telefon: 'Telefonu 10 veya 11 rakamla yazın.', ev: 'Ev tipini seçin.', mesaj: 'Eviniz hakkında en az 10 karakter yazın.' },
-      ozet: 'Bazı alanlar eksik. İşaretli alanları düzeltin.', tamam: 'Keşif isteğiniz alındı', tamamMetin: 'Gerçek bir şirkette şimdi sizi arardık. Bu bir demo olduğu için bilgi gönderilmedi.', yeniden: 'Yeni istek yaz',
+      ozet: 'Bazı alanlar eksik. İşaretli alanları düzeltin.', tamam: 'Keşif isteğiniz alındı', tamamSiparis: 'Siparişiniz alındı', tamamMetin: 'Gerçek bir şirkette şimdi sizi arardık. Bu bir demo olduğu için bilgi gönderilmedi, ödeme alınmadı.', siparis: 'Siparişi tamamla', siparisGonder: 'Siparişi ver', siparisNot: 'Ödemeyi montaj günü, cihazlar çalışınca yaparsınız.', duzenle: 'Sepeti düzenle', yeniden: 'Yeni istek yaz',
     },
   },
   yok: { baslik: 'Bu odada kimse yok', metin: 'Aradığınız sayfa taşınmış veya hiç olmamış olabilir. Işığı yakıp çıkışı bulabilirsiniz.', yak: 'Işığı yak', sondur: 'Işığı söndür', don: 'Ana sayfaya dön', alt: 'Gece vakti bir salon' },
-  alt: { aciklama: 'Işık, ısı, güvenlik ve enerji için tek sistem.', sayfalar: 'Sayfalar', iletisim: 'İletişim', not: 'Hane kurgusal bir markadır. Akdeniz Üniversitesi Web Tasarımının Temelleri dersi final projesi, 2026.' },
+  alt: { aciklama: 'Akıllı ev ürünleri, montaj ve destek. Antalya’da satıyor, evinizde kuruyoruz.', sayfalar: 'Sayfalar', iletisim: 'İletişim', not: 'Hane kurgusal bir markadır; ürünler ve fiyatlar örnektir, satış yapılmaz. Akdeniz Üniversitesi Web Tasarımının Temelleri dersi final projesi, 2026.' },
 };

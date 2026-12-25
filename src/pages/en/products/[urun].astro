@@ -1,0 +1,6 @@
+---
+import Sayfa from '../../../components/UrunDetay.astro';
+import { metin } from '../../../i18n/index.js';
+export const getStaticPaths = () => Object.entries(metin.en.urun).map(([id, u]) => ({ params: { urun: u.yol }, props: { id } }));
+---
+<Sayfa dil="en" id={Astro.props.id} />

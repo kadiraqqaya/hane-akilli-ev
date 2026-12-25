@@ -1,11 +1,13 @@
 ---
 import Temel from '../layouts/Temel.astro';
-import Kahraman from './Kahraman.astro'; import Gun from './Gun.astro'; import Senaryo from './Senaryo.astro'; import Guvenlik from './Guvenlik.astro'; import Uyum from './Uyum.astro'; import Kurulum from './Kurulum.astro'; import Kapanis from './Kapanis.astro';
+import Kahraman from './Kahraman.astro'; import Gun from './Gun.astro'; import Paketler from './Paketler.astro'; import Vitrin from './Vitrin.astro'; import Guvence from './Guvence.astro'; import Surec from './Surec.astro'; import Kapanis from './Kapanis.astro';
 import { metin } from '../i18n/index.js';
+import { COK_ALINAN } from '../scripts/urunler.js';
 const { dil } = Astro.props;
-const t = metin[dil];
+const t = metin[dil], v = t.magaza.vitrin;
 ---
 <Temel sayfa="ana" {dil} mod="sabah">
-  <Kahraman {dil} /><Gun {dil} /><Senaryo {dil} /><Guvenlik {dil} /><Uyum {dil} /><Kurulum {dil} />
+  <Kahraman {dil} /><Guvence {dil} /><Vitrin {dil} idler={COK_ALINAN} baslik={v.baslik} giris={v.giris} sinif="ilk" />
+  <Gun {dil} /><Paketler {dil} /><Surec {dil} />
   <Kapanis {dil} baslik={t.ana.kapanis.baslik} metin={t.ana.kapanis.metin} alt={t.ana.kapanis.alt} buton={t.menu.randevu} />
 </Temel>

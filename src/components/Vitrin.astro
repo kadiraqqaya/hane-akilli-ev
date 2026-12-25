@@ -1,0 +1,14 @@
+---
+import { metin, yol } from '../i18n/index.js';
+import UrunKart from './UrunKart.astro'; import Buton from './Buton.astro';
+const { dil, idler, baslik, giris, sinif = '', hepsi = true } = Astro.props;
+const m = metin[dil].magaza, kimlik = 'vitrin-baslik';
+---
+<section class:list={['bolum vitrin', sinif]} aria-labelledby={kimlik}>
+  <div class="kap">
+    <div class="bas"><h2 id={kimlik}>{baslik}</h2>{giris && <p class="ikincil">{giris}</p>}</div>
+    <div class="urun-izgara">{idler.map((id: string) => <UrunKart {id} {dil} />)}</div>
+    {hepsi && <p class="devam"><Buton tur="ikincil" href={yol('urunler', dil)}>{m.vitrin.hepsi}</Buton></p>}
+  </div>
+</section>
+<style>.devam { margin-top: var(--b7); }</style>

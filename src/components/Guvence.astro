@@ -1,0 +1,10 @@
+---
+import { metin } from '../i18n/index.js';
+import Ikon from './Ikon.astro';
+const m = metin[Astro.props.dil].magaza;
+---
+<ul class="kap guvence">{m.guvence.map(([ik, ad, x]) => <li><Ikon ad={ik} boyut={30} /><div><b>{ad}</b><p class="ikincil">{x}</p></div></li>)}</ul>
+<style>
+  .guvence { display: grid; gap: var(--b5) var(--aralik); padding-block: var(--b6); } li { display: flex; gap: var(--b3); } li :global(svg) { flex: none; } p { font: var(--kucuk); } b { font: var(--govde-guclu); }
+  @media (min-width: 640px) { .guvence { grid-template-columns: 1fr 1fr; } } @media (min-width: 1100px) { .guvence { grid-template-columns: repeat(4, 1fr); padding-block: var(--b7); } }
+</style>

@@ -1,16 +1,18 @@
 export default {
   dil: 'en', og: 'en_US', atla: 'Skip to content',
-  menu: { ana: 'Home', enerji: 'Energy', iletisim: 'Contact', ac: 'Open menu', kapat: 'Close menu', ad: 'Main menu', dil: 'Language', randevu: 'Book a home visit' },
+  menu: { ana: 'Home', urunler: 'Products', paketler: 'Packages', enerji: 'Savings', iletisim: 'Contact', ac: 'Open menu', kapat: 'Close menu', ad: 'Main menu', dil: 'Language', randevu: 'Free home visit' },
   seo: {
-    ana: { baslik: 'Hane: A smart home that follows your day', aciklama: 'Hane brings lights, heating, locks and energy into one system. Explore the house in 3D and try how it runs in the morning, evening and night.' },
+    ana: { baslik: 'Hane: Smart home products and installation', aciklama: 'Smart switches, radiator valves, locks and curtain motors. Try them in a 3D house, choose a package and let Hane install it.' },
+    urunler: { baslik: 'Smart home products and prices | Hane', aciklama: 'Hub, switch relay, thermostat, radiator valve, smart lock and sensors. See the prices and check whether your own devices will work.' },
+    paketler: { baslik: 'Smart home packages with installation | Hane', aciklama: 'Compare the Light, Comfort and Whole Home packages or build your own by number of rooms. Installation is included in every package.' },
     enerji: { baslik: 'Energy management and savings calculator | Hane', aciklama: 'See what each device at home uses, compare it with your solar output and estimate how much you could take off your monthly bill.' },
     iletisim: { baslik: 'Book a home visit and contact | Hane', aciklama: 'Ask the Hane team for a free home visit. We walk through your home and work out together which devices would really help.' },
     yok: { baslik: 'Page not found | Hane', aciklama: 'We could not find the page you were looking for. Go back to the home page or get in touch with Hane.' },
   },
   ana: {
-    baslik: 'Let your home keep up with your day',
-    giris: 'Run the lights, heating, curtains and appliances from one place. Click a room and try it yourself.',
-    enerjiLink: 'Estimate savings',
+    baslik: 'We make your home smart in a day',
+    giris: 'We sell smart devices for lights, heating, curtains and locks, and we install them too. Click a room and try before you buy.',
+    fiyat: 'From {v} for a three-bedroom home, installed', paketGor: 'See packages', urunGor: 'Browse products', odaSeti: 'What the {o} needs', enerjiLink: 'Estimate savings',
     evAlt: 'Cutaway model of a two-storey house: living room and kitchen below, bedroom and study above, solar panels on the roof',
     modAd: 'Time of day', isikAd: 'Lights', isikIpucu: 'Tap a room to switch its lamp.',
     modlar: {
@@ -29,7 +31,7 @@ export default {
       olcum: { guc: 'Using now', gunes: 'Solar output', ic: 'Average indoors' },
     },
     gun: {
-      baslik: 'A day in the house', giris: 'Scroll to see what the house does from morning to night.', yaptik: 'What Hane did', guc: 'Using', gunes: 'Solar', saatler: 'Steps of the day',
+      baslik: 'A day in the house', giris: 'Scroll to see what the house does from morning to night.', yaptik: 'What Hane did', urun: 'The product behind it', guc: 'Using', gunes: 'Solar', saatler: 'Steps of the day',
       adimlar: [
         { saat: '06:50', ad: 'Ten minutes before the alarm', metin: 'The bedroom curtain opens slowly. Daylight wakes you before the alarm does.', is: [['perde', 'Curtain opened over ten minutes'], ['petek', 'Room warmed from 19 to 21 degrees']], kw: 0.5, gunes: 0.2 },
         { saat: '07:15', ad: 'Coffee is ready as you come down', metin: 'A motion sensor notices you leaving the bedroom. The kitchen light and the coffee machine start right then.', is: [['kahve', 'Coffee machine started'], ['lamba', 'Kitchen light on at 80%']], kw: 1.6, gunes: 0.6 },
@@ -40,25 +42,8 @@ export default {
         { saat: '23:45', ad: 'Good night', metin: 'One tap turns off every light and checks the lock. The dishwasher runs in the cheap hours.', is: [['kilit', 'Doors checked'], ['bulasik', 'Dishwasher started'], ['petek', 'Bedroom at 19 degrees']], kw: 1.3, gunes: 0 },
       ],
     },
-    senaryo: {
-      baslik: 'Build your own rule', giris: 'Choose when, where and what. Try it in the house, and keep it if you like it.', hazir: 'Ready-made rules', evAlt: 'The three-dimensional house where the rule is tried',
-      sablon: { film: 'Film night', cikis: 'Leaving home', uyku: 'Sleep', sabah: 'Gentle morning' },
-      neZaman: 'When?', nerede: 'Where?', neOlsun: 'What happens?', saat: 'Time', tum: 'Whole house',
-      tetik: { saat: 'At a set time', cikis: 'Last person leaves', donus: 'First person arrives', batim: 'At sunset', film: 'TV turns on' },
-      tetikCumle: { saat: 'At {s}', cikis: 'When the last person leaves', donus: 'When the first person arrives', batim: 'At sunset', film: 'When the TV turns on' },
-      yer: { salon: 'in the living room', mutfak: 'in the kitchen', banyo: 'in the bathroom', yatak: 'in the bedroom', calisma: 'in the study' }, yerTum: 'in the whole house', ve: 'and',
-      eylem: { isik: 'Light', perde: 'Curtains', hedef: 'Heating', cihaz: 'Devices', kapi: 'Front door' }, dokunma: 'Leave as is',
-      secenek: { isik: [['0', 'Off', 'turn the lights off'], ['20', 'Dim', 'dim the lights to 20%'], ['90', 'On', 'turn the lights on']], perde: [['0', 'Close', 'close the curtains'], ['100', 'Open', 'open the curtains']], hedef: [['17', '17°', 'set the heating to 17 degrees'], ['19', '19°', 'set the heating to 19 degrees'], ['22', '22°', 'set the heating to 22 degrees']], cihaz: [['0', 'Off', 'switch off running devices']], kapi: [['1', 'Lock', 'lock the front door']] },
-      bos: 'Choose what happens and your rule becomes a sentence here.', dene: 'Try it in the house', sakla: 'Keep this rule', saklandi: 'Rule kept', denendi: 'The rule ran in the house', liste: 'Rules you kept', listeBos: 'You have not kept a rule yet.', sil: 'Delete rule', not: 'Rules are stored only in this browser.',
-    },
-    guvenlik: {
-      baslik: 'Whatever happens at home is written here', giris: 'Everything you do in the house above lands in this log. Turn on a lamp, then look again.', kapi: 'Front door', kilitli: 'Locked', acik: 'Unlocked', kilitle: 'Lock the door', ac: 'Unlock', kilitlendi: 'Front door locked', acildi: 'Front door unlocked', gunluk: 'House log', hepsi: 'All', tur: { isik: 'Light', isi: 'Heat', cihaz: 'Devices', guvenlik: 'Security' }, bos: 'No entries of this kind.', ornek: 'sample entry',
-      liste: [['guvenlik', '08:41', 'Front door locked'], ['guvenlik', '13:05', 'Courier rang the bell'], ['guvenlik', '16:20', 'Ece came in with her code']],
-      ilke: [['Recordings stay home', 'Video and logs live on the box in your cupboard. No cloud account needed.'], ['A code for each person', 'Give the cleaner a code that only opens the door on Tuesdays, 10:00–13:00.'], ['Works offline', 'If the connection drops, locks, lights and rules keep doing their job.']],
-      olay: { isik: '{o}: light {v}', isikKapali: '{o}: light off', perde: '{o}: curtains {v} open', hedef: '{o}: target {v}', ac: '{o}: {c} on', kapat: '{o}: {c} off', mod: 'House switched to {v}', kural: 'Rule ran: {v}' },
-    },
     uyum: {
-      baslik: 'Will your device work?', giris: 'Check what you own before buying anything. Most older devices join with a relay or a smart plug.', ara: 'Search devices', araIpucu: 'For example boiler, curtain, plug', hepsi: 'All', sonuc: '{n} devices', yok: 'We found no device by that name. Send us the model from the contact page and we will check.',
+      baslik: 'Will your device work?', giris: 'Check what you own before adding to your basket. Most older devices join with a relay or a smart plug.', ara: 'Search devices', araIpucu: 'For example boiler, curtain, plug', hepsi: 'All', sonuc: '{n} devices', yok: 'We found no device by that name. Send us the model from the contact page and we will check.',
       grup: { isik: 'Light', isi: 'Heat', guvenlik: 'Security', ev: 'Appliances' }, hal: { tam: 'Works directly', parca: 'Works with an add-on', yok: 'Does not work' },
       liste: [
         ['lamba', 'isik', 'tam', 'Smart bulb', 'If it supports Matter or Zigbee, it joins the box in a minute.'], ['lamba', 'isik', 'parca', 'Ordinary bulb and switch', 'A relay goes behind the switch. Your switch stays the same.'], ['perde', 'isik', 'parca', 'Curtain rail and roller blind', 'A small motor on the rail opens and closes it.'], ['perde', 'isik', 'tam', 'Motorised shutter', 'Connects to the control line of the shutter motor.'],
@@ -68,8 +53,8 @@ export default {
       ],
     },
     kurulum: {
-      baslik: 'What does your home need?', giris: 'Choose rooms and jobs. See how many devices we would fit and how long it takes.', oda: 'Number of rooms', azalt: 'One room fewer', artir: 'One room more', isler: 'What should Hane manage?', is: { isik: 'Light', isi: 'Heat', perde: 'Curtains', guvenlik: 'Security', enerji: 'Energy metering' },
-      parca: { kutu: 'Central box', role: 'Switch relay', vana: 'Radiator valve', termostat: 'Thermostat', motor: 'Curtain motor', kilit: 'Door motor', sensor: 'Window sensor', olcer: 'Fuse box sensor', hareket: 'Motion sensor' }, toplam: 'Total devices', sure: 'Installation time', saat: 'hours', gun: 'days', randevu: 'Book a visit with this list', not: 'The list assumes an average home. The visit gives the exact number.', planMetni: 'For my home with {n} rooms I would like: {l}.',
+      baslik: 'Build your own package', giris: 'Choose your rooms and the jobs you want. Products, installation and the total price appear right away.', oda: 'Number of rooms', azalt: 'One room fewer', artir: 'One room more', isler: 'What should Hane manage?', is: { isik: 'Light', isi: 'Heat', perde: 'Curtains', guvenlik: 'Security', enerji: 'Energy metering' },
+      toplam: 'Total devices', sure: 'Installation time', saat: 'hours', gun: 'days', urunler: 'Products', montaj: 'Installation', tutar: 'Total', ekle: 'Add all to basket', not: 'The list assumes an average home. The free visit gives the exact number, so you never buy too many.',
       surec: 'Installation day',
       adimlar: [
         { ad: 'We visit', metin: 'A technician checks the fuse box and boiler and lists the devices you need.' },
@@ -77,7 +62,7 @@ export default {
         { ad: 'We set it up together', metin: 'We build your first rules with you and call a week later to adjust them.' },
       ],
     },
-    kapanis: { baslik: 'Let’s turn the lights on together', metin: 'The visit is free and commits you to nothing.', alt: 'Model house at night with its rooms lit' },
+    kapanis: { baslik: 'Let’s turn the lights on together', metin: 'Let us visit for free and tell you what would really help and what it would cost.', alt: 'Model house at night with its rooms lit' },
   },
   enerji: {
     baslik: 'See where your bill comes from',
@@ -127,11 +112,11 @@ export default {
       baslik: 'Request a visit', ad: 'Full name', posta: 'Email', telefon: 'Phone', istege: 'optional', ev: 'Home type', evSec: 'Choose', evler: ['Apartment', 'Detached house', 'Summer house'],
       konu: 'What would you like to manage?', konular: ['Light', 'Heat', 'Security', 'Energy'], mesaj: 'A little about your home', mesajIpucu: 'Number of rooms, boiler brand, any solar panels…', gonder: 'Request a visit', gonderiliyor: 'Sending',
       not: 'This is a school project. The form is validated, but what you type is not sent or stored anywhere.',
-      ziyaret: 'A day that suits you', ziyaretSaat: 'Time', ziyaretYok: 'Choose a day first.', ziyaretTamam: 'Your chosen time: {v}', planGeldi: 'The device list you made has been added to the message.',
+      ziyaret: 'A day that suits you', ziyaretSaat: 'Time', ziyaretYok: 'Choose a day first.', ziyaretTamam: 'Your chosen time: {v}', 
       hatalar: { ad: 'Enter your first and last name.', posta: 'Enter an email address like name@example.com.', telefon: 'Enter a phone number with 10 or 11 digits.', ev: 'Choose your home type.', mesaj: 'Write at least 10 characters about your home.' },
-      ozet: 'Some fields need attention. Fix the marked ones.', tamam: 'Visit requested', tamamMetin: 'A real company would call you now. This is a demo, so nothing was sent.', yeniden: 'Write a new request',
+      ozet: 'Some fields need attention. Fix the marked ones.', tamam: 'Visit requested', tamamSiparis: 'Order received', tamamMetin: 'A real company would call you now. This is a demo, so nothing was sent and no payment was taken.', siparis: 'Complete your order', siparisGonder: 'Place order', siparisNot: 'You pay on installation day, once the devices are working.', duzenle: 'Edit basket', yeniden: 'Write a new request',
     },
   },
   yok: { baslik: 'Nobody’s in this room', metin: 'The page you wanted has moved or never existed. Switch on the light and find your way out.', yak: 'Switch on the light', sondur: 'Switch off the light', don: 'Back to the home page', alt: 'A living room at night' },
-  alt: { aciklama: 'One system for light, heat, security and energy.', sayfalar: 'Pages', iletisim: 'Contact', not: 'Hane is a fictional brand. Final project for Web Design Fundamentals, Akdeniz University, 2026.' },
+  alt: { aciklama: 'Smart home products, installation and support. Sold in Antalya, installed in your home.', sayfalar: 'Pages', iletisim: 'Contact', not: 'Hane is a fictional brand; products and prices are samples and nothing is sold. Final project for Web Design Fundamentals, Akdeniz University, 2026.' },
 };

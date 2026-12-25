@@ -8,7 +8,7 @@ const { dil, baslik, metin, buton, alt } = Astro.props;
 <section class="kapanis koyu">
   <div class="kap grid">
     <div class="yazi"><h2>{baslik}</h2><p>{metin}</p><Buton href={yol('iletisim', dil)}>{buton}</Buton></div>
-    <Picture class="ev" src={acik} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 1100px) 690px, 92vw" formats={['avif', 'webp']} loading="lazy" />
+    <Picture class="ev" src={acik} alt={alt} widths={[480, 800, 1200]} sizes="(min-width: 1100px) 690px, 92vw" formats={['avif']} fallbackFormat="webp" loading="lazy" />
   </div>
 </section>
 <style>

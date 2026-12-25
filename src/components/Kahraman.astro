@@ -2,7 +2,8 @@
 import { getImage } from 'astro:assets';
 import sg from '../assets/ev/ev-sabah-g.webp'; import ag from '../assets/ev/ev-aksam-g.webp'; import gg from '../assets/ev/ev-gece-g.webp';
 import sk from '../assets/ev/ev-sabah-k.webp'; import ak from '../assets/ev/ev-aksam-k.webp'; import gk from '../assets/ev/ev-gece-k.webp';
-import { metin, yol } from '../i18n/index.js';
+import { doldur, metin, tl, yol } from '../i18n/index.js';
+import { ODA_SETI, PAKETLER, tutar } from '../scripts/urunler.js';
 import { CIHAZLAR, MODES, PERDELI, ROOMS, evKur, evKw } from '../scripts/home-state.js';
 import Buton from './Buton.astro'; import Ikon from './Ikon.astro';
 const { dil } = Astro.props;
@@ -11,7 +12,7 @@ const kume = (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') => 
 const evler = await Promise.all(([['sabah', sg, sk], ['aksam', ag, ak], ['gece', gg, gk]] as const).map(async ([m, g, k]) => ({ m, ga: await kume(g, [1200, 2016], 'avif'), ka: await kume(k, [420, 720, 1092], 'avif'), k: await kume(k, [720], 'webp') })));
 const ilk = evKur('sabah');
 const sayi = (n: number, b: number) => n.toLocaleString(dil, { minimumFractionDigits: b, maximumFractionDigits: b });
-const veri = { modlar: t.modlar, odalar: t.odalar, k, olay: t.guvenlik.olay };
+const veri = { modlar: t.modlar, odalar: t.odalar, k };
 const noktaIkon: Record<string, string> = { isik: 'lamba' };
 const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) ? ['perde'] : []), ...CIHAZLAR[o]].map((c) => `${o}.${c}`));
 ---
@@ -30,7 +31,8 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   <div class="kap yazi-kap"><div class="yazi">
     <h1 id="ana-baslik">{t.baslik}</h1>
     <p>{t.giris}</p>
-    <div class="eylem"><Buton href={yol('iletisim', dil)}>{metin[dil].menu.randevu}</Buton><Buton tur="ikincil" href={yol('enerji', dil)}>{t.enerjiLink}</Buton></div>
+    <div class="eylem"><Buton href="#paketler">{t.paketGor}</Buton><Buton tur="ikincil" href={yol('urunler', dil)}>{t.urunGor}</Buton></div>
+    <p class="fiyat">{doldur(t.fiyat, { v: tl(PAKETLER.isik.fiyat, dil) })}</p>
   </div></div>
 
   <div class="kap panel-kap">
@@ -52,6 +54,7 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
         <div class="cihazlar" role="group" aria-label={k.cihazlar}>
           {CIHAZLAR[o].map((c) => <button type="button" class="cihaz" data-cihaz={c} aria-pressed={String(d.cihaz[c])}><Ikon ad={c} /><span><b>{k.cihaz[c]}</b><small></small></span><i></i></button>)}
         </div>
+        <div class="set"><p><b>{doldur(t.odaSeti, { o: dil === 'en' ? t.odalar[o].toLowerCase() : t.odalar[o] })}</b><small>{Object.keys(ODA_SETI[o as 'salon']).map((u) => metin[dil].urun[u].ad).join(', ')}</small></p><Buton data-ekle={JSON.stringify(ODA_SETI[o as 'salon'])} aria-label={`${metin[dil].magaza.ekle}: ${t.odalar[o]}, ${tl(tutar(ODA_SETI[o as 'salon']), dil)}`}><Ikon ad="sepet" boyut={20} />{tl(tutar(ODA_SETI[o as 'salon']), dil)}</Buton></div>
       </section>); })}
   </div>
 
@@ -68,6 +71,8 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   </div></div>
 </section>
 <style>
+  .yazi .fiyat { margin-top: var(--b4); font: var(--kucuk-guclu); }
+  .set { display: flex; align-items: center; justify-content: space-between; gap: var(--b3); margin-top: var(--b4); padding-top: var(--b4); border-top: 1px solid var(--oluk); } .set p { min-width: 0; font: var(--kucuk-guclu); } .set small { display: block; font: 400 13px/18px var(--font-govde); color: var(--kart-ikincil); } .set :global(.buton) { flex: none; min-height: 48px; padding: 8px 14px; white-space: nowrap; }
   .kahraman { --kart: var(--beyaz); --kart-metin: var(--gece); --kart-ikincil: var(--metin-ikincil); --oluk: #dbe3ea; --kutu: var(--sis); position: relative; isolation: isolate; overflow: hidden; background: var(--gok, var(--sabah)); color: var(--gok-metin, var(--gece)); padding-bottom: var(--b6); transition: background-color var(--gun), color var(--gun); }
   :global(html[data-mod='gece']) .kahraman { --kart: var(--gece-panel); --kart-metin: var(--beyaz); --kart-ikincil: #c3cfe2; --oluk: #40557f; --kutu: #2c4370; --odak: var(--lamba); }
   .sahne { position: relative; aspect-ratio: 1; margin-top: var(--b2); }
@@ -171,6 +176,7 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
     .yazi a { pointer-events: auto; } .yazi p { margin-top: var(--b5); } .eylem { margin-top: var(--b6); flex-wrap: nowrap; white-space: nowrap; }
     .kahraman:not([data-gorunum='ev']) .yazi { opacity: 0; translate: -60px 0; visibility: hidden; transition: opacity 240ms, translate 420ms, visibility 0s 420ms; }
     .panel-kap { position: absolute; inset: 16px 0 auto; pointer-events: none; }
+    .set { position: sticky; bottom: calc(-1 * var(--b5)); margin: var(--b4) calc(-1 * var(--b5)) calc(-1 * var(--b5)); padding: var(--b3) var(--b5); background: var(--kart); transition: background-color var(--gun); }
     .panel { width: 432px; max-height: calc(clamp(600px, 100svh - 88px, 900px) - 130px); overflow-y: auto; margin-left: auto; padding: var(--b5); border-radius: 26px; pointer-events: auto; scrollbar-width: thin; }
     @keyframes panel-gir { from { opacity: 0; translate: 70px 0; } }
     .cihazlar { grid-template-columns: 1fr 1fr; }
@@ -184,13 +190,12 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
 </style>
 <script>
   import { KW, MODES, ROOMS, evKw, modUygula, petek } from '../scripts/home-state.js';
-  import { aktifAd, azHareket, bildir, durum as ortak, genis, izle, kaydet, sahneEkle, sayi, yenile, yukle, yuzde } from '../scripts/ev-kontrol.js';
+  import { aktifAd, azHareket, bildir, durum as ortak, genis, izle, sahneEkle, sayi, yenile, yukle, yuzde } from '../scripts/ev-kontrol.js';
   const kok = document.documentElement;
   const bolum = document.querySelector<HTMLElement>('.kahraman')!, sahne = bolum.querySelector<HTMLElement>('.sahne')!;
   const M = JSON.parse(bolum.dataset.metin!), K = M.k;
   const tum = <T extends HTMLElement>(s: string, k: ParentNode = bolum) => [...k.querySelectorAll<T>(s)];
   const durum: any = ortak; let ev: any, gorunum = 'ev';
-  const olay = (o: string, tur: string, ad: string, v: Record<string, string>) => kaydet(o + ad, tur, M.olay[ad.split('.')[0]].replace(/\{(\w)\}/g, (_: string, x: string) => v[x]));
   const yaz = (e: Element | null, m: string) => { if (e && e.textContent !== m) e.textContent = m; };
 
   const petekMetni = (d: any) => (d.cihaz.pencere ? K.petek.pencere : d.cihaz.klima ? K.petek.klima : petek(d) > 0.45 ? K.petek.isitiyor : petek(d) > 0.02 ? K.petek.tutuyor : K.petek.kapali);
@@ -217,9 +222,7 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   };
   const degisti = () => { bildir(); baslat(); };
 
-  // Yapılan her iş ev günlüğüne düşer
-  const ayarYaz = (o: string, a: string) => { const v = durum.odalar[o][a], O = M.odalar[o]; if (a === 'hedef') olay(o, 'isi', 'hedef', { o: O, v: sayi(v, 1) + '°' }); else olay(o, 'isik', a === 'isik' && !v ? 'isikKapali' : a, { o: O, v: yuzde(v) }); };
-  const cihazCevir = (o: string, c: string) => { const d = durum.odalar[o].cihaz; d[c] = !d[c]; olay(o + c, c === 'pencere' ? 'guvenlik' : 'cihaz', d[c] ? 'ac' : 'kapat', { o: M.odalar[o], c: K.cihaz[c].toLocaleLowerCase(kok.lang) }); };
+  const cihazCevir = (o: string, c: string) => { const d = durum.odalar[o].cihaz; d[c] = !d[c]; };
 
   // Etiket ve cihaz düğmelerini 3B noktaların üstünde tutar
   const ETIKET: any = { salon: [-4.3, 2.5, 1.9], mutfak: [0.5, 0.35, 2.1], banyo: [3.8, 2.45, 1.9], yatak: [-4.3, 5.42, 1.9], calisma: [-0.3, 3.25, 1.9] };
@@ -243,20 +246,20 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   tum('[data-git]').forEach((b) => b.addEventListener('click', () => { git(b.dataset.git!); if (b.classList.contains('geri')) bolum.querySelector<HTMLElement>('.oda-sec button')!.focus({ preventScroll: true }); }));
   bolum.addEventListener('keydown', (e) => { if (e.key === 'Escape' && gorunum !== 'ev') { git('ev'); bolum.querySelector<HTMLElement>('.oda-sec button')!.focus({ preventScroll: true }); } });
 
-  bolum.querySelectorAll<HTMLInputElement>('[name=mod]').forEach((r) => r.addEventListener('change', () => { modUygula(durum, r.value); olay('', 'cihaz', 'mod', { v: M.modlar[r.value].ad }); yaz(bolum.querySelector('.durum'), M.modlar[r.value].durum); degisti(); }));
+  bolum.querySelectorAll<HTMLInputElement>('[name=mod]').forEach((r) => r.addEventListener('change', () => { modUygula(durum, r.value); yaz(bolum.querySelector('.durum'), M.modlar[r.value].durum); degisti(); }));
   tum('[data-panel]').forEach((p) => {
     const o = p.dataset.panel!, d = durum.odalar[o];
-    p.addEventListener('input', (e) => { const g = e.target as HTMLInputElement; if (g.dataset.ayar) { d[g.dataset.ayar] = +g.value; ayarYaz(o, g.dataset.ayar); degisti(); } });
-    p.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-cihaz],[data-adim]'); if (!b) return; if (b.dataset.cihaz) cihazCevir(o, b.dataset.cihaz); else { d.hedef = Math.min(28, Math.max(15, d.hedef + +b.dataset.adim!)); ayarYaz(o, 'hedef'); } degisti(); });
+    p.addEventListener('input', (e) => { const g = e.target as HTMLInputElement; if (g.dataset.ayar) { d[g.dataset.ayar] = +g.value; degisti(); } });
+    p.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-cihaz],[data-adim]'); if (!b) return; if (b.dataset.cihaz) cihazCevir(o, b.dataset.cihaz); else { d.hedef = Math.min(28, Math.max(15, d.hedef + +b.dataset.adim!)); } degisti(); });
     // Kadranı daire boyunca sürükleme
     const kadran = p.querySelector<HTMLElement>('.kadran')!, g = kadran.querySelector('input')!; let tut = false;
-    const aci = (e: PointerEvent) => { const k = kadran.getBoundingClientRect(); let a = (Math.atan2(e.clientX - k.left - k.width / 2, -(e.clientY - k.top - k.height / 2)) * 180) / Math.PI; a = Math.max(-135, Math.min(135, a)); d.hedef = Math.round((15 + ((a + 135) / 270) * 13) * 2) / 2; ayarYaz(o, 'hedef'); degisti(); };
+    const aci = (e: PointerEvent) => { const k = kadran.getBoundingClientRect(); let a = (Math.atan2(e.clientX - k.left - k.width / 2, -(e.clientY - k.top - k.height / 2)) * 180) / Math.PI; a = Math.max(-135, Math.min(135, a)); d.hedef = Math.round((15 + ((a + 135) / 270) * 13) * 2) / 2; degisti(); };
     g.addEventListener('pointerdown', (e) => { e.preventDefault(); g.focus({ focusVisible: false } as any); tut = true; g.setPointerCapture(e.pointerId); aci(e); });
     g.addEventListener('pointermove', (e) => tut && aci(e)); for (const n of ['pointerup', 'pointercancel']) g.addEventListener(n, () => { tut = false; });
   });
   tum('[data-nokta]').forEach((n) => n.addEventListener('click', () => {
     const [o, c] = n.dataset.nokta!.split('.'), d = durum.odalar[o];
-    if (c === 'isik') { d.isik = d.isik ? 0 : 80; ayarYaz(o, 'isik'); } else if (c === 'perde') { d.perde = d.perde > 50 ? 0 : 100; ayarYaz(o, 'perde'); } else if (c === 'petek') { d.hedef = petek(d) > 0.02 ? Math.max(15, Math.floor(d.derece) - 2) : Math.min(28, Math.ceil(d.derece) + 2); ayarYaz(o, 'hedef'); } else cihazCevir(o, c);
+    if (c === 'isik') { d.isik = d.isik ? 0 : 80; } else if (c === 'perde') { d.perde = d.perde > 50 ? 0 : 100; } else if (c === 'petek') { d.hedef = petek(d) > 0.02 ? Math.max(15, Math.floor(d.derece) - 2) : Math.min(28, Math.ceil(d.derece) + 2); } else cihazCevir(o, c);
     degisti();
   }));
 

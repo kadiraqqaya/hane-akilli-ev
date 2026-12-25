@@ -1,0 +1,68 @@
+---
+import { Picture } from 'astro:assets';
+import { doldur, metin, tl, yol } from '../i18n/index.js';
+import { MONTAJ, PAKETLER, URUNLER, adet } from '../scripts/urunler.js';
+import { gorsel } from '../scripts/urun-gorsel.js';
+import Buton from './Buton.astro'; import Ikon from './Ikon.astro';
+const { dil } = Astro.props;
+const m = metin[dil].magaza, t = m.sepet, u = metin[dil].urun;
+const satirlar = [...Object.keys(PAKETLER).map((k) => ({ id: `paket-${k}`, ad: m.paket.tamAd[k], alt: `${doldur(m.paket.cihaz, { n: adet((PAKETLER as any)[k].icerik) })}, ${m.paket.dahil}`, img: 'kutu', href: yol('paketler', dil) })), ...Object.keys(URUNLER).map((id) => ({ id, ad: u[id].ad, alt: tl((URUNLER as any)[id].fiyat, dil), img: id, href: yol('urunler', dil, id) }))];
+---
+<dialog id="sepet" aria-labelledby="sepet-baslik" data-dahil={t.montajDahil}>
+  <div class="ic">
+    <header><h2 id="sepet-baslik">{t.ad}</h2><button type="button" class="kapat" aria-label={t.kapat}><Ikon ad="kapat" boyut={28} /></button></header>
+    <div class="bos"><p><b>{t.bos}</b></p><p class="ikincil">{t.bosMetin}</p><div><Buton href={yol('paketler', dil)}>{metin[dil].ana.paketGor}</Buton><Buton tur="ikincil" href={yol('urunler', dil)}>{metin[dil].ana.urunGor}</Buton></div></div>
+    <ul>{satirlar.map((s) => (
+      <li data-satir={s.id} hidden><Picture src={gorsel(s.img)} alt="" widths={[72, 144]} sizes="72px" formats={['avif']} fallbackFormat="webp" loading="lazy" />
+        <div><a href={s.href}>{s.ad}</a><small class="ikincil">{s.alt}</small>
+          <div class="adet" role="group" aria-label={`${s.ad}, ${m.detay.adet}`}><button type="button" data-d="-1" aria-label={`${m.detay.azalt}: ${s.ad}`}><Ikon ad="eksi" boyut={18} /></button><output>1</output><button type="button" data-d="1" aria-label={`${m.detay.artir}: ${s.ad}`}><Ikon ad="arti" boyut={18} /></button></div></div>
+        <b class="tut"></b></li>
+    ))}</ul>
+    <div class="ozet">
+      <p class="gerek" hidden>{t.gerek} <button type="button" data-ekle='{"kutu":1}'>{t.gerekEkle}</button></p>
+      <dl><div><dt>{t.urunTutar}</dt><dd data-t="urun"></dd></div><div><dt>{t.montaj} <small class="ikincil">({doldur(t.cihazBasi, { v: tl(MONTAJ, dil) })})</small></dt><dd data-t="montaj"></dd></div><div class="top"><dt>{t.toplam}</dt><dd data-t="toplam" aria-live="polite"></dd></div></dl>
+      <Buton href={yol('iletisim', dil)}>{t.tamamla}</Buton>
+    </div>
+  </div>
+</dialog>
+<div class="haber" role="status"></div>
+<template id="haber-ic"><Ikon ad="tamam" boyut={22} /><span>{m.eklendi}</span><button type="button">{t.ac}</button></template>
+<style>
+  dialog { width: min(460px, 100%); height: 100dvh; max-width: none; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--beyaz); color: var(--gece); }
+  dialog::backdrop { background: rgb(22 36 63 / 0.55); } dialog[open] { animation: kay 260ms cubic-bezier(.2, .8, .2, 1); } @keyframes kay { from { translate: 60px 0; opacity: 0; } }
+  .ic { display: flex; flex-direction: column; min-height: 100%; padding: 0 var(--b5) var(--b5); }
+  header { display: flex; align-items: center; justify-content: space-between; min-height: 80px; } h2 { font: 600 28px/36px var(--font-baslik); }
+  .kapat { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -10px; border: 0; background: none; }
+  .bos { display: grid; gap: var(--b3); } .bos div { display: grid; gap: var(--b3); margin-top: var(--b3); }
+  li { display: grid; grid-template-columns: 72px 1fr auto; gap: var(--b3); padding-block: var(--b4); border-top: 1px solid var(--cizgi); } li :global(img) { width: 72px; border-radius: 12px; background: var(--sabah); }
+  li a { display: block; font: var(--govde-guclu); text-decoration: none; } li a:hover { text-decoration: underline; } small { font: var(--kucuk); } .tut { font: var(--govde-guclu); white-space: nowrap; }
+  .adet { display: flex; align-items: center; gap: var(--b1); margin: var(--b1) 0 0 -10px; } .adet button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; } .adet button:hover { background: var(--sabah); } output { min-width: 24px; text-align: center; font: var(--govde-guclu); }
+  .ozet { display: grid; gap: var(--b4); margin-top: auto; padding-top: var(--b5); border-top: 1px solid var(--cizgi); }
+  dl { display: grid; gap: var(--b2); } dl div { display: flex; justify-content: space-between; gap: var(--b3); } dd { margin: 0; white-space: nowrap; } .top { font: 600 22px/32px var(--font-govde); }
+  .gerek { padding: var(--b3) var(--b4); border-radius: var(--r-kontrol); background: var(--aksam); font: var(--kucuk); } .gerek button { min-height: 44px; padding: 0 4px; border: 0; background: none; font: var(--kucuk-guclu); text-decoration: underline; text-underline-offset: 4px; }
+  .haber { position: fixed; left: 50%; bottom: 20px; z-index: 20; translate: -50% 0; }
+  .haber :global(.kutu) { display: flex; align-items: center; gap: var(--b3); padding: 6px 8px 6px 18px; border-radius: 14px; background: var(--gece); color: var(--beyaz); font: var(--kucuk-guclu); white-space: nowrap; box-shadow: 0 0 0 2px var(--beyaz); animation: cik 260ms cubic-bezier(.2, .8, .2, 1); } @keyframes cik { from { translate: 0 24px; opacity: 0; } }
+  .haber :global(button) { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-kontrol); background: var(--lamba); color: var(--gece); font: var(--kucuk-guclu); }
+</style>
+<script>
+  import { PAKETLER, URUNLER } from '../scripts/urunler.js';
+  import { ayarla, hesap, izle, para, sepet } from '../scripts/sepet.js';
+  const d = document.getElementById('sepet') as HTMLDialogElement, satir = [...d.querySelectorAll<HTMLElement>('[data-satir]')], acan = [...document.querySelectorAll<HTMLElement>('[data-sepet-ac]')], haber = document.querySelector<HTMLElement>('.haber')!, q = (s: string) => d.querySelector<HTMLElement>(s)!;
+  const ac = () => { const m = document.getElementById('mobil-menu') as HTMLDialogElement; if (m.open) m.close(); haber.replaceChildren(); d.showModal(); document.documentElement.style.overflow = 'hidden'; };
+  acan.forEach((b) => b.addEventListener('click', ac)); q('.kapat').addEventListener('click', () => d.close());
+  d.addEventListener('close', () => { document.documentElement.style.overflow = ''; }); d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  const fiyat = (k: string) => (k.startsWith('paket-') ? (PAKETLER as any)[k.slice(6)] : (URUNLER as any)[k]).fiyat;
+  satir.forEach((li) => li.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-d]'); if (!b) return; const k = li.dataset.satir!; ayarla(k, ((sepet as any)[k] ?? 0) + Number(b.dataset.d)); if (li.hidden) q('.kapat').focus(); }));
+  izle(() => {
+    const h = hesap(), S = sepet as Record<string, number>;
+    satir.forEach((li) => { const n = S[li.dataset.satir!] ?? 0; li.hidden = !n; if (n) { li.querySelector('output')!.textContent = String(n); li.querySelector('.tut')!.textContent = para(n * fiyat(li.dataset.satir!)); } });
+    q('.bos').hidden = h.say > 0; q('.ozet').hidden = !h.say; q('.gerek').hidden = !!S.kutu || Object.keys(S).some((k) => k.startsWith('paket-'));
+    q('[data-t=urun]').textContent = para(h.urun); q('[data-t=montaj]').textContent = h.montaj ? para(h.montaj) : d.dataset.dahil!; q('[data-t=toplam]').textContent = para(h.toplam);
+    acan.forEach((b) => { const s = b.querySelector<HTMLElement>('.say')!; s.textContent = String(h.say); s.hidden = !h.say; });
+  });
+  let z: ReturnType<typeof setTimeout>;
+  document.addEventListener('sepet-eklendi', () => {
+    if (d.open) return; const k = document.createElement('div'); k.className = 'kutu'; k.append((document.getElementById('haber-ic') as HTMLTemplateElement).content.cloneNode(true)); k.querySelector('button')!.addEventListener('click', ac);
+    haber.replaceChildren(k); clearTimeout(z); z = setTimeout(() => { if (!haber.contains(document.activeElement)) haber.replaceChildren(); }, 5000);
+  });
+</script>

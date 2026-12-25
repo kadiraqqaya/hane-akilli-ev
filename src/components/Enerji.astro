@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import cati from '../assets/ev/cati.webp';
 import Temel from '../layouts/Temel.astro';
-import Kapanis from './Kapanis.astro'; import Buton from './Buton.astro'; import Ikon from './Ikon.astro';
+import Vitrin from './Vitrin.astro'; import Kapanis from './Kapanis.astro'; import Buton from './Buton.astro'; import Ikon from './Ikon.astro';
 import { metin, yol } from '../i18n/index.js';
 import { CIHAZ, GUNES, TUKETIM, aylikTl, pay } from '../scripts/gun-verisi.js';
 const { dil } = Astro.props;
@@ -16,7 +16,7 @@ const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.
   <section class="giris" aria-labelledby="enerji-baslik">
     <div class="kap grid">
       <div class="yazi"><h1 id="enerji-baslik">{e.baslik}</h1><p>{e.giris}</p><Buton href="#hesap">{t.ana.enerjiLink}</Buton></div>
-      <Picture src={cati} alt={e.alt} widths={[480, 800, 1400]} sizes="(min-width: 1100px) 690px, 92vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+      <Picture src={cati} alt={e.alt} widths={[480, 800, 1400]} sizes="(min-width: 1100px) 690px, 92vw" formats={['avif']} fallbackFormat="webp" loading="eager" fetchpriority="high" />
     </div>
   </section>
 
@@ -88,6 +88,7 @@ const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.
       <div class="sorular">{e.sorular.liste.map(([s, c]) => <details><summary>{s}<Ikon ad="arti" /></summary><p>{c}</p></details>)}</div>
     </div>
   </section>
+  <Vitrin {dil} idler={['termostat', 'vana', 'olcer', 'priz']} baslik={t.magaza.tasarruf.baslik} giris={t.magaza.tasarruf.giris} />
   <Kapanis {dil} baslik={e.kapanis.baslik} metin={e.kapanis.metin} alt={t.ana.kapanis.alt} buton={t.menu.randevu} />
 </Temel>
 <style>

@@ -1,0 +1,41 @@
+---
+import Temel from '../layouts/Temel.astro';
+import { doldur, metin, tl, yol } from '../i18n/index.js';
+import { PAKETLER, URUNLER, adet, ayriAyri } from '../scripts/urunler.js';
+import Buton from './Buton.astro'; import Ikon from './Ikon.astro'; import Kurulum from './Kurulum.astro'; import Guvence from './Guvence.astro'; import Kapanis from './Kapanis.astro';
+const { dil } = Astro.props;
+const t = metin[dil], m = t.magaza, p = m.paketler, k = m.paket;
+const paketler = Object.entries(PAKETLER).map(([id, x]) => ({ id, fiyat: x.fiyat, icerik: x.icerik as Record<string, number>, n: adet(x.icerik), ayri: ayriAyri(x.icerik) }));
+const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: p.sorular.map(([s, c]) => ({ '@type': 'Question', name: s, acceptedAnswer: { '@type': 'Answer', text: c } })) };
+---
+<Temel sayfa="paketler" {dil} {sema}>
+  <section class="giris" aria-labelledby="paketler-baslik"><div class="kap">
+    <div class="bas"><h1 id="paketler-baslik">{p.baslik}</h1><p>{p.giris} <a href="#kendi">{p.kur}</a></p></div>
+    <ul class="kartlar">{paketler.map((x) => (
+      <li class:list={{ one: x.id === 'konfor' }}><h2>{k.ad[x.id]}</h2>{x.id === 'konfor' && <em>{k.populer}</em>}<p class="oz">{k.ozet[x.id]}</p>
+        <p class="fiyat"><b>{tl(x.fiyat, dil)}</b><span>{doldur(k.cihaz, { n: x.n })}, {k.dahil}</span></p><p class="kucuk">{doldur(k.ayri, { v: tl(x.ayri, dil) })}</p>
+        <Buton tur={x.id === 'konfor' ? 'birincil' : 'ikincil'} data-ekle={JSON.stringify({ [`paket-${x.id}`]: 1 })} aria-label={`${m.ekle}: ${k.tamAd[x.id]}`}>{m.ekle}</Buton></li>
+    ))}</ul>
+  </div></section>
+  <section class="bolum" aria-labelledby="tablo-baslik"><div class="kap">
+    <h2 id="tablo-baslik">{p.tablo}</h2>
+    <table><thead><tr><th scope="col">{p.urun}</th>{paketler.map((x) => <th scope="col">{k.ad[x.id]}</th>)}</tr></thead>
+      <tbody>{Object.keys(URUNLER).filter((u) => u in PAKETLER.tam.icerik).map((u) => <tr><th scope="row"><a href={yol('urunler', dil, u)}>{t.urun[u].ad}</a></th>{paketler.map((x) => <td>{x.icerik[u] ? x.icerik[u] : <Fragment><span aria-hidden="true">–</span><span class="gizli">{p.yokOku}</span></Fragment>}</td>)}</tr>)}</tbody>
+      <tfoot><tr><th scope="row">{p.fiyat}</th>{paketler.map((x) => <td>{tl(x.fiyat, dil)}</td>)}</tr></tfoot></table>
+  </div></section>
+  <Kurulum {dil} />
+  <Guvence {dil} />
+  <section class="bolum sis" aria-labelledby="sss-baslik"><div class="kap grid sss"><h2 id="sss-baslik">{p.sss}</h2><div>{p.sorular.map(([s, c]) => <details><summary>{s}<Ikon ad="arti" /></summary><p>{c}</p></details>)}</div></div></section>
+  <Kapanis {dil} baslik={t.ana.kapanis.baslik} metin={t.ana.kapanis.metin} alt={t.ana.kapanis.alt} buton={t.menu.randevu} />
+</Temel>
+<style>
+  .giris { padding-block: var(--b7) var(--b8); background: var(--sabah); } .bas a { white-space: nowrap; }
+  .kartlar { display: grid; gap: var(--aralik); }
+  .kartlar li { display: grid; grid-template-columns: 1fr auto; gap: var(--b3); align-items: center; padding: var(--b5); border-radius: var(--r-buyuk); background: var(--beyaz); } .kartlar li > :global(*) { grid-column: 1 / -1; } .kartlar h2 { grid-column: 1; font: 600 28px/36px var(--font-baslik); } .kartlar em { grid-column: 2; grid-row: 1; padding: 3px 12px; border-radius: var(--r-tam); background: var(--gece); color: var(--beyaz); font: var(--kucuk-guclu); }
+  .kartlar .one { background: var(--aksam); }
+  .fiyat { display: grid; margin-top: var(--b2); } .fiyat b { font: 600 34px/44px var(--font-baslik); }
+  table { width: 100%; margin-top: var(--b6); border-collapse: collapse; } th, td { padding: 13px var(--b2); border-bottom: 1px solid var(--cizgi); text-align: center; } tr > :first-child { padding-left: 0; text-align: left; } thead th { font: var(--govde-guclu); } tbody th { font: var(--govde); } tbody a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; } td { font-feature-settings: 'tnum'; } tfoot th, tfoot td { border: 0; font: var(--govde-guclu); } tr > :nth-child(3) { background: color-mix(in srgb, var(--aksam) 38%, white); }
+  details { border-bottom: 1px solid var(--cizgi); } summary { display: flex; align-items: center; justify-content: space-between; gap: var(--b4); min-height: 64px; font: var(--govde-guclu); cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; } summary :global(svg) { flex: none; transition: rotate var(--hizli); } [open] summary :global(svg) { rotate: 45deg; } details p { padding-bottom: var(--b5); }
+  @media (max-width: 640px) { th, td { font-size: 15px !important; padding-inline: 4px; } }
+  @media (min-width: 1100px) { .bas > :global(h1) { grid-column: 1 / span 7; } .kartlar { grid-template-columns: repeat(3, 1fr); } .kartlar li { grid-template-rows: auto minmax(84px, auto) auto auto auto; padding: var(--b6); } .oz { align-self: start; } .sss h2 { grid-column: span 4; } .sss > div { grid-column: 6 / -1; } }
+</style>

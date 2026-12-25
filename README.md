@@ -1,14 +1,15 @@
 # Hane: akıllı ev sitesi
 
-Hane, ışığı, ısıyı, güvenliği ve enerjiyi tek sistemde toplayan kurgusal bir akıllı ev markasıdır. Site, Grafik Animasyon 1 finalindeki arayüz tasarımının çalışan sürümüdür. Ana sayfadaki ev gerçek zamanlı 3B bir kesit makettir: sabah, akşam ve gece modlarına geçer; odalara girilip kalorifer, ışık, perde, pencere ve cihazlar tek tek yönetilir.
+Hane, akıllı ev ürünleri satan ve montajını yapan kurgusal bir markadır. Site, Grafik Animasyon 1 finalindeki arayüz tasarımının çalışan sürümüdür. Ana sayfadaki ev gerçek zamanlı 3B bir kesit makettir: ziyaretçi odalara girip kalorifer, ışık, perde, pencere ve cihazları dener, sonra o odanın ürünlerini sepete ekler.
 
-Ev Blender'da kodla modellendi (`araclar/blender/ev.py`), ışığı dokulara pişirildi. Sayfadaki bütün bölümler aynı durumu paylaşır (`src/scripts/home-state.js`, `src/scripts/ev-kontrol.js`): kural kurucuda denenen kural evde çalışır, yapılan her iş ev günlüğüne yazılır. Tek bir 3B tuval vardır, kaydırdıkça görünen bölüme taşınır.
+Ev Blender'da kodla modellendi (`araclar/blender/ev.py`, ürün görselleri `urunler.py`), ışığı dokulara pişirildi. Sayfadaki bütün bölümler aynı durumu paylaşır (`src/scripts/home-state.js`, `src/scripts/ev-kontrol.js`): seçilen paket evde çalışır, odadaki ürünler sepete eklenir. Tek bir 3B tuval vardır, kaydırdıkça görünen bölüme taşınır.
 
 **Canlı adres:** https://kadiraqqaya.github.io/hane-akilli-ev/
 
 ## Özellikler
 
-- Türkçe ve İngilizce: ana sayfa, enerji yönetimi, iletişim ve 404
+- Türkçe ve İngilizce: ana sayfa, ürünler, 12 ürün sayfası, paketler, tasarruf, iletişim ve 404
+- Sepet (tarayıcıda saklanır), oda sayısına göre paket ve fiyat hesabı, sipariş özeti (demo, ödeme alınmaz)
 - Mobile first; 320 px'ten 1920 px'e kadar yatay taşma yok
 - Tasarruf hesabı, saatlik enerji grafiği, form doğrulama (form demo, veri göndermez)
 - Klavyeyle gezinme, görünür odak halkası, `prefers-reduced-motion` desteği
@@ -38,6 +39,7 @@ Başka bir hostta kök adreste yayınlamak için `SITE_URL=https://ornek.com SIT
 | `src/styles/tokens.css` | Stil rehberi: renk, yazı, boşluk, köşe değerleri |
 | `src/components/` | Header, footer, buton ve bölüm bileşenleri |
 | `src/i18n/` | Türkçe ve İngilizce metinler |
+| `src/scripts/urunler.js` | Ürün fiyatları, paketler ve sepet hesabı |
 | `src/scripts/house.js` | Three.js sahnesi |
 | `src/dev/render.astro` | Evin görsellerini üreten, yalnızca geliştirmede açılan sayfa |
 

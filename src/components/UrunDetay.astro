@@ -1,0 +1,53 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Temel from '../layouts/Temel.astro';
+import { doldur, metin, tl, yol } from '../i18n/index.js';
+import { MONTAJ, PAKETLER, URUNLER } from '../scripts/urunler.js';
+import { gorsel } from '../scripts/urun-gorsel.js';
+import Buton from './Buton.astro'; import Ikon from './Ikon.astro'; import Vitrin from './Vitrin.astro'; import Guvence from './Guvence.astro';
+const { dil, id } = Astro.props;
+const t = metin[dil], m = t.magaza, d = m.detay, u = t.urun[id], { fiyat, grup } = (URUNLER as any)[id];
+const paketler = Object.entries(PAKETLER).filter(([, p]) => id in p.icerik);
+const hepsi = Object.keys(URUNLER).filter((x) => x !== id), benzer = [...hepsi.filter((x) => (URUNLER as any)[x].grup === grup), ...hepsi.filter((x) => (URUNLER as any)[x].grup !== grup)].slice(0, 4);
+const foto = await getImage({ src: gorsel(id), width: 900, format: 'webp' }), tam = (p: string) => new URL(p, Astro.site).href;
+const sema = { '@type': 'Product', name: u.ad, description: u.metin, image: tam(foto.src), brand: { '@type': 'Brand', name: 'Hane' }, offers: { '@type': 'Offer', price: fiyat, priceCurrency: 'TRY', url: tam(yol('urunler', dil, id)) } };
+---
+<Temel sayfa="urunler" {dil} urun={id} {sema} seo={{ baslik: `${u.ad}: ${tl(fiyat, dil)} | Hane`, aciklama: `${u.kisa} ${u.metin}`.slice(0, 157).replace(/\s\S*$/, '…') }}>
+  <article class="kap detay" data-urun={id} data-ad={u.ad} data-ekle-yazi={m.ekle}>
+    <nav aria-label={d.yol}><ol><li><a href={yol('urunler', dil)}>{t.menu.urunler}</a></li><li aria-current="page">{u.ad}</li></ol></nav>
+    <div class="ust">
+      <div class:list={['foto', grup]}><Picture src={gorsel(id)} alt={u.ad} widths={[420, 640, 900]} sizes="(min-width: 1100px) 588px, 92vw" formats={['avif']} fallbackFormat="webp" loading="eager" fetchpriority="high" /></div>
+      <div class="bilgi">
+        <h1>{u.ad}</h1><p class="kisa">{u.kisa}</p><p>{u.metin}</p>
+        <p class="fiyat"><b>{tl(fiyat, dil)}</b> <span class="kucuk ikincil">{m.paraNotu}</span></p>
+        <div class="al"><div class="adet" role="group" aria-label={d.adet}><button type="button" data-d="-1" aria-label={d.azalt} disabled><Ikon ad="eksi" /></button><output aria-live="polite">1</output><button type="button" data-d="1" aria-label={d.artir}><Ikon ad="arti" /></button></div><Buton class="sepete" data-ekle={JSON.stringify({ [id]: 1 })}>{m.ekle}</Buton></div>
+        <p class="kucuk ikincil">{doldur(d.montaj, { v: tl(MONTAJ, dil) })}.{id !== 'kutu' && <Fragment>{' '}{d.gerek}{' '}<a href={yol('urunler', dil, 'kutu')}>{d.gerekLink}</a></Fragment>}</p>
+      </div>
+    </div>
+    <div class="alt">
+      <section><h2>{d.ozellik}</h2><ul class="oz">{u.ozellik.map((x: string) => <li><Ikon ad="tamam" boyut={22} />{x}</li>)}</ul></section>
+      <section><h2>{d.teknik}</h2><dl>{u.teknik.map(([k, v]: string[]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>
+      {paketler.length > 0 && <section><h2>{d.paket}</h2><ul class="pak">{paketler.map(([k, p]) => <li><a href={yol('paketler', dil)}><span>{doldur(d.paketSatir, { p: m.paket.ad[k], n: (p.icerik as any)[id] })}</span><b>{tl(p.fiyat, dil)}</b></a></li>)}</ul></section>}
+    </div>
+  </article>
+  <Vitrin {dil} idler={benzer} baslik={d.benzer} sinif="sis" />
+  <Guvence {dil} />
+</Temel>
+<style>
+  .detay { padding-block: var(--b4) var(--bolum); }
+  nav ol { display: flex; gap: var(--b2); font: var(--kucuk); } nav li { display: flex; align-items: center; min-height: 44px; } nav li + li::before { content: '/'; margin-right: var(--b2); color: var(--kenar); } nav a { display: flex; align-items: center; min-height: 44px; }
+  .ust { display: grid; gap: var(--b6) var(--aralik); margin-top: var(--b2); }
+  .foto { border-radius: var(--r-buyuk); background: var(--sabah); overflow: hidden; } .foto.isik, .foto.isi { background: var(--aksam); } .foto :global(img) { width: 100%; }
+  .bilgi { display: grid; gap: var(--b4); align-content: center; min-width: 0; } .kisa { font: var(--h3); } .fiyat { margin-top: var(--b2); } .fiyat b { font: 600 34px/42px var(--font-baslik); margin-right: var(--b2); }
+  .al { display: flex; flex-wrap: wrap; gap: var(--b3); } .al :global(.sepete) { flex: 1; min-width: 180px; }
+  .adet { display: flex; align-items: center; border: 1.5px solid var(--kenar); border-radius: var(--r-kontrol); } .adet button { display: grid; place-items: center; width: 50px; height: 50px; border: 0; background: none; } .adet button:hover { background: var(--sabah); } .adet button:disabled { background: none; color: var(--kenar); cursor: not-allowed; } output { min-width: 32px; text-align: center; font: var(--govde-guclu); }
+  .alt { display: grid; gap: var(--b7) var(--aralik); margin-top: var(--b8); } h2 { font: var(--h3); margin-bottom: var(--b3); }
+  .oz li { display: flex; gap: var(--b3); padding-block: var(--b3); border-top: 1px solid var(--cizgi); } .oz :global(svg) { flex: none; margin-top: 3px; color: var(--cini); }
+  dl div { display: grid; grid-template-columns: 110px 1fr; gap: var(--b3); padding-block: var(--b3); border-top: 1px solid var(--cizgi); } dt { color: var(--metin-ikincil); } dd { margin: 0; }
+  .pak a { display: flex; align-items: center; justify-content: space-between; gap: var(--b3); min-height: 54px; border-top: 1px solid var(--cizgi); text-decoration: none; } .pak a:hover span { text-decoration: underline; } .pak b { white-space: nowrap; }
+  @media (min-width: 1100px) { .ust { grid-template-columns: 1fr 1fr; } .bilgi { padding-left: var(--b7); } .alt { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--b7); } }
+</style>
+<script>
+  const k = document.querySelector<HTMLElement>('.detay')!, c = k.querySelector('output')!, s = k.querySelector<HTMLElement>('.sepete')!, b = [...k.querySelectorAll<HTMLButtonElement>('.adet button')]; let n = 1;
+  b.forEach((x) => x.addEventListener('click', () => { n = Math.min(20, Math.max(1, n + Number(x.dataset.d))); c.textContent = String(n); b[0].disabled = n === 1; b[1].disabled = n === 20; s.dataset.ekle = JSON.stringify({ [k.dataset.urun!]: n }); }));
+</script>

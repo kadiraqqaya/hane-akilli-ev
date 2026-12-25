@@ -5,19 +5,11 @@ export const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const genis = matchMedia('(min-width: 1100px)');
 export const sayi = (n, k) => n.toLocaleString(dil, { minimumFractionDigits: k, maximumFractionDigits: k });
 export const yuzde = (n) => (dil === 'tr' ? `%${n}` : `${n}%`);
-export const saatYaz = (d = new Date()) => d.toLocaleTimeString(dil === 'tr' ? 'tr-TR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }).replace(':', dil === 'tr' ? '.' : ':');
 
 export const durum = evKur('sabah');
-durum.kapi = true;
 const izleyen = new Set();
 export const izle = (f) => { izleyen.add(f); f(); };
 export const bildir = () => { izleyen.forEach((f) => f()); aktif?.canliDurum && ev?.guncelle(durum); };
-
-// Ev günlüğü: kaydırıcılar sürüklenirken yalnızca son değer yazılır
-export const gunluk = [];
-const bekle = {}, okuyan = new Set();
-export const gunlukIzle = (f) => { okuyan.add(f); f(); };
-export function kaydet(anahtar, tur, metin) { clearTimeout(bekle[anahtar]); bekle[anahtar] = setTimeout(() => { gunluk.unshift({ tur, metin, saat: saatYaz() }); gunluk.length = Math.min(gunluk.length, 40); okuyan.forEach((f) => f()); }, 450); }
 
 let ev, soz, aktif; const sahneler = {};
 const tuval = document.querySelector('canvas.ev-tuval');

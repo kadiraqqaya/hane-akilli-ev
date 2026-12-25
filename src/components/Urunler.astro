@@ -1,0 +1,44 @@
+---
+import Temel from '../layouts/Temel.astro';
+import { metin, yol } from '../i18n/index.js';
+import { GRUPLAR, URUNLER } from '../scripts/urunler.js';
+import UrunKart from './UrunKart.astro'; import Uyum from './Uyum.astro'; import Guvence from './Guvence.astro'; import Kapanis from './Kapanis.astro';
+const { dil } = Astro.props;
+const t = metin[dil], m = t.magaza, u = m.urunler, idler = Object.keys(URUNLER);
+const sema = { '@type': 'ItemList', itemListElement: idler.map((id, i) => ({ '@type': 'ListItem', position: i + 1, name: t.urun[id].ad, url: new URL(yol('urunler', dil, id), Astro.site).href })) };
+---
+<Temel sayfa="urunler" {dil} {sema}>
+  <section class="magaza" aria-labelledby="urunler-baslik" data-sonuc={u.sonuc}>
+    <div class="kap">
+      <div class="bas"><h1 id="urunler-baslik">{u.baslik}</h1><p>{u.giris}</p></div>
+      <div class="arac">
+        <div class="cipler" role="group" aria-label={u.suz}>{[['', u.hepsi], ...GRUPLAR.map((g) => [g, m.grup[g]])].map(([k, ad]) => <button type="button" class="cip" data-suz={k} aria-pressed={String(!k)}>{ad}</button>)}</div>
+        <p class="kucuk ikincil say" role="status">{u.sonuc.replace('{n}', String(idler.length))}</p>
+        <div class="alan sira"><label for="sirala">{u.sirala}</label><select id="sirala" class="girdi">{Object.entries(u.siralar).map(([k, ad]) => <option value={k}>{ad}</option>)}</select></div>
+      </div>
+      <div class="urun-izgara liste">{idler.map((id, i) => <UrunKart {id} {dil} baslik="h2" hemen={i < 4} />)}</div>
+      <p class="kucuk ikincil not">{m.paraNotu}</p>
+    </div>
+  </section>
+  <Uyum {dil} />
+  <Guvence {dil} />
+  <Kapanis {dil} baslik={t.ana.kapanis.baslik} metin={t.ana.kapanis.metin} alt={t.ana.kapanis.alt} buton={t.menu.randevu} />
+</Temel>
+<style>
+  .magaza { padding-block: var(--b7) var(--bolum); } .magaza .bas { margin-bottom: var(--b6); }
+  .arac { display: grid; gap: var(--b4); align-items: end; margin-bottom: var(--b6); } .not { margin-top: var(--b6); }
+  select.girdi { min-height: 46px; padding-block: 8px; }
+  @media (min-width: 1100px) { .bas > :global(h1) { grid-column: 1 / span 7; } .arac { grid-template-columns: 1fr auto 270px; } .say { padding-bottom: 12px; } }
+</style>
+<script>
+  const kok = document.querySelector<HTMLElement>('.magaza')!, liste = kok.querySelector('.liste')!, kart = [...liste.querySelectorAll<HTMLElement>('.urun')], sirala = kok.querySelector<HTMLSelectElement>('#sirala')!, dugme = [...kok.querySelectorAll<HTMLElement>('[data-suz]')];
+  let grup = '';
+  const ciz = () => {
+    const y = { one: 0, ucuz: 1, pahali: -1 }[sirala.value]!, L = y ? [...kart].sort((a, b) => y * (+a.dataset.fiyat! - +b.dataset.fiyat!)) : kart;
+    let n = 0; L.forEach((k) => { k.hidden = !!grup && k.dataset.grup !== grup; n += +!k.hidden; }); liste.append(...L);
+    dugme.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.suz === grup))); kok.querySelector('.say')!.textContent = kok.dataset.sonuc!.replace('{n}', String(n));
+  };
+  const gec = () => { const g = (document as any).startViewTransition(ciz); for (const s of [g.ready, g.finished]) s.catch(() => {}); }; // art arda tıklamada önceki geçiş iptal olur
+  const gecis = () => ((document as any).startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? gec() : ciz());
+  dugme.forEach((b) => b.addEventListener('click', () => { grup = b.dataset.suz!; gecis(); })); sirala.addEventListener('change', gecis); if (sirala.value !== 'one') ciz();
+</script>

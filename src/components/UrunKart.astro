@@ -1,0 +1,24 @@
+---
+import { Picture } from 'astro:assets';
+import { metin, tl, yol } from '../i18n/index.js';
+import { URUNLER } from '../scripts/urunler.js';
+import { gorsel } from '../scripts/urun-gorsel.js';
+import Buton from './Buton.astro';
+const { id, dil, hemen = false, baslik: B = 'h3' } = Astro.props;
+const u = metin[dil].urun[id], m = metin[dil].magaza, { fiyat, grup } = (URUNLER as any)[id];
+---
+<article class="urun" data-id={id} data-grup={grup} data-fiyat={fiyat}>
+  <div class:list={['foto', grup]}><Picture src={gorsel(id)} alt="" widths={[300, 450, 600]} sizes="(min-width: 1100px) 282px, (min-width: 640px) 45vw, 88vw" formats={['avif']} fallbackFormat="webp" loading={hemen ? 'eager' : 'lazy'} /></div>
+  <B class="ad"><a href={yol('urunler', dil, id)}>{u.ad}</a></B>
+  <p class="ikincil">{u.kisa}</p>
+  <div class="alt"><b>{tl(fiyat, dil)}</b><Buton tur="ikincil" data-ekle={JSON.stringify({ [id]: 1 })} aria-label={`${m.ekle}: ${u.ad}`}>{m.ekle}</Buton></div>
+</article>
+<style>
+  .urun { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .foto { border-radius: var(--r-panel); background: var(--sabah); overflow: hidden; } .foto.isik, .foto.isi { background: var(--aksam); }
+  .foto :global(img) { width: 100%; aspect-ratio: 1; transition: scale 500ms cubic-bezier(.2, .8, .2, 1); } .urun:hover .foto :global(img) { scale: 1.06; }
+  .ad { margin-top: var(--b4); font: var(--h3); font-size: 20px; } .ad a { text-decoration: none; } .ad a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-panel); } .urun:hover .ad a { text-decoration: underline; }
+  p { margin-block: var(--b1) var(--b4); font: var(--kucuk); }
+  .alt { display: flex; align-items: center; justify-content: space-between; gap: var(--b2); margin-top: auto; } .alt b { font: 600 20px/28px var(--font-govde); white-space: nowrap; }
+  .alt :global(.buton) { position: relative; z-index: 1; min-height: 44px; padding: 8px 14px; font: var(--kucuk-guclu); white-space: nowrap; }
+</style>

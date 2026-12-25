@@ -1,15 +1,15 @@
 ---
-import { metin, yol } from '../i18n/index.js';
+import { SAYFALAR, metin, yol } from '../i18n/index.js';
 import Logo from './Logo.astro'; import DilSecici from './DilSecici.astro';
-const { sayfa, dil } = Astro.props;
+const { sayfa, dil, urun } = Astro.props;
 const t = metin[dil];
 ---
 <footer class="koyu">
   <div class="kap ic">
     <div class="tanim"><div class="marka"><Logo /></div><p>{t.alt.aciklama}</p></div>
-    <nav aria-label={t.alt.sayfalar}><h2>{t.alt.sayfalar}</h2><ul>{['ana', 'enerji', 'iletisim'].map((l) => <li><a href={yol(l, dil)}>{t.menu[l]}</a></li>)}</ul></nav>
+    <nav aria-label={t.alt.sayfalar}><h2>{t.alt.sayfalar}</h2><ul>{SAYFALAR.map((l) => <li><a href={yol(l, dil)}>{t.menu[l]}</a></li>)}</ul></nav>
     <section aria-label={t.alt.iletisim}><h2>{t.alt.iletisim}</h2><ul>{t.iletisim.bilgi.map(([, , deger, href]) => <li>{href ? <a href={href}>{deger}</a> : <span>{deger}</span>}</li>)}</ul></section>
-    <DilSecici {sayfa} {dil} />
+    <DilSecici {sayfa} {dil} {urun} />
     <p class="not">{t.alt.not}</p>
   </div>
 </footer>

@@ -1,16 +1,16 @@
 ---
 import '../styles/global.css';
 import { metin, yol, dosya } from '../i18n/index.js';
-import Ust from '../components/Ust.astro'; import Alt from '../components/Alt.astro';
+import Ust from '../components/Ust.astro'; import Sepet from '../components/Sepet.astro'; import Alt from '../components/Alt.astro';
 import f1 from '../assets/fonts/MonaSansDisplayExpanded-SemiBold.woff2?url';
 import f2 from '../assets/fonts/MonaSans-Regular.woff2?url';
-interface Props { sayfa: 'ana' | 'enerji' | 'iletisim' | 'yok'; dil: 'tr' | 'en'; mod?: string; sema?: object }
-const { sayfa, dil, mod, sema } = Astro.props;
+interface Props { sayfa: 'ana' | 'urunler' | 'paketler' | 'enerji' | 'iletisim' | 'yok'; dil: 'tr' | 'en'; mod?: string; sema?: object; urun?: string; seo?: { baslik: string; aciklama: string } }
+const { sayfa, dil, mod, sema, urun, seo } = Astro.props;
 const t = metin[dil];
-const { baslik, aciklama } = t.seo[sayfa];
+const { baslik, aciklama } = seo ?? t.seo[sayfa];
 const tam = (p: string) => new URL(p, Astro.site).href;
 const kurum = { '@type': 'Organization', '@id': tam(yol('ana', 'tr')) + '#hane', name: 'Hane', url: tam(yol('ana', 'tr')), logo: tam(dosya('favicon.svg')), description: t.alt.aciklama };
-const grafik = { '@context': 'https://schema.org', '@graph': [kurum, { '@type': 'WebPage', url: tam(yol(sayfa, dil)), name: baslik, description: aciklama, inLanguage: dil, publisher: { '@id': kurum['@id'] } }, ...(sema ? [sema] : [])] };
+const grafik = { '@context': 'https://schema.org', '@graph': [kurum, { '@type': 'WebPage', url: tam(yol(sayfa, dil, urun)), name: baslik, description: aciklama, inLanguage: dil, publisher: { '@id': kurum['@id'] } }, ...(sema ? [sema] : [])] };
 ---
 <!doctype html>
 <html lang={dil} data-mod={mod}>
@@ -18,11 +18,11 @@ const grafik = { '@context': 'https://schema.org', '@graph': [kurum, { '@type': 
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{baslik}</title><meta name="description" content={aciklama} /><meta name="theme-color" content="#d9e6ee" />
   {sayfa === 'yok' ? <meta name="robots" content="noindex" /> : <Fragment>
-    <link rel="canonical" href={tam(yol(sayfa, dil))} />
-    <link rel="alternate" hreflang="tr" href={tam(yol(sayfa, 'tr'))} /><link rel="alternate" hreflang="en" href={tam(yol(sayfa, 'en'))} /><link rel="alternate" hreflang="x-default" href={tam(yol(sayfa, 'tr'))} />
+    <link rel="canonical" href={tam(yol(sayfa, dil, urun))} />
+    <link rel="alternate" hreflang="tr" href={tam(yol(sayfa, 'tr', urun))} /><link rel="alternate" hreflang="en" href={tam(yol(sayfa, 'en', urun))} /><link rel="alternate" hreflang="x-default" href={tam(yol(sayfa, 'tr', urun))} />
   </Fragment>}
   <meta property="og:type" content="website" /><meta property="og:site_name" content="Hane" /><meta property="og:locale" content={t.og} />
-  <meta property="og:title" content={baslik} /><meta property="og:description" content={aciklama} /><meta property="og:url" content={tam(yol(sayfa, dil))} />
+  <meta property="og:title" content={baslik} /><meta property="og:description" content={aciklama} /><meta property="og:url" content={tam(yol(sayfa, dil, urun))} />
   <meta property="og:image" content={tam(dosya(`og-${dil}.jpg`))} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={t.ana.evAlt} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href={dosya('favicon.svg')} />
@@ -31,9 +31,10 @@ const grafik = { '@context': 'https://schema.org', '@graph': [kurum, { '@type': 
 </head>
 <body>
   <a class="atla" href="#icerik">{t.atla}</a>
-  <Ust {sayfa} {dil} />
+  <Ust {sayfa} {dil} {urun} />
   <main id="icerik" tabindex="-1"><slot /></main>
-  <Alt {sayfa} {dil} />
+  <Alt {sayfa} {dil} {urun} />
+  <Sepet {dil} />
 </body>
 </html>
 <style is:global>

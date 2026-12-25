@@ -1,10 +1,13 @@
 ---
 import { Picture } from 'astro:assets';
 import uyanis from '../assets/ev/oda-uyanis.webp'; import mutfak from '../assets/ev/oda-mutfak.webp'; import salon from '../assets/ev/oda-salon.webp'; import cati from '../assets/ev/cati.webp'; import garaj from '../assets/ev/garaj.webp'; import gece from '../assets/ev/oda-gece-acik.webp'; import tam from '../assets/ev/ev-gece-tam.webp';
-import { metin } from '../i18n/index.js';
+import { metin, tl, yol } from '../i18n/index.js';
+import { URUNLER } from '../scripts/urunler.js';
+import { gorsel } from '../scripts/urun-gorsel.js';
 import Ikon from './Ikon.astro';
 const { dil } = Astro.props;
 const t = metin[dil].ana.gun, yedek = [uyanis, mutfak, salon, cati, garaj, gece, tam];
+const satilan = ['motor', 'hareket', 'kilit', 'olcer', 'termostat', 'role', 'kutu'];
 const kw = (n: number) => n.toLocaleString(dil, { minimumFractionDigits: 1 });
 ---
 <section class="gun" aria-labelledby="gun-baslik" data-adim="0">
@@ -12,7 +15,7 @@ const kw = (n: number) => n.toLocaleString(dil, { minimumFractionDigits: 1 });
   <div class="yol">
     <div class="sabit">
       <div class="sahne" aria-hidden="true">
-        {yedek.map((g, i) => <Picture src={g} alt="" class:list={['yedek', { acik: i === 0 }]} widths={[480, 960, 1400]} sizes="(min-width: 1100px) 900px, 100vw" formats={['avif', 'webp']} loading="lazy" />)}
+        {yedek.map((g, i) => <Picture src={g} alt="" class:list={['yedek', { acik: i === 0 }]} widths={[480, 960, 1400]} sizes="(min-width: 1100px) 900px, 100vw" formats={['avif']} fallbackFormat="webp" loading="lazy" />)}
         <div class="ev-yuva"></div>
       </div>
       <nav class="kap cizelge" aria-label={t.saatler}><ol>{t.adimlar.map((a, i) => <li><button type="button" data-gun={i} aria-current={i === 0 ? 'step' : undefined} aria-label={`${a.saat} ${a.ad}`}><i></i><span>{a.saat}</span></button></li>)}</ol></nav>
@@ -25,6 +28,7 @@ const kw = (n: number) => n.toLocaleString(dil, { minimumFractionDigits: 1 });
           <h4>{t.yaptik}</h4>
           <ul>{a.is.map(([ik, m]) => <li><Ikon ad={ik} boyut={20} />{m}</li>)}</ul>
           <dl>{[['guc', a.kw], ['gunes', a.gunes]].map(([k, v]) => <div class={k as string} style={`--o:${((v as number) / 3) * 100}%`}><dt>{t[k as 'guc']}</dt><dd>{kw(v as number)} kW</dd></div>)}</dl>
+          <a class="urun-bag" href={yol('urunler', dil, satilan[i])}><Picture src={gorsel(satilan[i])} alt="" widths={[56, 112]} sizes="56px" formats={['avif']} fallbackFormat="webp" loading="lazy" /><span><small>{t.urun}</small><b>{metin[dil].urun[satilan[i]].ad}</b></span><b class="f">{tl((URUNLER as any)[satilan[i]].fiyat, dil)}</b></a>
         </article></div></li>
       ))}
     </ol>
@@ -52,6 +56,7 @@ const kw = (n: number) => n.toLocaleString(dil, { minimumFractionDigits: 1 });
   dl div { display: grid; grid-template-columns: 1fr auto; font: var(--kucuk); } dd { margin: 0; font-weight: 600; }
   dl div { --renk: #3f93cc; } dl .gunes { --renk: var(--lamba); }
   dl div::after { content: ''; grid-column: 1 / -1; height: 8px; margin-top: 6px; border-radius: 4px; background: linear-gradient(90deg, var(--renk) var(--o), var(--oluk) var(--o)); }
+  .urun-bag { display: flex; align-items: center; gap: var(--b3); margin: var(--b4) -8px -8px; padding: 6px 14px 6px 6px; border-radius: 14px; background: var(--sabah); color: var(--gece); text-decoration: none; transition: background-color var(--hizli); } .urun-bag:hover { background: var(--lamba); } .urun-bag :global(img) { width: 56px; } .urun-bag span { flex: 1; min-width: 0; } .urun-bag small { display: block; font: 400 13px/18px var(--font-govde); } .urun-bag b { font: var(--kucuk-guclu); font-weight: 600; } .urun-bag .f { white-space: nowrap; }
   @media (min-width: 1100px) {
     .ust-yazi { grid-template-columns: repeat(12, 1fr); column-gap: var(--aralik); } .ust-yazi h2 { grid-column: 1 / span 7; } .ust-yazi p { grid-column: 8 / -1; align-self: end; }
     .sahne { inset: 88px 0 0; height: auto; } .sahne :global(.yedek) { left: 34%; width: 66%; }

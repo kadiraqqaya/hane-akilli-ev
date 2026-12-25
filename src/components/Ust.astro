@@ -1,9 +1,8 @@
 ---
-import { metin, yol } from '../i18n/index.js';
+import { SAYFALAR as linkler, metin, yol } from '../i18n/index.js';
 import Logo from './Logo.astro'; import DilSecici from './DilSecici.astro'; import Buton from './Buton.astro'; import Ikon from './Ikon.astro';
-const { sayfa, dil } = Astro.props;
-const m = metin[dil].menu;
-const linkler = ['ana', 'enerji', 'iletisim'];
+const { sayfa, dil, urun } = Astro.props;
+const m = metin[dil].menu, s = metin[dil].magaza.sepet;
 ---
 <header class="ust">
   <div class="kap satir">
@@ -11,8 +10,9 @@ const linkler = ['ana', 'enerji', 'iletisim'];
     <nav class="genis" aria-label={m.ad}>
       <ul>{linkler.map((l) => <li><a href={yol(l, dil)} aria-current={l === sayfa ? 'page' : undefined}>{m[l]}</a></li>)}</ul>
     </nav>
-    <div class="genis sag"><DilSecici {sayfa} {dil} /><Buton href={yol('iletisim', dil)}>{m.randevu}</Buton></div>
-    <button class="ac" type="button" aria-label={m.ac} aria-haspopup="dialog" aria-expanded="false" aria-controls="mobil-menu"><Ikon ad="menu" boyut={28} /></button>
+    <div class="genis sag"><DilSecici {sayfa} {dil} {urun} /><Buton href={yol('iletisim', dil)}>{m.randevu}</Buton></div>
+    <div class="uc"><button class="sepet-ac" type="button" data-sepet-ac aria-haspopup="dialog" aria-label={s.ac}><Ikon ad="sepet" boyut={26} /><b class="say" hidden>0</b></button>
+    <button class="ac" type="button" aria-label={m.ac} aria-haspopup="dialog" aria-expanded="false" aria-controls="mobil-menu"><Ikon ad="menu" boyut={28} /></button></div>
   </div>
 </header>
 <dialog id="mobil-menu" class="koyu" aria-label={m.ad}>
@@ -24,7 +24,7 @@ const linkler = ['ana', 'enerji', 'iletisim'];
     <nav aria-label={m.ad}>
       <ul>{linkler.map((l) => <li><a href={yol(l, dil)} aria-current={l === sayfa ? 'page' : undefined}>{m[l]}</a></li>)}</ul>
     </nav>
-    <div class="dip"><DilSecici {sayfa} {dil} /><Buton href={yol('iletisim', dil)}>{m.randevu}</Buton></div>
+    <div class="dip"><DilSecici {sayfa} {dil} {urun} /><Buton href={yol('iletisim', dil)}>{m.randevu}</Buton></div>
   </div>
 </dialog>
 <style>
@@ -32,6 +32,8 @@ const linkler = ['ana', 'enerji', 'iletisim'];
   .satir { display: flex; align-items: center; justify-content: space-between; height: 72px; }
   .marka { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 600 25px/1 var(--font-baslik); letter-spacing: -0.02em; text-decoration: none; }
   .genis { display: none; }
+  .uc { display: flex; align-items: center; gap: var(--b2); } .sepet-ac { position: relative; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--r-kontrol); background: none; color: inherit; } .sepet-ac:hover { background: rgb(255 255 255 / 0.4); }
+  .say { position: absolute; top: 2px; right: 0; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--lamba); color: var(--gece); font: 600 13px/1 var(--font-govde); }
   .ac, .kapat { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -10px; padding: 0; border: 0; border-radius: var(--r-kontrol); background: none; color: inherit; }
   dialog { width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--gece); color: var(--beyaz); }
   dialog::backdrop { background: var(--gece); }
@@ -42,7 +44,7 @@ const linkler = ['ana', 'enerji', 'iletisim'];
   .cekmece nav a { display: flex; align-items: center; gap: var(--b4); min-height: 68px; font: 600 32px/1.2 var(--font-baslik); letter-spacing: -0.015em; text-decoration: none; }
   .cekmece nav a[aria-current]::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--lamba); box-shadow: 0 0 0 7px rgb(255 185 46 / 0.22); }
   .dip { display: grid; gap: var(--b5); padding-top: var(--b6); }
-  @media (min-width: 1000px) {
+  @media (min-width: 1100px) {
     .satir { height: 88px; }
     .genis { display: block; }
     .genis ul { display: flex; gap: var(--b2); }
@@ -51,7 +53,7 @@ const linkler = ['ana', 'enerji', 'iletisim'];
     .genis li a:hover::after { transform: scaleX(1); }
     .genis li a[aria-current] { font-weight: 600; }
     .genis li a[aria-current]::after { background: var(--lamba); transform: scaleX(1); }
-    .sag { display: flex; align-items: center; gap: var(--b5); }
+    .sag { display: flex; align-items: center; gap: var(--b4); margin-left: auto; } .uc { margin-left: var(--b3); } .marka { margin-right: var(--b6); }
     .ac { display: none; }
   }
 </style>
@@ -61,5 +63,5 @@ const linkler = ['ana', 'enerji', 'iletisim'];
   ac.addEventListener('click', () => { menu.showModal(); ac.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden'; });
   menu.querySelector('.kapat')!.addEventListener('click', () => menu.close());
   menu.addEventListener('close', () => { ac.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; ac.focus(); });
-  matchMedia('(min-width: 1000px)').addEventListener('change', (e) => { if (e.matches && menu.open) menu.close(); });
+  matchMedia('(min-width: 1100px)').addEventListener('change', (e) => { if (e.matches && menu.open) menu.close(); });
 </script>

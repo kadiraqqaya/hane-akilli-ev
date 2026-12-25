@@ -1,12 +1,13 @@
 ---
-import { metin, yol } from '../i18n/index.js';
+import { metin, tl } from '../i18n/index.js';
+import { MONTAJ, URUNLER, tutar } from '../scripts/urunler.js';
 import { ISLER, cihazListesi } from '../scripts/kurulum.js';
 import Ikon from './Ikon.astro'; import Buton from './Buton.astro';
 const { dil } = Astro.props;
-const t = metin[dil].ana.kurulum, ilk = cihazListesi(5, ['isik', 'isi', 'perde']);
+const t = metin[dil].ana.kurulum, u = metin[dil].urun, ilk = cihazListesi(5, ['isik', 'isi', 'perde']), ilkTutar = tutar(ilk.l), ilkMontaj = ilk.toplam * MONTAJ;
 const ikon: Record<string, string> = { isik: 'lamba', isi: 'petek', perde: 'perde', guvenlik: 'kilit', enerji: 'enerji' };
 ---
-<section class="bolum kurulum" aria-labelledby="kurulum-baslik" data-saat={t.saat} data-gun={t.gun}>
+<section class="bolum sis kurulum" id="kendi" aria-labelledby="kurulum-baslik" data-saat={t.saat} data-gun={t.gun}>
   <div class="kap">
     <div class="bas"><h2 id="kurulum-baslik">{t.baslik}</h2><p class="ikincil">{t.giris}</p></div>
     <div class="duzen">
@@ -16,14 +17,13 @@ const ikon: Record<string, string> = { isik: 'lamba', isi: 'petek', perde: 'perd
         <fieldset><legend>{t.isler}</legend>{ISLER.map((k, i) => <label class="is"><input class="gizli" type="checkbox" name="is" value={k} checked={i < 3} /><Ikon ad={ikon[k]} /><span>{t.is[k]}</span><b></b></label>)}</fieldset>
       </form>
       <div class="fis">
-        <ul>{Object.entries(t.parca).map(([k, ad]) => <li data-parca={k} hidden={!(k in ilk.l)}><span>{ad}</span><b>{ilk.l[k as 'kutu'] ?? 0}</b></li>)}</ul>
+        <ul>{Object.keys(URUNLER).filter((k) => !['priz', 'ekran'].includes(k)).map((k) => { const n = ilk.l[k as 'kutu'] ?? 0; return <li data-parca={k} hidden={!n}><b>{n}</b><span>{u[k].ad}</span><span class="tl">{tl(n * (URUNLER as any)[k].fiyat, dil)}</span></li>; })}</ul>
         <dl><div><dt>{t.toplam}</dt><dd data-o="toplam">{ilk.toplam}</dd></div><div><dt>{t.sure}</dt><dd data-o="sure">{ilk.saat} {t.saat}</dd></div></dl>
-        <Buton class="randevu" href={yol('iletisim', dil)}>{t.randevu}</Buton>
+        <dl class="hesap"><div><dt>{t.urunler}</dt><dd data-o="urun">{tl(ilkTutar, dil)}</dd></div><div><dt>{t.montaj}</dt><dd data-o="montaj">{tl(ilkMontaj, dil)}</dd></div><div class="tut"><dt>{t.tutar}</dt><dd data-o="tutar" aria-live="polite">{tl(ilkTutar + ilkMontaj, dil)}</dd></div></dl>
+        <Buton class="hepsi" data-ekle={JSON.stringify(ilk.l)}>{t.ekle}</Buton>
         <p class="kucuk ikincil">{t.not}</p>
       </div>
     </div>
-    <h3 class="surec">{t.surec}</h3>
-    <ol>{t.adimlar.map((a, i) => <li><span aria-hidden="true">{i + 1}</span><div><h4>{a.ad}</h4><p class="ikincil">{a.metin}</p></div></li>)}</ol>
   </div>
 </section>
 <style>
@@ -39,25 +39,27 @@ const ikon: Record<string, string> = { isik: 'lamba', isi: 'petek', perde: 'perd
   .is b { position: relative; width: 52px; height: 30px; margin-left: auto; border-radius: 15px; background: var(--kenar); transition: background-color 220ms; } .is b::before { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--beyaz); transition: translate 220ms cubic-bezier(.3, 1.4, .5, 1); }
   .is :checked ~ b { background: var(--cini); } .is :checked ~ b::before { translate: 22px 0; } .is:has(:focus-visible) { outline: 3px solid var(--gece); outline-offset: 3px; border-radius: 8px; }
   .fis { align-self: start; display: grid; gap: var(--b4); padding: var(--b5); border-radius: var(--r-buyuk); background: var(--aksam); }
-  .fis li { display: flex; justify-content: space-between; padding-block: 9px; border-bottom: 1px dashed rgb(22 36 63 / 0.35); } .fis li b { font-feature-settings: 'tnum'; } .fis .ikincil { color: var(--gece); }
+  .fis li { display: grid; grid-template-columns: 32px 1fr auto; padding-block: 9px; border-bottom: 1px dashed rgb(22 36 63 / 0.35); } .fis li b { font-feature-settings: 'tnum'; } .fis .ikincil { color: var(--gece); }
   .fis li.degisti b { animation: vur 420ms; } @keyframes vur { 40% { scale: 1.5; } }
   dl { display: flex; justify-content: space-between; gap: var(--b4); } dd { margin: 0; font: 600 28px/36px var(--font-baslik); } dt { font: var(--kucuk); }
-  .surec { margin-top: var(--b8); }
-  ol { display: grid; gap: var(--b5) var(--aralik); margin-top: var(--b5); } ol li { display: flex; gap: var(--b4); } ol span { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--sabah); font: 600 19px/1 var(--font-baslik); } h4 { font: var(--govde-guclu); margin-top: 9px; }
-  @media (min-width: 1100px) { .duzen { grid-template-columns: 6fr 5fr; gap: var(--b9); } .fis { padding: var(--b6); } ol { grid-template-columns: repeat(3, 1fr); } }
+  .fis .hesap { display: grid; justify-content: stretch; gap: 2px; } .hesap div { display: flex; justify-content: space-between; } .hesap dt { font: var(--govde); } .hesap dd { font: var(--govde-guclu); } .hesap .tut dd { font: 600 30px/40px var(--font-baslik); } .hesap .tut { align-items: baseline; }
+  @media (min-width: 1100px) { .duzen { grid-template-columns: 6fr 5fr; gap: var(--b9); } .fis { padding: var(--b6); } }
 </style>
 <script>
+  import { MONTAJ, URUNLER, tutar } from '../scripts/urunler.js';
+  import { para } from '../scripts/sepet.js';
   import { cihazListesi } from '../scripts/kurulum.js';
-  const bolum = document.querySelector<HTMLElement>('.kurulum')!, form = bolum.querySelector('form')!, cikti = form.querySelector('output')!, dugme = [...form.querySelectorAll<HTMLButtonElement>('[data-d]')], bag = bolum.querySelector<HTMLAnchorElement>('.randevu')!, kok = bag.getAttribute('href')!;
+  const bolum = document.querySelector<HTMLElement>('.kurulum')!, form = bolum.querySelector('form')!, cikti = form.querySelector('output')!, dugme = [...form.querySelectorAll<HTMLButtonElement>('[data-d]')], hepsi = bolum.querySelector<HTMLElement>('.hepsi')!;
   let oda = 5;
   const yaz = () => {
     const isler = [...form.querySelectorAll<HTMLInputElement>('[name=is]:checked')].map((i) => i.value), s = cihazListesi(oda, isler);
     cikti.textContent = String(oda); dugme[0].disabled = oda === 1; dugme[1].disabled = oda === 8;
     form.querySelectorAll('.plan i').forEach((i, n) => i.classList.toggle('var', n < oda));
-    bolum.querySelectorAll<HTMLElement>('[data-parca]').forEach((li) => { const n = (s.l as any)[li.dataset.parca!] ?? 0, b = li.querySelector('b')!; li.hidden = !n; if (b.textContent !== String(n)) { b.textContent = String(n); li.classList.remove('degisti'); void li.offsetWidth; li.classList.add('degisti'); } });
+    bolum.querySelectorAll<HTMLElement>('[data-parca]').forEach((li) => { const n = (s.l as any)[li.dataset.parca!] ?? 0, b = li.querySelector('b')!; li.hidden = !n; if (b.textContent !== String(n)) { b.textContent = String(n); li.classList.remove('degisti'); void li.offsetWidth; li.classList.add('degisti'); li.querySelector('.tl')!.textContent = para(n * (URUNLER as any)[li.dataset.parca!].fiyat); } });
     bolum.querySelector('[data-o=toplam]')!.textContent = String(s.toplam);
     bolum.querySelector('[data-o=sure]')!.textContent = s.saat <= 8 ? `${s.saat} ${bolum.dataset.saat}` : `${Math.ceil(s.saat / 8)} ${bolum.dataset.gun}`;
-    bag.href = `${kok}?oda=${oda}&is=${isler.join('.')}`;
+    const u = tutar(s.l), m = s.toplam * MONTAJ; for (const [k, v] of [['urun', u], ['montaj', m], ['tutar', u + m]] as const) bolum.querySelector(`[data-o=${k}]`)!.textContent = para(v);
+    hepsi.dataset.ekle = JSON.stringify(s.l);
   };
   dugme.forEach((b) => b.addEventListener('click', () => { oda = Math.min(8, Math.max(1, oda + Number(b.dataset.d))); yaz(); }));
   form.addEventListener('change', yaz); form.addEventListener('submit', (e) => e.preventDefault()); yaz();
