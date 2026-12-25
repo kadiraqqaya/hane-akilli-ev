@@ -1,0 +1,8 @@
+---
+---
+<html><body style="margin:0;background:transparent"><canvas id="c" style="display:block;width:100vw;height:100vh"></canvas>
+<script>
+import { createHouse } from '../scripts/house.js';
+const h = createHouse(document.getElementById('c') as HTMLCanvasElement, { interactive: false, reduced: true, pixelRatio: 1 });
+(window as any).house = h;
+</script></body></html>
