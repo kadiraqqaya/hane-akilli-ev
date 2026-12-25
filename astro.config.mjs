@@ -6,10 +6,10 @@ const sahneSayfasi = {
   hooks: { 'astro:config:setup': ({ command, injectRoute }) => { if (command === 'dev') for (const s of ['render', 'stil', 'moodboard', 'arastirma', 'harita', 'mockup']) injectRoute({ pattern: `/${s}`, entrypoint: `./src/dev/${s}.astro` }); } },
 };
 
-// GitHub Pages alt klasörde yayınlar; başka bir hostta SITE_BASE=/ yeterli.
+// Vercel kök adreste yayınlar; alt klasörde yayın için SITE_BASE verilir.
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://kadiraqqaya.github.io',
-  base: process.env.SITE_BASE ?? '/hane-akilli-ev',
+  site: process.env.SITE_URL ?? 'https://hane-akilli-ev.vercel.app',
+  base: process.env.SITE_BASE ?? '/',
   trailingSlash: 'always',
   integrations: [sahneSayfasi],
   devToolbar: { enabled: false },

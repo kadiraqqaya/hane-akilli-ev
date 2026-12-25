@@ -4,7 +4,7 @@ Hane, akıllı ev ürünleri satan ve montajını yapan kurgusal bir markadır. 
 
 Ev Blender'da kodla modellendi (`araclar/blender/ev.py`, ürün görselleri `urunler.py`), ışığı dokulara pişirildi. Sayfadaki bütün bölümler aynı durumu paylaşır (`src/scripts/home-state.js`, `src/scripts/ev-kontrol.js`): seçilen paket evde çalışır, odadaki ürünler sepete eklenir. Tek bir 3B tuval vardır, kaydırdıkça görünen bölüme taşınır.
 
-**Canlı adres:** https://kadiraqqaya.github.io/hane-akilli-ev/
+**Canlı adres:** https://hane-akilli-ev.vercel.app/
 
 ## Özellikler
 
@@ -25,12 +25,12 @@ Node.js 22 veya üstü gerekir.
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321/hane-akilli-ev/
+npm run dev      # http://localhost:4321/
 npm run build    # dist/ klasörüne üretir
 npm run preview  # üretim sürümünü açar
 ```
 
-Başka bir hostta kök adreste yayınlamak için `SITE_URL=https://ornek.com SITE_BASE=/` ortam değişkenlerini verin.
+Site Vercel'de yayınlanır; `main` dalına giden her commit canlı sürümü günceller. Başka bir adres veya alt klasör için `SITE_URL=https://ornek.com SITE_BASE=/klasor` ortam değişkenleri verilir.
 
 ## Klasörler
 
@@ -68,4 +68,4 @@ Lighthouse, mobil ayar, yerel üretim sürümü (26 Aralık 2026): performans 99
 - İkonlar ve logo: proje için SVG olarak çizildi
 - Hane, ürünler, fiyatlar ve iletişim bilgileri kurgusaldır; satış yapılmaz
 
-Projede yapay zekâ aracı olarak Claude Code kullanıldı.
+Geliştirmede yapay zekâ araçlarından yararlanıldı.
