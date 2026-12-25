@@ -1,0 +1,76 @@
+/* Stil rehberi: bütün renk, yazı, boşluk ve köşe değerleri yalnızca burada tanımlı. */
+@font-face { font-family: 'Mona Sans'; src: url('../assets/fonts/MonaSans-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Mona Sans'; src: url('../assets/fonts/MonaSans-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Mona Sans'; src: url('../assets/fonts/MonaSans-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Mona Sans Display Expanded'; src: url('../assets/fonts/MonaSansDisplayExpanded-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+:root {
+  /* Ana renkler */
+  --gece: #16243f;
+  --lamba: #ffb92e;
+  --lamba-koyu: #f2a30f;
+  /* Günün renkleri */
+  --sabah: #d9e6ee;
+  --aksam: #ecccc2;
+  --gece-panel: #22355a;
+  /* İkincil */
+  --cini: #0f5e66;
+  --veri-tuketim: #0a6fb0;
+  --veri-gunes: #c97a00;
+  /* Nötr */
+  --beyaz: #ffffff;
+  --sis: #f1f5f8;
+  --cizgi: #c3ced9;
+  --kenar: #6b7a90;
+  --metin-ikincil: #47556e;
+  --pasif: #dde3e9;
+  --pasif-metin: #67748a;
+  --hata: #b3261e;
+
+  /* Yazı */
+  --font-baslik: 'Mona Sans Display Expanded', 'Arial', sans-serif;
+  --font-govde: 'Mona Sans', 'Arial', sans-serif;
+  --h1: 600 36px/41px var(--font-baslik);
+  --h2: 600 29px/35px var(--font-baslik);
+  --h3: 600 21px/28px var(--font-govde);
+  --govde: 400 17px/27px var(--font-govde);
+  --govde-guclu: 600 17px/24px var(--font-govde);
+  --kucuk: 400 15px/22px var(--font-govde);
+  --kucuk-guclu: 500 15px/22px var(--font-govde);
+
+  /* Boşluk */
+  --b1: 4px; --b2: 8px; --b3: 12px; --b4: 16px; --b5: 24px; --b6: 32px; --b7: 48px; --b8: 64px; --b9: 96px; --b10: 128px;
+  --bolum: 72px;
+  --kenar-bosluk: 20px;
+
+  /* Köşe */
+  --r-kontrol: 10px;
+  --r-panel: 20px;
+  --r-buyuk: 32px;
+  --r-tam: 999px;
+
+  /* Grid: 12 kolon x 78 px + 11 aralık x 24 px = 1200 px */
+  --icerik: 1200px;
+  --aralik: 24px;
+
+  --hizli: 160ms;
+  --gun: 900ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --kenar-bosluk: 40px;
+    --bolum: 96px;
+    --h1: 600 48px/54px var(--font-baslik);
+    --h2: 600 38px/45px var(--font-baslik);
+  }
+}
+@media (min-width: 1100px) {
+  :root {
+    --bolum: 120px;
+    --h1: 600 58px/64px var(--font-baslik);
+    --h2: 600 44px/52px var(--font-baslik);
+    --h3: 600 24px/32px var(--font-govde);
+    --govde: 400 18px/29px var(--font-govde);
+  }
+}
