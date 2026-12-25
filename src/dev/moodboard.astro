@@ -1,5 +1,5 @@
 ---
-import Pafta from './Pafta.astro'; import salon from '../assets/ev/oda-salon.webp'; import yatak from '../assets/ev/oda-yatak.webp'; import uyanis from '../assets/ev/oda-uyanis.webp'; import cati from '../assets/ev/cati.webp'; import aksam from '../assets/ev/ev-aksam-k.webp';
+import Pafta from './Pafta.astro'; import salon from '../assets/ev/oda-salon.webp'; import yatak from '../assets/ev/oda-yatak.webp'; import uyanis from '../assets/ev/oda-uyanis.webp'; import cati from '../assets/ev/cati.webp'; import { gorsel } from '../scripts/urun-gorsel.js'; import aksam from '../assets/ev/ev-aksam-k.webp';
 ---
 <Pafta baslik="Moodboard">
   <h1>Evin içinden geçen gün</h1><p>Tasarımın rengi bir marka kitabından değil, bir evin gün içindeki ışığından geliyor.</p>
@@ -8,11 +8,13 @@ import Pafta from './Pafta.astro'; import salon from '../assets/ev/oda-salon.web
     <div class="f"><p class="buyuk">Aa Ğğ İı Şş</p><p>Geniş ve sağlam başlık, sakin gövde yazısı. Mona Sans, Türkçe karakterleri eksiksiz.</p></div>
     <ul class="g">{[['Sabah', '#D9E6EE', '#16243F'], ['Akşam', '#ECCCC2', '#16243F'], ['Lamba', '#FFB92E', '#16243F'], ['Çini', '#0F5E66', '#FFFFFF'], ['Gece', '#16243F', '#FFFFFF']].map(([a, z, m]) => <li style={`background:${z};color:${m}`}><b>{a}</b><span>{z}</span></li>)}</ul>
   </section>
-  <section class="his"><h2>Tasarımın dili</h2><ul>{[['Maket gibi', 'Mimari kesit maketi: ev açık, içi görünüyor, gizli bir şey yok.'], ['Işık bir sinyal', 'Amber yalnızca yanan lambada ve basılabilen yerde var.'], ['Sakin yüzey', 'Az renk, geniş boşluk, büyük köşeli görseller. Teknoloji geri planda.'], ['Görsel dili', 'Stok fotoğraf yok. Bütün görseller aynı 3B evden, aynı ışıkla alındı.']].map(([a, m]) => <li><h3>{a}</h3><p>{m}</p></li>)}</ul></section>
+  <section><h2>Ürünler de aynı dünyadan</h2><ul class="urunler">{['kutu', 'termostat', 'kilit', 'priz', 'motor', 'su'].map((u, i) => <li style={`background:var(--${i % 2 ? 'aksam' : 'sabah'})`}><img src={gorsel(u).src} alt={`Urun ${u}`} /></li>)}</ul></section>
+  <section class="his"><h2>Tasarımın dili</h2><ul>{[['Maket gibi', 'Mimari kesit maketi: ev açık, içi görünüyor, gizli bir şey yok.'], ['Işık bir sinyal', 'Amber yalnızca yanan lambada ve basılabilen yerde var.'], ['Sakin yüzey', 'Az renk, geniş boşluk, büyük köşeli görseller. Teknoloji geri planda.'], ['Görsel dili', 'Stok fotoğraf yok. Ev ve ürünler Blender’da, aynı malzeme ve ışıkla modellendi.']].map(([a, m]) => <li><h3>{a}</h3><p>{m}</p></li>)}</ul></section>
 </Pafta>
 <style>
   .pano { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 118px; gap: 24px; padding-top: 48px !important; }
   figure { border-radius: 32px; overflow: hidden; background: var(--sis); } img { width: 100%; height: 100%; object-fit: cover; }
   .a { grid-area: 1 / 1 / span 4 / span 7; background: var(--aksam); } .a img { object-fit: contain; } .b { grid-area: 1 / 8 / span 4 / span 5; } .f { grid-area: 5 / 1 / span 3 / span 5; background: var(--sis); border-radius: 20px; padding: 32px; } .c { grid-area: 5 / 6 / span 3 / span 7; } .g { grid-area: 8 / 1 / span 2 / span 12; display: grid; grid-template-columns: repeat(5, 1fr); border-radius: 20px; overflow: hidden; } .d { grid-area: 10 / 1 / span 3 / span 6; } .e { grid-area: 10 / 7 / span 3 / span 6; }
+  .urunler { display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; } .urunler li { border-radius: 20px; overflow: hidden; }
   .buyuk { font: 600 60px/76px var(--font-baslik); margin-bottom: 16px; } li b, li span { display: block; } .g li { padding: 24px; } .his ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; } .his h3 { margin-bottom: 8px; }
 </style>

@@ -45,6 +45,7 @@ const sema = { '@type': 'Product', name: u.ad, description: u.metin, image: tam(
   .oz li { display: flex; gap: var(--b3); padding-block: var(--b3); border-top: 1px solid var(--cizgi); } .oz :global(svg) { flex: none; margin-top: 3px; color: var(--cini); }
   dl div { display: grid; grid-template-columns: 110px 1fr; gap: var(--b3); padding-block: var(--b3); border-top: 1px solid var(--cizgi); } dt { color: var(--metin-ikincil); } dd { margin: 0; }
   .pak a { display: flex; align-items: center; justify-content: space-between; gap: var(--b3); min-height: 54px; border-top: 1px solid var(--cizgi); text-decoration: none; } .pak a:hover span { text-decoration: underline; } .pak b { white-space: nowrap; }
+  @media (max-width: 639px) { .foto :global(img) { aspect-ratio: 4 / 3; object-fit: cover; } }
   @media (min-width: 1100px) { .ust { grid-template-columns: 1fr 1fr; } .bilgi { padding-left: var(--b7); } .alt { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--b7); } }
 </style>
 <script>

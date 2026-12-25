@@ -1,15 +1,15 @@
 ---
-import Pafta from './Pafta.astro'; import Buton from '../components/Buton.astro'; import Ikon from '../components/Ikon.astro'; import Logo from '../components/Logo.astro';
+import Pafta from './Pafta.astro'; import Buton from '../components/Buton.astro'; import Ikon from '../components/Ikon.astro'; import Logo from '../components/Logo.astro'; import UrunKart from '../components/UrunKart.astro';
 const renk = [
   ['Ana renkler', [['Gece', '#16243F', 'Metin, koyu zemin'], ['Lamba', '#FFB92E', 'Açık olan ve basılan her şey'], ['Lamba koyu', '#F2A30F', 'Buton hover']]],
   ['İkincil renkler', [['Sabah', '#D9E6EE', 'Sabah zemini'], ['Akşam', '#ECCCC2', 'Akşam zemini'], ['Gece panel', '#22355A', 'Gece paneli'], ['Çini', '#0F5E66', 'Güvenlik alanı']]],
   ['Nötr renkler', [['Beyaz', '#FFFFFF', 'Panel'], ['Sis', '#F1F5F8', 'Bölüm zemini'], ['Pasif', '#DDE3E9', 'Disabled zemin'], ['Kenar', '#6B7A90', 'Form çerçevesi'], ['İkincil metin', '#47556E', 'Açıklama']]],
 ];
 const yazi = [
-  ['H1', 'Mona Sans Display Expanded SemiBold', '58 / 64 px', '36 / 41 px', 'var(--h1)', 'Işıklar sizi beklesin'],
-  ['H2', 'Mona Sans Display Expanded SemiBold', '44 / 52 px', '29 / 35 px', 'var(--h2)', 'Dört iş, tek uygulama'],
+  ['H1', 'Mona Sans Display Expanded SemiBold', '58 / 64 px', '36 / 41 px', 'var(--h1)', 'Evinizi bir günde akıllı yapıyoruz'],
+  ['H2', 'Mona Sans Display Expanded SemiBold', '44 / 52 px', '29 / 35 px', 'var(--h2)', 'En çok alınanlar'],
   ['H3', 'Mona Sans SemiBold', '24 / 32 px', '21 / 28 px', 'var(--h3)', 'Birlikte ayarlarız'],
-  ['Gövde', 'Mona Sans Regular', '18 / 29 px', '17 / 27 px', 'var(--govde)', 'Hane ışıkları, ısıtmayı ve kilitleri birlikte yönetir.'],
+  ['Gövde', 'Mona Sans Regular', '18 / 29 px', '17 / 27 px', 'var(--govde)', 'Akıllı cihazlar satıyor, montajını da yapıyoruz.'],
   ['Küçük', 'Mona Sans Regular', '15 / 22 px', '15 / 22 px', 'var(--kucuk)', 'Hafta içi 09.00–18.00, cumartesi 10.00–14.00'],
 ];
 const hover = 'background:var(--lamba-koyu);box-shadow:0 0 0 5px rgb(255 185 46 / 0.32)', hover2 = 'background:var(--gece);border-color:var(--gece);color:var(--beyaz)';
@@ -21,14 +21,16 @@ const hover = 'background:var(--lamba-koyu);box-shadow:0 0 0 5px rgb(255 185 46 
   <section class="renkler"><h2>Renk paleti</h2>{renk.map(([ad, l]) => <div class="satir"><h3>{ad}</h3><ul>{l.map(([n, h, k]) => <li><div class="kutu" style={`background:${h}`}></div><b>{n}</b><span>{h}</span><small>{k}</small></li>)}</ul></div>)}</section>
   <section class="yazilar"><h2>Tipografi</h2>{yazi.map(([n, f, m, mb, c, o]) => <article><div><b>{n}</b><span>{f}</span><span>Masaüstü {m}</span><span>Mobil {mb}</span></div><p style={`font:${c}`}>{o}</p></article>)}</section>
   <section class="butonlar"><h2>Butonlar</h2><ul class="tablo">
-    <li><b>Birincil</b></li><li><Buton>Keşif randevusu al</Buton><small>Normal</small></li><li><Buton style={hover}>Keşif randevusu al</Buton><small>Hover</small></li><li><Buton style="outline:3px solid var(--gece);outline-offset:3px">Keşif randevusu al</Buton><small>Focus</small></li><li><Buton disabled>Keşif randevusu al</Buton><small>Pasif</small></li>
-    <li><b>İkincil</b></li><li><Buton tur="ikincil">Tasarrufu hesapla</Buton><small>Normal</small></li><li><Buton tur="ikincil" style={hover2}>Tasarrufu hesapla</Buton><small>Hover</small></li><li><Buton tur="ikincil" style="outline:3px solid var(--gece);outline-offset:3px">Tasarrufu hesapla</Buton><small>Focus</small></li><li><Buton tur="ikincil" disabled>Tasarrufu hesapla</Buton><small>Pasif</small></li></ul></section>
+    <li><b>Birincil</b></li><li><Buton>Sepete ekle</Buton><small>Normal</small></li><li><Buton style={hover}>Sepete ekle</Buton><small>Hover</small></li><li><Buton style="outline:3px solid var(--gece);outline-offset:3px">Sepete ekle</Buton><small>Focus</small></li><li><Buton disabled>Sepete ekle</Buton><small>Pasif</small></li>
+    <li><b>İkincil</b></li><li><Buton tur="ikincil">Ürünlere bak</Buton><small>Normal</small></li><li><Buton tur="ikincil" style={hover2}>Ürünlere bak</Buton><small>Hover</small></li><li><Buton tur="ikincil" style="outline:3px solid var(--gece);outline-offset:3px">Ürünlere bak</Buton><small>Focus</small></li><li><Buton tur="ikincil" disabled>Ürünlere bak</Buton><small>Pasif</small></li></ul></section>
   <section class="formlar"><h2>Form elemanları</h2><form class="fgrid">
     <div class="alan"><label>Ad soyad</label><input class="girdi" value="Ece Yıldız" /></div>
     <div class="alan"><label>E-posta</label><input class="girdi" aria-invalid="true" value="ece@" /><p class="hata">E-posta adresini ad@ornek.com biçiminde yazın.</p></div>
     <div class="alan"><label>Ev hakkında bilgi</label><textarea class="girdi" placeholder="Oda sayısı, kombi markası…"></textarea></div>
     <div class="alan"><span class="etiket">Onay kutusu</span><label class="secim"><input type="checkbox" checked />Işık</label><label class="secim"><input type="checkbox" />Isı</label></div></form></section>
-  <section class="ikonlar"><h2>İkon seti</h2><p>24 px ızgara, 1,75 px çizgi, yuvarlak uçlar.</p><ul>{Object.entries({ sabah: 'Sabah', aksam: 'Akşam', gece: 'Gece', lamba: 'Lamba', isi: 'Isı', kilit: 'Güvenlik', enerji: 'Enerji', telefon: 'Telefon', posta: 'E-posta', konum: 'Konum', menu: 'Menü', kapat: 'Kapat', arti: 'Artır', eksi: 'Azalt', tamam: 'Tamam' }).map(([i, t]) => <li><Ikon ad={i} boyut={40} /><small>{t}</small></li>)}</ul></section>
+  <section class="ikonlar"><h2>İkon seti</h2><p>24 px ızgara, 1,75 px çizgi, yuvarlak uçlar.</p><ul>{Object.entries({ sabah: 'Sabah', aksam: 'Akşam', gece: 'Gece', lamba: 'Lamba', isi: 'Isı', kilit: 'Güvenlik', enerji: 'Enerji', telefon: 'Telefon', posta: 'E-posta', konum: 'Konum', menu: 'Menü', kapat: 'Kapat', arti: 'Artır', eksi: 'Azalt', tamam: 'Tamam', sepet: 'Sepet', arac: 'Montaj', iade: 'İade', garanti: 'Garanti', petek: 'Petek', perde: 'Perde', pencere: 'Pencere', klima: 'Klima', ev: 'Ev' }).map(([i, t]) => <li><Ikon ad={i} boyut={40} /><small>{t}</small></li>)}</ul></section>
+  <section class="bilesenler"><h2>Bileşenler</h2><p>Ürün kartı, filtre çipi ve etiket her sayfada aynı parçadan gelir.</p><div class="urun-izgara">{['kutu', 'vana', 'kilit', 'motor'].map((id) => <UrunKart {id} dil="tr" hemen />)}</div>
+    <div class="cipler"><button class="cip" aria-pressed="true">Seçili</button><button class="cip" aria-pressed="false">Normal</button><button class="cip" aria-pressed="false" style="border-color:var(--gece)">Hover</button></div></section>
   <section class="olculer"><h2>Boşluk ve köşe</h2><ul class="bos">{[4, 8, 12, 16, 24, 32, 48, 64, 96].map((n) => <li><div style={`width:${n}px;height:${n}px;background:var(--cini)`}></div><small>{n} px</small></li>)}</ul>
     <ul class="kose">{[[10, 'Kontrol'], [20, 'Panel'], [32, 'Büyük görsel'], [48, 'Hap buton']].map(([r, n]) => <li><div style={`border-radius:${r}px`}></div><small>{n}{n === 'Hap buton' ? '' : ` ${r} px`}</small></li>)}</ul></section>
 </Pafta>
@@ -38,6 +40,7 @@ const hover = 'background:var(--lamba-koyu);box-shadow:0 0 0 5px rgb(255 185 46 
   .satir { display: grid; grid-template-columns: 200px 1fr; margin-bottom: 32px; } .satir ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; } .kutu { height: 104px; border-radius: 20px; margin-bottom: 12px; border: 1px solid var(--cizgi); } .satir h3 { font: var(--govde-guclu); }
   article { display: grid; grid-template-columns: 360px 1fr; align-items: center; padding-block: 22px; border-top: 1px solid var(--cizgi); } article p { max-width: none; }
   .tablo { display: grid; grid-template-columns: 120px repeat(4, 1fr); gap: 32px 24px; align-items: center; } .tablo small { margin-top: 12px; }
+  .bilesenler .urun-izgara { margin-block: 32px; }
   .fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
   .ikonlar ul { display: grid; grid-template-columns: repeat(8, 1fr); gap: 32px 24px; margin-top: 24px; } .ikonlar small { margin-top: 8px; }
   .bos, .kose { display: flex; gap: 32px; align-items: flex-end; margin-bottom: 40px; } .bos small, .kose small { margin-top: 8px; } .kose div { width: 180px; height: 96px; background: var(--sabah); border: 1.5px solid var(--gece); }

@@ -167,6 +167,7 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
     .etiket-oda b { display: none; } .etiket-oda { padding: 3px; } .etiket-oda span { background: none; }
     .nokta { scale: 0.86; }
   }
+  @media (max-width: 639px) { .sahne { aspect-ratio: 1.25; } .sahne .kare { object-fit: cover; } }
   @media (min-width: 640px) and (max-width: 1099px) { .sahne { aspect-ratio: 1.5; } }
   @media (min-width: 1100px) {
     .kahraman { height: clamp(600px, calc(100svh - 88px), 900px); padding: 0; }

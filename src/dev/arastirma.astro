@@ -8,7 +8,7 @@ const r = [
 ---
 <Pafta baslik="Araştırma">
   <h1>Araştırma</h1><p>Konu: akıllı ev. Marka: Hane, bu proje için kurgulandı.</p>
-  <section class="uc"><article><h3>Kime?</h3><p>Evini teknolojiyle uğraşmadan rahatlatmak isteyen 28–55 yaş arası ev sahipleri ve kiracılar. Kurulumdan çekiniyor, faturasını düşürmek istiyorlar.</p></article><article><h3>Ne için?</h3><p>Sistemin ne yaptığını teknik terim kullanmadan göstermek ve ziyaretçiyi ücretsiz keşif randevusuna götürmek.</p></article><article><h3>Bizim yolumuz</h3><p>Rakipler cihazı gösteriyor. Hane evi gösteriyor: ziyaretçi günün saatini değiştirip sonucu kendi görüyor.</p></article></section>
+  <section class="uc"><article><h3>Kime?</h3><p>Evini teknolojiyle uğraşmadan rahatlatmak isteyen 28–55 yaş arası ev sahipleri ve kiracılar. Kurulumdan çekiniyor, faturasını düşürmek istiyorlar.</p></article><article><h3>Ne için?</h3><p>Akıllı ev ürünlerini ve montajı satmak. Ziyaretçi ne aldığını evde görsün, fiyatı bilsin, siparişini birkaç adımda versin.</p></article><article><h3>Bizim yolumuz</h3><p>Rakipler cihazı gösteriyor. Hane evi gösteriyor: ziyaretçi odaya girip cihazı deniyor, sonra o odanın ürünlerini sepete ekliyor.</p></article></section>
   <section><h2>Üç örnek site</h2>{r.map(([ad, u, g, iyi, zayif]) => <article class="rakip"><figure><img src={g.src} alt={`${ad} ekran goruntusu`} /></figure><div><h3>{ad}</h3><p class="adres">{u}, 25 Aralık 2026</p><b>Güçlü yönü</b><p>{iyi}</p><b>Zayıf yönü</b><p>{zayif}</p></div></article>)}</section>
 </Pafta>
 <style>
