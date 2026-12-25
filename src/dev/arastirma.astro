@@ -1,0 +1,17 @@
+---
+import Pafta from './Pafta.astro'; import h from './rakip/homey.webp'; import ha from './rakip/homeassistant.webp'; import t from './rakip/tado.webp';
+const r = [
+  ['Home Assistant', 'home-assistant.io', ha, 'Tek renkli zemin ve kısa başlık hemen okunuyor; canlı demo ve başlangıç butonu yan yana.', 'Dil meraklı kullanıcıya göre: “tinkerers”, sürüm numarası ve entegrasyon sayısı ilk kez bakan birine bir şey anlatmıyor.'],
+  ['Homey', 'homey.app', h, 'Ürünü gerçek arayüz ekranlarıyla birlikte gösteriyor, fiyat açıkça yazılı.', 'Siyah zemin ve parlak geçişler oyun ekipmanı hissi veriyor. Evin kendisi hiç görünmüyor.'],
+  ['tado°', 'tado.com', t, 'Sıcak renkler ve ev ortamı konuyu anında anlatıyor, tasarruf vaadi net.', 'Kampanya şeridi ve çerez penceresi ana mesajın önüne geçiyor; yalnızca ısıtmaya odaklı.'],
+];
+---
+<Pafta baslik="Araştırma">
+  <h1>Araştırma</h1><p>Konu: akıllı ev. Marka: Hane, bu proje için kurgulandı.</p>
+  <section class="uc"><article><h3>Kime?</h3><p>Evini teknolojiyle uğraşmadan rahatlatmak isteyen 28–55 yaş arası ev sahipleri ve kiracılar. Kurulumdan çekiniyor, faturasını düşürmek istiyorlar.</p></article><article><h3>Ne için?</h3><p>Sistemin ne yaptığını teknik terim kullanmadan göstermek ve ziyaretçiyi ücretsiz keşif randevusuna götürmek.</p></article><article><h3>Bizim yolumuz</h3><p>Rakipler cihazı gösteriyor. Hane evi gösteriyor: ziyaretçi günün saatini değiştirip sonucu kendi görüyor.</p></article></section>
+  <section><h2>Üç örnek site</h2>{r.map(([ad, u, g, iyi, zayif]) => <article class="rakip"><figure><img src={g.src} alt={`${ad} ekran goruntusu`} /></figure><div><h3>{ad}</h3><p class="adres">{u}, 25 Aralık 2026</p><b>Güçlü yönü</b><p>{iyi}</p><b>Zayıf yönü</b><p>{zayif}</p></div></article>)}</section>
+</Pafta>
+<style>
+  .uc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-top: 48px !important; } .uc article { padding: 28px; background: var(--sis); border-radius: 20px; } .uc h3 { margin-bottom: 8px; }
+  .rakip { display: grid; grid-template-columns: 7fr 5fr; gap: 40px; align-items: center; margin-bottom: 40px; } figure { border-radius: 20px; overflow: hidden; border: 1px solid var(--cizgi); } img { width: 100%; } .adres { font: var(--kucuk); color: var(--metin-ikincil); margin-bottom: 16px; } b { display: block; font: var(--govde-guclu); margin-top: 12px; }
+</style>

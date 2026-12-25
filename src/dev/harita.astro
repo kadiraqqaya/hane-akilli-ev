@@ -1,0 +1,15 @@
+---
+import Pafta from './Pafta.astro';
+const s = [['Ana sayfa', '/', ['3B ev ve gün modları', 'Günün akışı', 'Işık, ısı, güvenlik, enerji', 'Kurulum adımları', 'Keşif çağrısı']], ['Enerji', '/enerji/', ['Tasarruf hesabı', '24 saatlik grafik', 'Ölçüm yöntemi', 'Sık sorulanlar', 'Keşif çağrısı']], ['İletişim', '/iletisim/', ['Keşif isteği formu', 'Telefon ve e-posta', 'Adres ve saatler', 'Gönderim onayı']], ['404', '/404.html', ['Işık anahtarı', 'Ana sayfaya dönüş']]];
+---
+<Pafta baslik="Site haritası">
+  <h1>Site haritası</h1><p>Ana menüde üç sayfa var. Her sayfanın Türkçe ve İngilizce sürümü aynı yapıyı kullanır; dil düğmesi ziyaretçiyi aynı sayfada tutar.</p>
+  <section class="agac"><div class="kok"><b>Hane</b><span>TR ve EN</span></div><div class="dik"></div><div class="yatay"></div>
+    <ul>{s.map(([a, u, l]) => <li><div class="dal"></div><div class="sayfa"><b>{a}</b><span>{u}</span></div>{l.map((x) => <div class="alt"><i></i><span>{x}</span></div>)}</li>)}</ul></section>
+  <section class="yollar"><h2>Kullanıcının izlediği yol</h2><ol>{['Ana sayfada günün saatini değiştirir', 'Enerji sayfasında tasarrufunu hesaplar', 'İletişim sayfasında keşif ister', 'Onay mesajını görür'].map((x, i) => <li><b>{i + 1}</b><span>{x}</span></li>)}</ol></section>
+</Pafta>
+<style>
+  .agac { display: grid; justify-items: center; } .kok, .sayfa { padding: 20px 28px; border-radius: 20px; background: var(--gece); color: var(--beyaz); text-align: center; } b, span { display: block; } b { font: var(--h3); } .kok { width: 260px; } .dik, .dal { width: 2px; height: 36px; background: var(--gece); margin-inline: auto; } .yatay { width: 920px; height: 2px; background: var(--gece); }
+  .agac ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; width: 100%; } .sayfa { background: var(--lamba); color: var(--gece); margin-bottom: 16px; } .alt { display: flex; align-items: center; min-height: 52px; margin-top: 10px; padding: 10px 18px; border-radius: 10px; background: var(--sis); font: var(--kucuk-guclu); } .alt i { display: none; }
+  ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; } ol li { padding: 24px; border: 1.5px solid var(--gece); border-radius: 20px; }
+</style>

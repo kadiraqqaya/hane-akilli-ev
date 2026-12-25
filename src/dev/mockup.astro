@@ -1,0 +1,28 @@
+---
+---
+<html><body style="margin:0;background:transparent"><canvas id="c" style="display:block;width:100vw;height:100vh"></canvas>
+<script>
+import { ACESFilmicToneMapping, AmbientLight, CanvasTexture, Color, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Shape, SRGBColorSpace, Vector3, WebGLRenderer } from 'three';
+const tuval = document.getElementById('c') as HTMLCanvasElement;
+const R = new WebGLRenderer({ canvas: tuval, alpha: true, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.toneMapping = ACESFilmicToneMapping; R.outputColorSpace = SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = PCFShadowMap;
+const kutu = (w: number, h: number, d: number, r: number, renk: string, puruz = 0.4, metal = 0.5, pah = 0.02) => { const s = new Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); const g = new ExtrudeGeometry(s, { depth: d - 2 * pah, bevelEnabled: true, bevelSize: pah, bevelThickness: pah, bevelSegments: 4, curveSegments: 20 }); g.translate(0, 0, -(d - 2 * pah) / 2); const m = new Mesh(g, new MeshStandardMaterial({ color: renk, roughness: puruz, metalness: metal })); m.castShadow = m.receiveShadow = true; return m; };
+(window as any).mock = (tur: string) => {
+  R.setSize(innerWidth, innerHeight, false); const S = new Scene(), K = new PerspectiveCamera(26, innerWidth / innerHeight, 0.1, 100);
+  const g = new DirectionalLight('#fff4e2', 3.2); g.position.set(-5, 9, 7); g.castShadow = true; g.shadow.mapSize.set(4096, 4096); g.shadow.radius = 9; g.shadow.normalBias = 0.02; Object.assign(g.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); S.add(g, new HemisphereLight('#ffffff', '#9fb0c0', 1.7), new AmbientLight('#fff', 0.5));
+  const zemin = new Mesh(new PlaneGeometry(60, 60), new ShadowMaterial({ opacity: 0.24, color: new Color('#16243f') })); zemin.rotation.x = -Math.PI / 2; zemin.receiveShadow = true; S.add(zemin);
+  const ekranlar: any[] = []; const kose = (o: any, w: number, h: number, z: number) => ekranlar.push([[-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2], [-w / 2, -h / 2]].map(([x, y]) => new Vector3(x, y, z)).map((v) => [o, v]));
+  if (tur === 'web') {
+    const alt = kutu(6.6, 4.4, 0.2, 0.24, '#c4ccd4'); alt.rotation.x = -Math.PI / 2; alt.position.set(0, 0.12, 2.05); S.add(alt);
+    const tus = kutu(5.7, 1.95, 0.02, 0.08, '#8f99a5', 0.8, 0.2, 0.005); tus.rotation.x = -Math.PI / 2; tus.position.set(0, 0.225, 1.28); S.add(tus);
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 14; c++) { if (r === 4 && c > 3 && c < 10) { if (c === 4) { const t = kutu(2.28, 0.3, 0.03, 0.05, '#22304a', 0.8, 0, 0.006); t.rotation.x = -Math.PI / 2; t.position.set(0, 0.245, 0.5 + r * 0.385); S.add(t); } continue; } const t = kutu(0.33, 0.3, 0.03, 0.05, '#22304a', 0.8, 0, 0.006); t.rotation.x = -Math.PI / 2; t.position.set(-2.6 + c * 0.4, 0.245, 0.5 + r * 0.385); S.add(t); }
+    const ped = kutu(2.1, 1.25, 0.012, 0.09, '#b3bcc6', 0.5, 0.3, 0.004); ped.rotation.x = -Math.PI / 2; ped.position.set(0, 0.226, 3.1); S.add(ped);
+    const kapak = new Group(); kapak.position.set(0, 0.24, -0.12); kapak.rotation.x = -0.24; S.add(kapak); const p = kutu(6.6, 4.3, 0.11, 0.2, '#c4ccd4'); p.position.y = 2.17; const on = kutu(6.48, 4.18, 0.02, 0.17, '#0b1222', 0.3, 0.1, 0.005); on.position.set(0, 2.17, 0.055); kapak.add(p, on);
+    const e = new Group(); e.position.set(0, 2.2, 0.075); kapak.add(e); kose(e, 6.2, 3.875, 0); K.position.set(-4.4, 5.0, 15.2); K.lookAt(0.05, 1.75, 0.6);
+  } else {
+    const tel = (x: number, z: number, ry: number) => { const t = new Group(); t.position.set(x, 3.13, z); t.rotation.set(-0.1, ry, 0); const b = kutu(2.94, 6.18, 0.3, 0.44, '#22355a', 0.35, 0.6, 0.06), o = kutu(2.86, 6.1, 0.02, 0.42, '#0b1222', 0.3, 0.1, 0.006); o.position.z = 0.158; const d = new Mesh(new CylinderGeometry(0.03, 0.03, 0.6, 12), b.material); d.position.set(1.5, 1, 0); const e = new Group(); e.position.z = 0.176; t.add(b, o, d, e); S.add(t); kose(e, 2.72, 5.886, 0); };
+    tel(-1.95, 0.5, 0.3); tel(1.95, -0.3, -0.24); K.position.set(0.3, 4.4, 17.6); K.lookAt(0, 2.95, 0);
+  }
+  S.updateMatrixWorld(true); K.updateMatrixWorld(true); R.render(S, K);
+  return ekranlar.map((k) => k.map(([o, v]: any) => { const p = o.localToWorld(v).project(K); return [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight]; }));
+};
+</script></body></html>

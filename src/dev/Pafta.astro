@@ -1,0 +1,11 @@
+---
+import '../styles/global.css';
+const { baslik } = Astro.props;
+---
+<html lang="tr"><head><meta charset="utf-8"><title>{baslik}</title></head><body><main class="pafta"><slot /></main></body></html>
+<style is:global>
+  .pafta { width: 1440px; padding: 96px 120px; background: var(--beyaz); }
+  .pafta h1 { margin-bottom: 20px; }
+  .pafta section { padding-top: 72px; }
+  .pafta h2 { font: 600 32px/40px var(--font-baslik); margin-bottom: 28px; }
+</style>

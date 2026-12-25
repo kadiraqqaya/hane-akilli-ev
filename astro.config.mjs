@@ -1,9 +1,9 @@
 import { defineConfig } from 'astro/config';
 
-// Görselleri 3B sahneden üreten sayfa yalnızca geliştirme sunucusunda açılır.
+// Görsel üretimi ve tasarım paftaları yalnızca geliştirme sunucusunda açılır.
 const sahneSayfasi = {
   name: 'sahne-sayfasi',
-  hooks: { 'astro:config:setup': ({ command, injectRoute }) => { if (command === 'dev') injectRoute({ pattern: '/render', entrypoint: './src/dev/render.astro' }); } },
+  hooks: { 'astro:config:setup': ({ command, injectRoute }) => { if (command === 'dev') for (const s of ['render', 'stil', 'moodboard', 'arastirma', 'harita', 'mockup']) injectRoute({ pattern: `/${s}`, entrypoint: `./src/dev/${s}.astro` }); } },
 };
 
 // GitHub Pages alt klasörde yayınlar; başka bir hostta SITE_BASE=/ yeterli.
