@@ -9,7 +9,7 @@ export const YOLLAR = {
   paketler: { tr: 'paketler/', en: 'en/packages/' },
   enerji: { tr: 'tasarruf/', en: 'en/savings/' },
   iletisim: { tr: 'iletisim/', en: 'en/contact/' },
-  yok: { tr: '404/', en: 'en/404/' },
+  yok: { tr: '404.html', en: 'en/404/' },
 };
 export const SAYFALAR = ['ana', 'urunler', 'paketler', 'enerji', 'iletisim'];
 const kok = import.meta.env.BASE_URL.replace(/\/*$/, '/');

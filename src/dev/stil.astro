@@ -30,7 +30,10 @@ const hover = 'background:var(--lamba-koyu);box-shadow:0 0 0 5px rgb(255 185 46 
     <div class="alan"><span class="etiket">Onay kutusu</span><label class="secim"><input type="checkbox" checked />Işık</label><label class="secim"><input type="checkbox" />Isı</label></div></form></section>
   <section class="ikonlar"><h2>İkon seti</h2><p>24 px ızgara, 1,75 px çizgi, yuvarlak uçlar.</p><ul>{Object.entries({ sabah: 'Sabah', aksam: 'Akşam', gece: 'Gece', lamba: 'Lamba', isi: 'Isı', kilit: 'Güvenlik', enerji: 'Enerji', telefon: 'Telefon', posta: 'E-posta', konum: 'Konum', menu: 'Menü', kapat: 'Kapat', arti: 'Artır', eksi: 'Azalt', tamam: 'Tamam', sepet: 'Sepet', arac: 'Montaj', iade: 'İade', garanti: 'Garanti', petek: 'Petek', perde: 'Perde', pencere: 'Pencere', klima: 'Klima', ev: 'Ev' }).map(([i, t]) => <li><Ikon ad={i} boyut={40} /><small>{t}</small></li>)}</ul></section>
   <section class="bilesenler"><h2>Bileşenler</h2><p>Ürün kartı, filtre çipi ve etiket her sayfada aynı parçadan gelir.</p><div class="urun-izgara">{['kutu', 'vana', 'kilit', 'motor'].map((id) => <UrunKart {id} dil="tr" hemen />)}</div>
-    <div class="cipler"><button class="cip" aria-pressed="true">Seçili</button><button class="cip" aria-pressed="false">Normal</button><button class="cip" aria-pressed="false" style="border-color:var(--gece)">Hover</button></div></section>
+    <div class="cipler"><button class="cip" aria-pressed="true">Seçili</button><button class="cip" aria-pressed="false">Normal</button><button class="cip" aria-pressed="false" style="border-color:var(--gece)">Hover</button></div>
+    <h3 class="ara">Sayfalarda kullanılan düğmeler</h3><p>Bu düğmeler web.psd ve mobil.psd içinde aynı Smart Object olarak durur.</p>
+    <div class="cipler"><Buton>Paketleri gör</Buton><Buton>Ücretsiz keşif</Buton><Buton tur="ikincil">Ürünlere bak</Buton><Buton tur="ikincil">Bütün ürünler</Buton></div>
+    <div class="cipler">{['Hepsi', 'Merkez', 'Işık ve perde', 'Isı ve enerji', 'Güvenlik'].map((x, i) => <button class="cip" aria-pressed={i ? 'false' : 'true'}>{x}</button>)}</div></section>
   <section class="olculer"><h2>Boşluk ve köşe</h2><ul class="bos">{[4, 8, 12, 16, 24, 32, 48, 64, 96].map((n) => <li><div style={`width:${n}px;height:${n}px;background:var(--cini)`}></div><small>{n} px</small></li>)}</ul>
     <ul class="kose">{[[10, 'Kontrol'], [20, 'Panel'], [32, 'Büyük görsel'], [48, 'Hap buton']].map(([r, n]) => <li><div style={`border-radius:${r}px`}></div><small>{n}{n === 'Hap buton' ? '' : ` ${r} px`}</small></li>)}</ul></section>
 </Pafta>
@@ -41,6 +44,7 @@ const hover = 'background:var(--lamba-koyu);box-shadow:0 0 0 5px rgb(255 185 46 
   article { display: grid; grid-template-columns: 360px 1fr; align-items: center; padding-block: 22px; border-top: 1px solid var(--cizgi); } article p { max-width: none; }
   .tablo { display: grid; grid-template-columns: 120px repeat(4, 1fr); gap: 32px 24px; align-items: center; } .tablo small { margin-top: 12px; }
   .bilesenler .urun-izgara { margin-block: 32px; }
+  .ara { margin-top: 40px; } .bilesenler .cipler { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
   .fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
   .ikonlar ul { display: grid; grid-template-columns: repeat(8, 1fr); gap: 32px 24px; margin-top: 24px; } .ikonlar small { margin-top: 8px; }
   .bos, .kose { display: flex; gap: 32px; align-items: flex-end; margin-bottom: 40px; } .bos small, .kose small { margin-top: 8px; } .kose div { width: 180px; height: 96px; background: var(--sabah); border: 1.5px solid var(--gece); }
