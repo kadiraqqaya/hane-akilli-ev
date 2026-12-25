@@ -19,7 +19,7 @@ const yuzde = (n: number) => (dil === 'tr' ? `%${n}` : `${n}%`);
     </div>
     <div class="sahne">
       {Object.entries(evler).map(([k, src]) => (
-        <Picture class="kare" src={src} alt={k === 'sabah' ? t.evAlt : ''} data-kare={k} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 940px, 100vw" formats={['avif', 'webp']} loading={k === 'sabah' ? 'eager' : 'lazy'} fetchpriority={k === 'sabah' ? 'high' : 'low'} />
+        <Picture class="kare" src={src} alt={k === 'sabah' ? t.evAlt : ''} data-kare={k} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 900px, 100vw" formats={['avif', 'webp']} loading={k === 'sabah' ? 'eager' : 'lazy'} fetchpriority={k === 'sabah' ? 'high' : 'low'} />
       ))}
       <canvas aria-hidden="true"></canvas>
     </div>
@@ -87,7 +87,7 @@ const yuzde = (n: number) => (dil === 'tr' ? `%${n}` : `${n}%`);
     .yazi a { pointer-events: auto; }
     .yazi p { margin-top: var(--b5); }
     .eylem { display: flex; gap: var(--b3); margin-top: var(--b6); pointer-events: auto; white-space: nowrap; }
-    .sahne { position: absolute; left: 480px; top: -52px; width: 940px; margin: 0; }
+    .sahne { position: absolute; left: 462px; top: -34px; width: 900px; margin: 0; }
     .pano { position: relative; z-index: 1; grid-template-columns: 5fr 7fr; gap: var(--b5) var(--b6); padding: var(--b5); align-items: center; }
     .mod { min-height: 68px; }
     .odalar { gap: var(--b3); }
