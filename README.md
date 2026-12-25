@@ -30,7 +30,7 @@ npm run build    # dist/ klasörüne üretir
 npm run preview  # üretim sürümünü açar
 ```
 
-Site Vercel'de yayınlanır; `main` dalına giden her commit canlı sürümü günceller. Başka bir adres veya alt klasör için `SITE_URL=https://ornek.com SITE_BASE=/klasor` ortam değişkenleri verilir.
+Site Vercel'de yayınlanır; yeni sürüm `npx vercel deploy --prod` ile çıkar. Başka bir adres veya alt klasör için `SITE_URL=https://ornek.com SITE_BASE=/klasor` ortam değişkenleri verilir.
 
 ## Klasörler
 
