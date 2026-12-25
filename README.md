@@ -43,4 +43,29 @@ Başka bir hostta kök adreste yayınlamak için `SITE_URL=https://ornek.com SIT
 | `src/scripts/house.js` | Three.js sahnesi |
 | `src/dev/render.astro` | Evin görsellerini üreten, yalnızca geliştirmede açılan sayfa |
 
+## Tasarım ile kodun eşleşmesi
+
+Tasarım dosyaları (`web.psd`, `mobil.psd`, `stil_rehberi.psd`) Grafik Animasyon 1 finalinde teslim edildi. Ölçüler iki tarafta aynıdır.
+
+| Tasarımda | Kodda |
+| --- | --- |
+| 12 kolon: 78 px kolon, 24 px aralık, 1200 px içerik | `--icerik`, `--aralik` (`src/styles/tokens.css`) |
+| Renk, yazı, boşluk ve köşe değerleri | `src/styles/tokens.css` |
+| Buton: normal, hover, focus, disabled | `src/components/Buton.astro` |
+| Layer Comps: sabah, akşam, gece | `data-mod` (`src/components/Kahraman.astro`) |
+| Layer Comps: sepet açık/kapalı | `src/components/Sepet.astro` |
+| Açık hamburger menü | `src/components/Ust.astro` |
+| Ürün kartı, form elemanları, ikonlar | `UrunKart.astro`, `Iletisim.astro`, `Ikon.astro` |
+
+## Ölçümler
+
+Lighthouse, mobil ayar, yerel üretim sürümü (26 Aralık 2026): performans 99–100; erişilebilirlik, en iyi uygulamalar ve SEO altı sayfada da 100.
+
+## Kaynaklar
+
+- Yazı tipi: Mona Sans (GitHub, SIL Open Font License)
+- Ev ve ürün modelleri: `araclar/blender/` içindeki betiklerle Blender'da bu proje için üretildi
+- İkonlar ve logo: proje için SVG olarak çizildi
+- Hane, ürünler, fiyatlar ve iletişim bilgileri kurgusaldır; satış yapılmaz
+
 Projede yapay zekâ aracı olarak Claude Code kullanıldı.
