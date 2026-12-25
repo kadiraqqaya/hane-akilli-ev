@@ -1,0 +1,43 @@
+---
+import { metin } from '../i18n/index.js';
+import Ikon from './Ikon.astro';
+const { dil } = Astro.props;
+const t = metin[dil].ana.uyum;
+---
+<section class="bolum sis uyum" aria-labelledby="uyum-baslik" data-sonuc={t.sonuc}>
+  <div class="kap">
+    <div class="bas"><h2 id="uyum-baslik">{t.baslik}</h2><p class="ikincil">{t.giris}</p></div>
+    <div class="arac">
+      <div class="alan"><label for="uyum-ara">{t.ara}</label><input id="uyum-ara" class="girdi" type="search" placeholder={t.araIpucu} autocomplete="off" /></div>
+      <div class="cipler" role="group" aria-label={t.baslik}>{[['', t.hepsi], ...Object.entries(t.grup)].map(([k, ad]) => <button type="button" class="cip" data-grup={k} aria-pressed={String(!k)}>{ad}</button>)}</div>
+      <p class="kucuk ikincil say" role="status">{t.sonuc.replace('{n}', String(t.liste.length))}</p>
+    </div>
+    <ul class="liste">{t.liste.map(([ikon, grup, hal, ad, m]) => (
+      <li data-grup={grup}><Ikon ad={ikon} boyut={28} /><div><h3>{ad}</h3><p class="ikincil">{m}</p></div><span class={`hal ${hal}`}><Ikon ad={{ tam: 'tamam', parca: 'arti', yok: 'kapat' }[hal]!} boyut={16} />{t.hal[hal]}</span></li>
+    ))}</ul>
+    <p class="yok" hidden>{t.yok}</p>
+  </div>
+</section>
+<style>
+  .arac { display: grid; gap: var(--b4); margin-bottom: var(--b5); }
+  .liste { display: grid; gap: 0 var(--b7); }
+  li { display: grid; grid-template-columns: 28px 1fr; gap: var(--b2) var(--b4); align-content: start; padding-block: 20px; border-top: 1px solid var(--cizgi); }
+  h3 { font: var(--govde-guclu); } li p { font: var(--kucuk); }
+  .hal { grid-column: 2; display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 3px 12px 3px 8px; border-radius: var(--r-tam); font: var(--kucuk-guclu); }
+  .tam { background: var(--cini); color: var(--beyaz); } .parca { background: var(--lamba); } .hal.yok { background: var(--pasif); }
+  @media (min-width: 768px) { .liste { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .arac { grid-template-columns: 360px 1fr auto; align-items: end; } }
+</style>
+<script>
+  const bolum = document.querySelector<HTMLElement>('.uyum')!, ara = bolum.querySelector<HTMLInputElement>('#uyum-ara')!, oge = [...bolum.querySelectorAll<HTMLElement>('.liste li')], dil = document.documentElement.lang;
+  // Büyük/küçük harf ve Türkçe karakter farkı aramayı bozmaz: "camasir" da "Çamaşır"ı bulur
+  const sade = (s: string) => s.toLocaleLowerCase(dil).normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
+  const metinler = oge.map((o) => sade(o.textContent!)); let grup = '';
+  const suz = () => {
+    const q = sade(ara.value.trim()); let n = 0;
+    oge.forEach((o, i) => { const g = (!grup || o.dataset.grup === grup) && metinler[i].includes(q); o.hidden = !g; n += +g; });
+    bolum.querySelector('.say')!.textContent = bolum.dataset.sonuc!.replace('{n}', String(n)); bolum.querySelector<HTMLElement>('.yok:not(.hal)')!.hidden = n > 0;
+  };
+  ara.addEventListener('input', suz);
+  bolum.querySelectorAll<HTMLElement>('button[data-grup]').forEach((b) => b.addEventListener('click', () => { grup = b.dataset.grup!; bolum.querySelectorAll('button[data-grup]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); suz(); }));
+</script>

@@ -4,9 +4,10 @@ import cati from '../assets/ev/cati.webp';
 import Temel from '../layouts/Temel.astro';
 import Kapanis from './Kapanis.astro'; import Buton from './Buton.astro'; import Ikon from './Ikon.astro';
 import { metin, yol } from '../i18n/index.js';
-import { TUKETIM, GUNES } from '../scripts/gun-verisi.js';
+import { CIHAZ, GUNES, TUKETIM, aylikTl, pay } from '../scripts/gun-verisi.js';
 const { dil } = Astro.props;
 const t = metin[dil], e = t.enerji, g = e.grafik;
+const c = e.cihazlar, ilk = CIHAZ.map(([k, kw, s, ik]) => ({ k: k as string, kw: kw as number, s: s as number, ik: ik as string, tl: aylikTl(kw, s) })).sort((a, b) => b.tl - a.tl), ilkPay = pay(TUKETIM);
 const ondalik = (n: number) => n.toLocaleString(dil, { minimumFractionDigits: 1 });
 const saat = (i: number) => String(i).padStart(2, '0') + (dil === 'tr' ? '.00' : ':00');
 const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.map(([s, c]) => ({ '@type': 'Question', name: s, acceptedAnswer: { '@type': 'Answer', text: c } })) };
@@ -40,6 +41,10 @@ const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.
   <section class="bolum sis" aria-labelledby="grafik-baslik">
     <div class="kap">
       <div class="gbas"><h2 id="grafik-baslik">{g.baslik}</h2><p class="ikincil">{g.giris}</p></div>
+      <div class="ust-sira">
+        <label class="anahtar"><input class="gizli" type="checkbox" id="kaydir" checked /><b></b><span>{g.kaydir}<small>{g.kaydirNot}</small></span></label>
+        <dl class="paylar" aria-live="polite"><div><dt>{g.oz}</dt><dd id="oz">{dil === 'tr' ? `%${ilkPay.oran}` : `${ilkPay.oran}%`}</dd></div><div><dt>{g.sebeke}</dt><dd id="sebeke">{ondalik(ilkPay.sebeke)} kWh</dd></div></dl>
+      </div>
       <figure class="kart">
         <ul class="gosterge" aria-hidden="true"><li><i class="t"></i>{g.tuketim}</li><li><i class="g"></i>{g.gunes}</li><li class="birim">{g.birim}</li></ul>
         <div class="cizim" role="img" aria-label={g.alt}>
@@ -63,7 +68,19 @@ const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.
     </div>
   </section>
 
-  <section class="bolum" aria-labelledby="olcer-baslik">
+  <section class="bolum cihazlar" aria-labelledby="cihaz-baslik" data-para={e.hesap.para} data-saat={c.saat} data-dk={c.dk} data-gunluk={c.gunluk}>
+    <div class="kap">
+      <div class="gbas"><h2 id="cihaz-baslik">{c.baslik}</h2><p class="ikincil">{c.giris}</p></div>
+      <ul class="sira">{ilk.map((x) => (
+        <li data-kw={x.kw} style={`--o:${x.tl / ilk[0].tl}`}><Ikon ad={x.ik} boyut={26} /><label for={`c-${x.k}`}>{c.ad[x.k]}</label>
+          <input id={`c-${x.k}`} type="range" min="0" max="12" step="0.5" value={x.s} /><span class="sure"></span><i aria-hidden="true"></i><b class="tl">{x.tl.toLocaleString(dil)} {e.hesap.para}</b></li>
+      ))}</ul>
+      <p class="ctoplam"><span>{c.toplam}</span><output></output></p>
+      <p class="kucuk ikincil">{c.not}</p>
+    </div>
+  </section>
+
+  <section class="bolum sis" aria-labelledby="olcer-baslik">
     <div class="kap grid iki">
       <h2 id="olcer-baslik">{e.olcer.baslik}</h2>
       <ul class="olcer">{e.olcer.liste.map((x, i) => <li><Ikon ad={['enerji', 'gece', 'sabah'][i]} boyut={30} /><div><h3>{x.ad}</h3><p class="ikincil">{x.metin}</p></div></li>)}</ul>
@@ -91,6 +108,17 @@ const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.
   dd { margin: 0; font: var(--govde-guclu); } .sonuc .kucuk { color: var(--cizgi); }
 
   .gbas { display: grid; gap: var(--b4); margin-bottom: var(--b6); }
+  .ust-sira { display: grid; gap: var(--b5); margin-bottom: var(--b5); }
+  .anahtar { display: flex; align-items: center; gap: var(--b4); min-height: 52px; cursor: pointer; font: var(--govde-guclu); } .anahtar small { display: block; font: var(--kucuk); color: var(--metin-ikincil); }
+  .anahtar b { position: relative; flex: none; width: 60px; height: 34px; border-radius: 17px; background: var(--kenar); transition: background-color 220ms; } .anahtar b::before { content: ''; position: absolute; left: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--beyaz); transition: translate 220ms cubic-bezier(.3, 1.4, .5, 1); }
+  .anahtar :checked + b { background: var(--cini); } .anahtar :checked + b::before { translate: 26px 0; } .anahtar:has(:focus-visible) { outline: 3px solid var(--gece); outline-offset: 4px; border-radius: 10px; }
+  .paylar { display: flex; gap: var(--b6); } .paylar dt { font: var(--kucuk); } .paylar dd { font: 600 26px/34px var(--font-baslik); }
+  .cubuk { transition: height 600ms cubic-bezier(.3, .9, .3, 1); }
+
+  .sira li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 0 var(--b3); padding-block: var(--b3); border-bottom: 1px solid var(--cizgi); background: var(--beyaz); }
+  .sira label { font: var(--govde-guclu); } .sira .tl { font-feature-settings: 'tnum'; grid-row: 1; grid-column: 3; } .sira input { grid-column: 1 / span 2; grid-row: 2; } .sure { grid-column: 3; grid-row: 2; justify-self: end; font: var(--kucuk); color: var(--metin-ikincil); }
+  .sira i { grid-column: 1 / -1; width: 100%; height: 12px; border-radius: 0 4px 4px 0; background: var(--veri-tuketim); transform-origin: left; scale: var(--o) 1; transition: scale 260ms; }
+  .ctoplam { display: flex; align-items: baseline; justify-content: space-between; max-width: none; padding-block: var(--b5) var(--b3); font: var(--h3); } .ctoplam output { font: 600 34px/42px var(--font-baslik); }
   .kart { padding: var(--b5) var(--b4); border-radius: var(--r-panel); background: var(--beyaz); }
   .gosterge { display: flex; flex-wrap: wrap; gap: var(--b2) var(--b5); font: var(--kucuk-guclu); margin-bottom: var(--b5); } .gosterge li { display: flex; align-items: center; gap: var(--b2); }
   .birim { color: var(--metin-ikincil); margin-left: auto; }
@@ -115,6 +143,8 @@ const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.
   @media (min-width: 1100px) {
     .giris .yazi { grid-column: 1 / span 6; align-self: center; padding: 0; } .giris :global(picture) { grid-column: 7 / -1; margin-right: -120px; }
     .hesap form { grid-column: 1 / span 6; } .sonuc { grid-column: 8 / -1; padding: var(--b6); }
+    .ust-sira { grid-template-columns: 1fr auto; align-items: center; } .paylar { gap: var(--b7); }
+    .sira li { grid-template-columns: 26px 190px 220px 110px 1fr 110px; gap: 0 var(--b4); min-height: 68px; padding-block: 0; } .sira li > * { grid-row: 1 !important; } .sira label { grid-column: 2; } .sira input { grid-column: 3; } .sure { grid-column: 4; justify-self: start; } .sira i { grid-column: 5; height: 20px; } .sira .tl { grid-column: 6; justify-self: end; }
     .gbas { grid-template-columns: repeat(12, 1fr); column-gap: var(--aralik); } .gbas h2 { grid-column: span 6; } .gbas p { grid-column: 8 / -1; align-self: end; }
     .kart { padding: var(--b6); } .cizim { height: 380px; }
     .iki { row-gap: var(--b9); } .iki h2 { grid-column: 1 / span 4; margin: 0; } .olcer, .sorular { grid-column: 6 / -1; }
@@ -122,6 +152,7 @@ const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.
 </style>
 <script>
   import { hesapla } from '../scripts/hesap.js';
+  import { KAYDIRMASIZ, TUKETIM, aylikTl, pay } from '../scripts/gun-verisi.js';
   const dil = document.documentElement.lang, kutu = document.querySelector<HTMLElement>('.hesap')!;
   const fatura = document.getElementById('fatura') as HTMLInputElement, kalem = [...kutu.querySelectorAll<HTMLInputElement>('[name=kalem]')];
   const tl = (n: number) => `${n.toLocaleString(dil)} ${kutu.dataset.para}`;
@@ -141,5 +172,33 @@ const sema = { '@type': 'FAQPage', inLanguage: dil, mainEntity: e.sorular.liste.
     ipucu.textContent = `${saat}\n${a}: ${x} kWh\n${b}: ${y} kWh`; ipucu.hidden = false;
     ipucu.style.left = Math.max(0, Math.min(s.offsetLeft + 26 - ipucu.offsetWidth / 2, cizim.offsetWidth - ipucu.offsetWidth)) + 'px';
   });
+  // Yük kaydırma: aynı günün iki hâli arasında geçiş
+  const saatler = [...cizim.querySelectorAll<HTMLElement>('.saat')], tablo = [...document.querySelectorAll('.tablo tbody tr')], bir = (n: number) => n.toLocaleString(dil, { minimumFractionDigits: 1 });
+  const kaydir = document.getElementById('kaydir') as HTMLInputElement;
+  const grafik = () => {
+    const v = kaydir.checked ? TUKETIM : KAYDIRMASIZ, p = pay(v);
+    saatler.forEach((s, i) => { const x = s.dataset.ipucu!.split('|'); x[1] = bir(v[i]); s.dataset.ipucu = x.join('|'); s.querySelector<HTMLElement>('.cubuk.t')!.style.height = `${(v[i] / 3) * 100}%`; tablo[i].children[1].textContent = x[1]; });
+    document.getElementById('oz')!.textContent = dil === 'tr' ? `%${p.oran}` : `${p.oran}%`; document.getElementById('sebeke')!.textContent = `${bir(p.sebeke)} kWh`;
+  };
+  kaydir.addEventListener('change', grafik); grafik();
+
+  // Cihaz sıralaması: süre değişince çubuklar anında, sıra ise bırakınca güncellenir
+  const cb = document.querySelector<HTMLElement>('.cihazlar')!, ul = cb.querySelector('.sira')!, satir = [...ul.querySelectorAll<HTMLElement>('li')];
+  const deger = (l: HTMLElement) => aylikTl(Number(l.dataset.kw), Number(l.querySelector('input')!.value));
+  const cihazYaz = () => {
+    const v = satir.map(deger), enb = Math.max(...v, 1);
+    satir.forEach((l, i) => {
+      const g = l.querySelector('input')!, s = Number(g.value), sure = s > 0 && s < 1 ? `${s * 60} ${cb.dataset.dk}` : `${s.toLocaleString(dil)} ${cb.dataset.saat}`, m = dil === 'tr' ? `${cb.dataset.gunluk} ${sure}` : `${sure} ${cb.dataset.gunluk}`;
+      l.style.setProperty('--o', String(v[i] / enb)); l.querySelector('.tl')!.textContent = `${v[i].toLocaleString(dil)} ${cb.dataset.para}`; l.querySelector('.sure')!.textContent = m; g.setAttribute('aria-valuetext', m); g.style.setProperty('--p', `${(s / 12) * 100}%`);
+    });
+    cb.querySelector('output')!.textContent = `${v.reduce((t, n) => t + n, 0).toLocaleString(dil)} ${cb.dataset.para}`;
+  };
+  const sirala = () => {
+    const yeni = [...satir].sort((x, y) => deger(y) - deger(x)); if (yeni.every((l, i) => l === ul.children[i])) return;
+    const once = new Map(satir.map((l) => [l, l.getBoundingClientRect().top])), odak = document.activeElement as HTMLElement;
+    ul.append(...yeni); if (ul.contains(odak) || odak?.id.startsWith('c-')) odak.focus({ preventScroll: true });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) yeni.forEach((l) => { const f = once.get(l)! - l.getBoundingClientRect().top; if (f) l.animate([{ transform: `translateY(${f}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.9,.3,1)' }); });
+  };
+  ul.addEventListener('input', cihazYaz); ul.addEventListener('change', sirala); cihazYaz(); sirala();
   cizim.addEventListener('pointerleave', () => { ipucu.hidden = true; });
 </script>

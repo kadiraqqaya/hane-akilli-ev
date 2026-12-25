@@ -1,0 +1,135 @@
+---
+import { Picture } from 'astro:assets';
+import yedek from '../assets/ev/ev-aksam-k.webp';
+import { metin } from '../i18n/index.js';
+import { ROOMS } from '../scripts/home-state.js';
+import Ikon from './Ikon.astro'; import Buton from './Buton.astro';
+const { dil } = Astro.props;
+const a = metin[dil].ana, t = a.senaryo;
+const ikon: Record<string, string> = { isik: 'lamba', perde: 'perde', hedef: 'petek', cihaz: 'tv', kapi: 'kilit' };
+const veri = { t, kural: a.guvenlik.olay.kural };
+---
+<section class="bolum senaryo koyu" aria-labelledby="senaryo-baslik" data-metin={JSON.stringify(veri)}>
+  <div class="kap">
+    <div class="bas"><h2 id="senaryo-baslik">{t.baslik}</h2><p>{t.giris}</p></div>
+    <div class="duzen">
+      <form>
+        <div class="hazir" role="group" aria-label={t.hazir}><span>{t.hazir}</span><div class="cipler">{Object.entries(t.sablon).map(([k, ad]) => <button type="button" class="cip" data-sablon={k}>{ad}</button>)}</div></div>
+        <fieldset><legend>{t.neZaman}</legend><div class="cipler">
+          {Object.entries(t.tetik).map(([k, ad]) => <label class="cip"><input class="gizli" type="radio" name="tetik" value={k} checked={k === 'film'} />{ad}</label>)}
+          <label class="saat" hidden><span>{t.saat}</span><input type="time" name="saat" value="23:30" required /></label>
+        </div></fieldset>
+        <fieldset><legend>{t.nerede}</legend><div class="cipler">
+          {['tum', ...ROOMS].map((o) => <label class="cip"><input class="gizli" type="radio" name="yer" value={o} checked={o === 'salon'} />{o === 'tum' ? t.tum : a.odalar[o]}</label>)}
+        </div></fieldset>
+        <fieldset class="olan"><legend>{t.neOlsun}</legend>
+          {Object.entries(t.eylem).map(([k, ad]) => (
+            <div class="satir" role="radiogroup" aria-label={ad} data-eylem={k}><span><Ikon ad={ikon[k]} boyut={22} />{ad}</span>
+              <div class="parca">{[['', t.dokunma], ...t.secenek[k]].map(([v, m]) => <label><input class="gizli" type="radio" name={`e-${k}`} value={v} checked={v === ({ isik: '20', perde: '0' }[k] ?? '')} />{m}</label>)}</div></div>
+          ))}
+        </fieldset>
+      </form>
+      <div class="sag">
+        <div class="sahne" role="img" aria-label={t.evAlt}><Picture src={yedek} alt="" class="yedek" widths={[420, 720]} sizes="(min-width: 1100px) 560px, 92vw" formats={['avif', 'webp']} loading="lazy" /><div class="ev-yuva" aria-hidden="true"></div></div>
+        <p class="cumle" aria-live="polite"></p>
+        <div class="eylemler"><Buton class="dene">{t.dene}</Buton><Buton tur="ikincil" class="sakla">{t.sakla}</Buton><span class="bilgi" role="status"></span></div>
+      </div>
+    </div>
+    <div class="saklanan"><h3>{t.liste}</h3><p class="bos">{t.listeBos}</p><ul></ul><p class="kucuk">{t.not}</p></div>
+  </div>
+</section>
+<style>
+  .senaryo { background: var(--gece); color: var(--beyaz); }
+  .duzen { display: grid; gap: var(--b6); }
+  form { display: grid; gap: var(--b6); align-content: start; min-width: 0; }
+  fieldset { min-width: 0; padding: 0; border: 0; } legend { margin-bottom: var(--b3); font: var(--h3); }
+  .senaryo .cip { border-color: #5d7096; }
+  .hazir { display: grid; gap: var(--b2); padding-bottom: var(--b5); border-bottom: 1px solid #40557f; } .hazir > span { font: var(--kucuk-guclu); }
+  .saat { display: inline-flex; align-items: center; gap: var(--b2); font: var(--kucuk-guclu); } .saat input { min-height: 46px; padding: 0 12px; border: 0; border-radius: var(--r-kontrol); background: var(--beyaz); color: var(--gece); }
+  .satir { display: grid; gap: var(--b2); padding-block: var(--b3); border-top: 1px solid #33476f; transition: opacity var(--hizli); } .satir > span { display: flex; align-items: center; gap: 10px; font: var(--govde-guclu); }
+  .satir[aria-disabled='true'] { opacity: 0.45; pointer-events: none; }
+  .parca { display: flex; padding: 4px; border-radius: 14px; background: var(--gece-panel); }
+  .parca label { flex: 1; display: grid; place-items: center; min-height: 44px; padding: 0 10px; border-radius: 10px; font: var(--kucuk-guclu); cursor: pointer; white-space: nowrap; transition: background-color var(--hizli), color var(--hizli); }
+  .parca label:hover { background: #33476f; } .parca label:has(:checked) { background: var(--lamba); color: var(--gece); } .parca label:has([value='']:checked) { background: #4a5f8c; color: var(--beyaz); }
+  .parca label:has(:focus-visible) { outline: 3px solid var(--lamba); outline-offset: 3px; }
+  .sag { min-width: 0; }
+  .sahne { position: relative; aspect-ratio: 1.15; border-radius: var(--r-buyuk); overflow: hidden; background: var(--gok, var(--sabah)); transition: background-color var(--gun); }
+  :global(html[data-mod='gece']) .sahne { background: #0c1528; }
+  .sahne :global(.yedek) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 350ms; } .canli :global(.yedek) { opacity: 0; }
+  .cumle { min-height: 96px; margin-top: var(--b5); font: 600 21px/31px var(--font-baslik); letter-spacing: -0.01em; }
+  .eylemler { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b3); margin-top: var(--b4); } .bilgi { font: var(--kucuk-guclu); color: var(--lamba); }
+  .saklanan { display: grid; gap: var(--b3); margin-top: var(--b7); padding-top: var(--b5); border-top: 1px solid #40557f; } .saklanan .kucuk, .bos { color: #c3cfe2; }
+  .saklanan :global(li) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b2) var(--b3); padding-block: var(--b3); border-bottom: 1px solid #33476f; } .saklanan :global(li p) { flex: 1 1 280px; }
+  .saklanan :global(li button) { min-height: 44px; padding: 0 16px; border: 1.5px solid #5d7096; border-radius: var(--r-kontrol); background: none; font: var(--kucuk-guclu); } .saklanan :global(li button:hover) { background: var(--beyaz); color: var(--gece); }
+  @media (max-width: 520px) { .parca { flex-wrap: wrap; } }
+  @media (min-width: 768px) { .satir { grid-template-columns: 170px 1fr; align-items: center; } .cumle { font-size: 26px; line-height: 38px; } }
+  @media (min-width: 1100px) { .duzen { grid-template-columns: minmax(0, 1fr) 564px; gap: var(--b8); } .sag { position: sticky; top: 104px; align-self: start; } .cumle { min-height: 114px; } }
+</style>
+<script>
+  import { CIHAZLAR, ROOMS } from '../scripts/home-state.js';
+  import { aktifAd, azHareket, bildir, dil, durum as ortak, genis, kaydet, sahneEkle } from '../scripts/ev-kontrol.js';
+  const bolum = document.querySelector<HTMLElement>('.senaryo')!, form = bolum.querySelector('form')!, sahne = bolum.querySelector<HTMLElement>('.sahne')!, M = JSON.parse(bolum.dataset.metin!), T = M.t, durum = ortak as any;
+  type Kural = { tetik: string; saat: string; yer: string; eylem: Record<string, string> };
+  const EYLEM = Object.keys(T.eylem), ANAHTAR = 'hane-kurallar';
+  const SABLON: Record<string, Kural> = {
+    film: { tetik: 'film', saat: '20:30', yer: 'salon', eylem: { isik: '20', perde: '0' } },
+    cikis: { tetik: 'cikis', saat: '08:40', yer: 'tum', eylem: { isik: '0', hedef: '17', cihaz: '0', kapi: '1' } },
+    uyku: { tetik: 'saat', saat: '23:30', yer: 'tum', eylem: { isik: '0', perde: '0', hedef: '19', cihaz: '0', kapi: '1' } },
+    sabah: { tetik: 'saat', saat: '07:00', yer: 'yatak', eylem: { perde: '100', hedef: '22' } },
+  };
+  const radyo = (ad: string, v: string) => form.querySelector<HTMLInputElement>(`[name="${ad}"][value="${v}"]`)!;
+  const oku = (): Kural => { const f = new FormData(form), yer = f.get('yer') as string, eylem: Record<string, string> = {}; for (const e of EYLEM) { const v = f.get('e-' + e) as string; if (v && !(e === 'perde' && yer === 'banyo')) eylem[e] = v; } return { tetik: f.get('tetik') as string, saat: (f.get('saat') as string) || '00:00', yer, eylem }; };
+  const doldur = (k: Kural) => { radyo('tetik', k.tetik).checked = true; radyo('yer', k.yer).checked = true; form.querySelector<HTMLInputElement>('[name=saat]')!.value = k.saat; for (const e of EYLEM) radyo('e-' + e, k.eylem[e] ?? '').checked = true; };
+
+  // Seçimler okunur bir cümleye dönüşür
+  const birlestir = (L: string[]) => (L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} ${T.ve} ${L.at(-1)}`);
+  const cumle = (k: Kural) => {
+    const soz = (e: string) => T.secenek[e].find((s: string[]) => s[0] === k.eylem[e])[2], oda = EYLEM.filter((e) => e !== 'kapi' && k.eylem[e]).map(soz), kapi = k.eylem.kapi ? [soz('kapi')] : [];
+    if (!oda.length && !kapi.length) return '';
+    const ne = T.tetikCumle[k.tetik].replace('{s}', dil === 'tr' ? k.saat.replace(':', '.') : k.saat), yer = oda.length ? (k.yer === 'tum' ? T.yerTum : T.yer[k.yer]) : '';
+    if (dil === 'tr') return `${[ne, yer, birlestir([...oda, ...kapi])].filter(Boolean).join(' ')}.`;
+    return `${ne}, ${birlestir([...(oda.length ? [`${birlestir(oda)} ${yer}`] : []), ...kapi])}.`;
+  };
+  const bilgi = bolum.querySelector<HTMLElement>('.bilgi')!; let z: ReturnType<typeof setTimeout>;
+  const haber = (m: string) => { bilgi.textContent = m; clearTimeout(z); z = setTimeout(() => { bilgi.textContent = ''; }, 3500); };
+
+  let ev: any;
+  const bak = (aninda = false) => { if (ev && aktifAd() === 'senaryo') { const y = (new FormData(form).get('yer') as string); ev.git(y === 'tum' ? 'hero' : y, { kay: 0, aninda }); } };
+  const goster = () => {
+    const k = oku(), c = cumle(k), p = bolum.querySelector<HTMLElement>('.cumle')!; if (p.textContent !== (c || T.bos)) p.textContent = c || T.bos;
+    form.querySelector<HTMLElement>('.saat')!.hidden = k.tetik !== 'saat';
+    const pr = form.querySelector<HTMLElement>('[data-eylem=perde]')!; pr.setAttribute('aria-disabled', String(k.yer === 'banyo')); pr.querySelectorAll('input').forEach((i) => { i.disabled = k.yer === 'banyo'; });
+    for (const s of ['dene', 'sakla']) bolum.querySelector<HTMLButtonElement>('.' + s)!.disabled = !c;
+  };
+  const gokAl = (k: Kural) => { if (k.tetik !== 'saat') return k.tetik === 'cikis' ? 'sabah' : 'aksam'; const s = parseInt(k.saat); return s >= 6 && s < 17 ? 'sabah' : s >= 17 && s < 21 ? 'aksam' : 'gece'; };
+  const calistir = (k: Kural) => {
+    durum.mod = gokAl(k); if (k.tetik === 'film') durum.odalar.salon.cihaz.tv = true;
+    for (const o of k.yer === 'tum' ? ROOMS : [k.yer]) {
+      const d = durum.odalar[o], e = k.eylem;
+      if (e.isik) d.isik = +e.isik; if (e.perde) d.perde = +e.perde; if (e.hedef) d.hedef = +e.hedef;
+      if (e.cihaz) for (const c of (CIHAZLAR as any)[o]) if (c !== 'pencere' && !(k.tetik === 'film' && c === 'tv')) d.cihaz[c] = false;
+    }
+    if (k.eylem.kapi) durum.kapi = true;
+    bildir(); kaydet('kural', k.eylem.kapi ? 'guvenlik' : 'cihaz', M.kural.replace('{v}', cumle(k))); haber(T.denendi);
+    if (!genis.matches) sahne.scrollIntoView({ block: 'center', behavior: azHareket ? 'auto' : 'smooth' });
+  };
+
+  // Saklanan kurallar: yalnızca bu tarayıcıda. Bozuk kayıt sessizce atlanır.
+  const gecerli = (k: any): k is Kural => k && T.tetik[k.tetik] && (k.yer === 'tum' || T.yer[k.yer]) && /^\d\d:\d\d$/.test(k.saat) && k.eylem && Object.entries(k.eylem).every(([e, v]) => T.secenek[e]?.some((s: string[]) => s[0] === v));
+  let kurallar: Kural[] = []; try { const v = JSON.parse(localStorage.getItem(ANAHTAR) ?? '[]'); if (Array.isArray(v)) kurallar = v.filter(gecerli); } catch { /* depolama kapalı */ }
+  const liste = bolum.querySelector('.saklanan ul')!;
+  const dugme = (m: string, f: () => void, etiket?: string) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = m; if (etiket) b.setAttribute('aria-label', etiket); b.addEventListener('click', f); return b; };
+  const listele = () => {
+    bolum.querySelector<HTMLElement>('.bos')!.hidden = kurallar.length > 0;
+    liste.replaceChildren(...kurallar.map((k) => { const li = document.createElement('li'), p = document.createElement('p'), c = cumle(k); p.textContent = c; li.append(p, dugme(T.dene, () => { doldur(k); goster(); bak(); calistir(k); }, `${T.dene}: ${c}`), dugme(T.sil, () => { kurallar = kurallar.filter((x) => x !== k); yazDepo(); listele(); bolum.querySelector<HTMLElement>('.sakla')!.focus({ preventScroll: true }); }, `${T.sil}: ${c}`)); return li; }));
+  };
+  const yazDepo = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(kurallar)); } catch { /* depolama kapalı */ } };
+
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', (e) => { goster(); if ((e.target as HTMLInputElement).name === 'yer') bak(); });
+  form.querySelectorAll<HTMLElement>('[data-sablon]').forEach((b) => b.addEventListener('click', () => { doldur(SABLON[b.dataset.sablon!]); goster(); bak(); }));
+  bolum.querySelector('.dene')!.addEventListener('click', () => calistir(oku()));
+  bolum.querySelector('.sakla')!.addEventListener('click', () => { const k = oku(), c = cumle(k); if (!kurallar.some((x) => cumle(x) === c)) { kurallar = [k, ...kurallar].slice(0, 8); yazDepo(); listele(); } haber(T.saklandi); });
+  sahneEkle('senaryo', { bolum, kok: sahne, yuva: sahne.querySelector('.ev-yuva'), canliDurum: true, oda: (o: string) => { radyo('yer', o).checked = true; goster(); bak(); }, gir: (e: any) => { ev = e; e.guncelle(durum); bak(true); } });
+  goster(); listele();
+</script>

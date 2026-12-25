@@ -1,45 +1,99 @@
 ---
 import { Picture } from 'astro:assets';
-import a from '../assets/ev/oda-uyanis.webp'; import b from '../assets/ev/oda-mutfak.webp'; import c from '../assets/ev/garaj.webp'; import d from '../assets/ev/oda-gece.webp';
+import uyanis from '../assets/ev/oda-uyanis.webp'; import mutfak from '../assets/ev/oda-mutfak.webp'; import salon from '../assets/ev/oda-salon.webp'; import cati from '../assets/ev/cati.webp'; import garaj from '../assets/ev/garaj.webp'; import gece from '../assets/ev/oda-gece-acik.webp'; import tam from '../assets/ev/ev-gece-tam.webp';
 import { metin } from '../i18n/index.js';
-const t = metin[Astro.props.dil].ana.gun;
-const g = [a, b, c, d];
+import Ikon from './Ikon.astro';
+const { dil } = Astro.props;
+const t = metin[dil].ana.gun, yedek = [uyanis, mutfak, salon, cati, garaj, gece, tam];
+const kw = (n: number) => n.toLocaleString(dil, { minimumFractionDigits: 1 });
 ---
-<section class="bolum" aria-labelledby="gun-baslik">
-  <div class="kap">
-    <div class="grid bas"><h2 id="gun-baslik">{t.baslik}</h2><p class="ikincil">{t.giris}</p></div>
-    <div class="grid gun">
-      <div class="gorseller">{t.adimlar.map((x, i) => <Picture src={g[i]} alt={x.alt} class:list={['gorsel', { acik: i === 0 }]} widths={[400, 800, 1400]} sizes="(min-width: 1100px) 690px, 92vw" formats={['avif', 'webp']} loading="lazy" aria-hidden={i ? 'true' : undefined} />)}</div>
-      <ol>{t.adimlar.map((x, i) => (
-        <li class:list={{ acik: i === 0 }}><h3><button type="button" aria-expanded={String(i === 0)} aria-controls={`gun-${i}`}><time>{x.saat}</time>{x.ad}</button></h3><div class="ac" id={`gun-${i}`}><p>{x.metin}</p></div></li>
-      ))}</ol>
+<section class="gun" aria-labelledby="gun-baslik" data-adim="0">
+  <div class="kap ust-yazi"><h2 id="gun-baslik">{t.baslik}</h2><p>{t.giris}</p></div>
+  <div class="yol">
+    <div class="sabit">
+      <div class="sahne" aria-hidden="true">
+        {yedek.map((g, i) => <Picture src={g} alt="" class:list={['yedek', { acik: i === 0 }]} widths={[480, 960, 1400]} sizes="(min-width: 1100px) 900px, 100vw" formats={['avif', 'webp']} loading="lazy" />)}
+        <div class="ev-yuva"></div>
+      </div>
+      <nav class="kap cizelge" aria-label={t.saatler}><ol>{t.adimlar.map((a, i) => <li><button type="button" data-gun={i} aria-current={i === 0 ? 'step' : undefined} aria-label={`${a.saat} ${a.ad}`}><i></i><span>{a.saat}</span></button></li>)}</ol></nav>
     </div>
+    <ol class="adimlar">
+      {t.adimlar.map((a, i) => (
+        <li data-i={i}><div class="kap"><article>
+          <time>{a.saat}</time>
+          <h3>{a.ad}</h3><p>{a.metin}</p>
+          <h4>{t.yaptik}</h4>
+          <ul>{a.is.map(([ik, m]) => <li><Ikon ad={ik} boyut={20} />{m}</li>)}</ul>
+          <dl>{[['guc', a.kw], ['gunes', a.gunes]].map(([k, v]) => <div class={k as string} style={`--o:${((v as number) / 3) * 100}%`}><dt>{t[k as 'guc']}</dt><dd>{kw(v as number)} kW</dd></div>)}</dl>
+        </article></div></li>
+      ))}
+    </ol>
   </div>
 </section>
 <style>
-  .bas { margin-bottom: var(--b7); gap: var(--b4) var(--aralik); }
-  .gorseller { position: relative; aspect-ratio: 1.4; border-radius: var(--r-buyuk); overflow: hidden; background: var(--sabah); }
-  .gorseller :global(.gorsel) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 500ms; }
-  .gorseller :global(.gorsel.acik) { opacity: 1; }
-  li { border-radius: var(--r-panel); transition: background-color var(--hizli); }
-  li.acik { background: var(--sis); }
-  h3 button { display: flex; align-items: center; gap: var(--b4); width: 100%; min-height: 64px; padding: var(--b4); border: 0; border-radius: var(--r-panel); background: none; font: var(--h3); text-align: left; }
-  h3 button:hover time { background: var(--lamba); }
-  time { flex: none; padding: 4px 10px; border-radius: 8px; background: var(--sabah); font: 600 17px/24px var(--font-govde); transition: background-color var(--hizli); }
-  .acik time { background: var(--lamba); }
-  .ac { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 300ms, visibility 300ms; }
-  .acik .ac { grid-template-rows: 1fr; visibility: visible; }
-  .ac p { overflow: hidden; padding-inline: var(--b4); }
-  .acik .ac p { padding-bottom: var(--b5); }
+  .gun { --kart: var(--beyaz); --kart-metin: var(--gece); --oluk: var(--pasif); position: relative; background: var(--gok, var(--sabah)); color: var(--gok-metin, var(--gece)); transition: background-color var(--gun), color var(--gun); }
+  :global(html[data-mod='gece']) .gun { --kart: var(--gece-panel); --kart-metin: var(--beyaz); --oluk: #40557f; --odak: var(--lamba); }
+  .ust-yazi { display: grid; gap: var(--b3); padding-top: var(--bolum); }
+  .yol { position: relative; }
+  .sabit { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .sahne { position: absolute; inset: 72px 0 auto; height: 50svh; }
+  .sahne :global(.yedek) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 500ms; }
+  .sahne :global(.yedek.acik) { opacity: 1; } .canli :global(.yedek) { opacity: 0 !important; }
+  .cizelge { display: none; }
+  .adimlar { position: relative; margin-top: -100svh; pointer-events: none; }
+  .adimlar > li { display: flex; align-items: flex-end; min-height: 100svh; padding-bottom: 20px; }
+  .adimlar > li:not(:last-child) { margin-bottom: 25svh; }
+  article { padding: var(--b4) 20px 20px; border-radius: var(--r-panel); background: var(--kart); color: var(--kart-metin); pointer-events: auto; transition: background-color var(--gun), color var(--gun); }
+  time { font: 600 19px/26px var(--font-baslik); }
+  h3 { margin-top: 2px; } article > p { margin-top: var(--b2); }
+  h4 { margin-top: var(--b3); font: var(--kucuk-guclu); }
+  article ul li { display: flex; align-items: center; gap: 10px; padding-top: var(--b2); font: var(--kucuk); } article ul :global(svg) { flex: none; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--b4); margin-top: var(--b4); }
+  dl div { display: grid; grid-template-columns: 1fr auto; font: var(--kucuk); } dd { margin: 0; font-weight: 600; }
+  dl div { --renk: #3f93cc; } dl .gunes { --renk: var(--lamba); }
+  dl div::after { content: ''; grid-column: 1 / -1; height: 8px; margin-top: 6px; border-radius: 4px; background: linear-gradient(90deg, var(--renk) var(--o), var(--oluk) var(--o)); }
   @media (min-width: 1100px) {
-    .bas h2 { grid-column: 1 / span 6; } .bas p { grid-column: 8 / -1; align-self: end; }
-    .gun { align-items: center; } .gorseller { grid-column: 1 / span 7; } ol { grid-column: 8 / -1; min-height: 400px; }
+    .ust-yazi { grid-template-columns: repeat(12, 1fr); column-gap: var(--aralik); } .ust-yazi h2 { grid-column: 1 / span 7; } .ust-yazi p { grid-column: 8 / -1; align-self: end; }
+    .sahne { inset: 88px 0 0; height: auto; } .sahne :global(.yedek) { left: 34%; width: 66%; }
+    .adimlar > li { align-items: center; padding: 88px 0 90px; } .adimlar > li:not(:last-child) { margin-bottom: 0; }
+    article { width: 408px; padding: var(--b6); border-radius: 26px; }
+    article ul li { padding-top: 10px; font: 400 16px/24px var(--font-govde); }
+    .cizelge { position: absolute; inset: auto 0 24px; z-index: 2; display: block; }
+    .cizelge ol { position: relative; display: flex; justify-content: space-between; width: fit-content; gap: 0; margin-left: auto; padding: 6px 10px; border-radius: 18px; background: var(--kart); color: var(--kart-metin); transition: background-color var(--gun), color var(--gun); }
+    .cizelge button { display: grid; justify-items: center; gap: 6px; min-width: 84px; min-height: 52px; padding: 8px 0 4px; border: 0; background: none; font: var(--kucuk-guclu); position: relative; }
+    .cizelge i { position: relative; z-index: 1; width: 14px; height: 14px; border: 3px solid var(--kart); border-radius: 50%; background: var(--kenar); box-shadow: 0 0 0 2px var(--kenar); transition: background-color var(--hizli), box-shadow var(--hizli); }
+    .cizelge li + li button::before { content: ''; position: absolute; top: 14px; right: 50%; width: 100%; height: 2px; background: var(--kenar); }
+    .cizelge button:hover i, .cizelge [aria-current] i { background: var(--lamba); box-shadow: 0 0 0 3px var(--lamba-koyu); }
   }
 </style>
 <script>
-  const satir = [...document.querySelectorAll<HTMLElement>('.gun li')], gorsel = [...document.querySelectorAll('.gorsel')];
-  satir.forEach((li, i) => li.querySelector('button')!.addEventListener('click', () => {
-    satir.forEach((s, j) => { s.classList.toggle('acik', i === j); s.querySelector('button')!.setAttribute('aria-expanded', String(i === j)); });
-    gorsel.forEach((g, j) => { g.classList.toggle('acik', i === j); i === j ? g.removeAttribute('aria-hidden') : g.setAttribute('aria-hidden', 'true'); });
-  }));
+  import { ROOMS, evKur } from '../scripts/home-state.js';
+  import { aktifAd, azHareket, durum, genis, sahneEkle } from '../scripts/ev-kontrol.js';
+  const bolum = document.querySelector<HTMLElement>('.gun')!, sahne = bolum.querySelector<HTMLElement>('.sahne')!, kok = document.documentElement;
+  const satir = [...bolum.querySelectorAll<HTMLElement>('.adimlar > li')], dugme = [...bolum.querySelectorAll<HTMLElement>('[data-gun]')], yedek = [...bolum.querySelectorAll('.yedek')];
+
+  // Her adım: günün ışığı, bakılan yer ve o anda evde değişenler. "sonra" kısa bir beklemeyle uygulanır.
+  type Oda = Record<string, any>;
+  const sakin = (mod: string, perde: number, isik: Record<string, number> = {}) => { const e: any = evKur(mod); for (const o of ROOMS) { const d: Oda = e.odalar[o]; d.isik = isik[o] ?? 0; d.perde = perde; for (const c in d.cihaz) d.cihaz[c] = false; } return e; };
+  const ADIM: { mod: string; gor: string; kur: () => any; sonra?: (e: any) => string | void; bekle?: number }[] = [
+    { mod: 'sabah', gor: 'yatak', kur: () => sakin('sabah', 0), sonra: (e) => { e.odalar.yatak.perde = 100; e.odalar.yatak.hedef = 21; }, bekle: 500 },
+    { mod: 'sabah', gor: 'mutfak', kur: () => sakin('sabah', 100), sonra: (e) => { e.odalar.mutfak.isik = 80; e.odalar.mutfak.cihaz.kahve = true; }, bekle: 700 },
+    { mod: 'sabah', gor: 'salon', kur: () => { const e = sakin('sabah', 100); e.odalar.salon.cihaz.robot = true; for (const o of ROOMS) e.odalar[o].hedef = 17; return e; } },
+    { mod: 'sabah', gor: 'cati', kur: () => sakin('sabah', 100), sonra: (e) => { e.odalar.banyo.cihaz.camasir = true; return 'banyo'; }, bekle: 2600 },
+    { mod: 'aksam', gor: 'garaj', kur: () => sakin('aksam', 60, { salon: 90, mutfak: 85 }) },
+    { mod: 'gece', gor: 'salon', kur: () => sakin('gece', 80, { salon: 90 }), sonra: (e) => { const s = e.odalar.salon; s.cihaz.tv = true; s.isik = 20; s.perde = 0; }, bekle: 700 },
+    { mod: 'gece', gor: 'hero', kur: () => sakin('gece', 60, { salon: 80, mutfak: 80, yatak: 70, calisma: 60, banyo: 50 }), sonra: (e) => { for (const o of ROOMS) { e.odalar[o].isik = 0; e.odalar[o].perde = 0; } e.odalar.mutfak.cihaz.bulasik = true; }, bekle: 2000 },
+  ];
+  let i = 0, ev: any, saat: ReturnType<typeof setTimeout>;
+  const bak = (gor: string, aninda = false) => ev.git(gor, { kay: genis.matches ? -Math.min(230, innerWidth * 0.15) : 0, aninda });
+  const oyna = (aninda = false) => {
+    clearTimeout(saat); if (aktifAd() !== 'gun') return; const a = ADIM[i]; kok.dataset.mod = a.mod; if (!ev) return;
+    const e = a.kur(); bak(a.gor, aninda); ev.guncelle(e);
+    if (a.sonra) saat = setTimeout(() => { const g = a.sonra!(e); ev.guncelle(e); if (g) bak(g); }, azHareket ? 0 : a.bekle);
+  };
+  const sec = (n: number) => { if (n === i) return; i = n; bolum.dataset.adim = String(n); yedek.forEach((y, j) => y.classList.toggle('acik', j === n)); dugme.forEach((b, j) => (j === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))); oyna(); };
+  const goz = new IntersectionObserver((L) => { for (const x of L) if (x.isIntersecting) sec(+(x.target as HTMLElement).dataset.i!); }, { rootMargin: '-50% 0px -49% 0px' });
+  satir.forEach((s) => goz.observe(s));
+  dugme.forEach((b, n) => b.addEventListener('click', () => scrollTo({ top: satir[n].getBoundingClientRect().top + scrollY + 1, behavior: azHareket ? 'auto' : 'smooth' })));
+  sahneEkle('gun', { bolum, kok: sahne, yuva: sahne.querySelector('.ev-yuva'), basla: () => { kok.dataset.mod = ADIM[i].mod; }, cik: () => { clearTimeout(saat); kok.dataset.mod = (durum as any).mod; }, gir: (e: any) => { ev = e; oyna(true); } });
 </script>

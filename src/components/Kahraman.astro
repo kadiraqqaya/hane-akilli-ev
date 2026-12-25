@@ -11,7 +11,7 @@ const kume = (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') => 
 const evler = await Promise.all(([['sabah', sg, sk], ['aksam', ag, ak], ['gece', gg, gk]] as const).map(async ([m, g, k]) => ({ m, ga: await kume(g, [1200, 2016], 'avif'), ka: await kume(k, [420, 720, 1092], 'avif'), k: await kume(k, [720], 'webp') })));
 const ilk = evKur('sabah');
 const sayi = (n: number, b: number) => n.toLocaleString(dil, { minimumFractionDigits: b, maximumFractionDigits: b });
-const veri = { modlar: t.modlar, odalar: t.odalar, k };
+const veri = { modlar: t.modlar, odalar: t.odalar, k, olay: t.guvenlik.olay };
 const noktaIkon: Record<string, string> = { isik: 'lamba' };
 const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) ? ['perde'] : []), ...CIHAZLAR[o]].map((c) => `${o}.${c}`));
 ---
@@ -21,7 +21,7 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
       <picture><source media="(min-width: 1100px)" type="image/avif" srcset={ga.srcSet.attribute} sizes="100vw" /><source type="image/avif" srcset={ka.srcSet.attribute} sizes="100vw" />
         <img class="kare" src={kw.src} alt={m === 'sabah' ? t.evAlt : ''} data-kare={m} width="1092" height="1092" loading={m === 'sabah' ? 'eager' : 'lazy'} fetchpriority={m === 'sabah' ? 'high' : 'low'} decoding="async" /></picture>
     ))}
-    <canvas aria-hidden="true"></canvas>
+    <div class="ev-yuva" aria-hidden="true"><canvas class="ev-tuval"></canvas></div>
     <div class="etiketler">{ROOMS.map((o) => <button type="button" class="etiket-oda" data-git={o} tabindex="-1" aria-hidden="true"><b>{t.odalar[o]}</b><span data-derece={o}>{sayi(ilk.odalar[o].derece, 1)}°</span></button>)}</div>
     <div class="noktalar" aria-hidden="true">{noktalar.map((n) => { const c = n.split('.')[1]; return <button type="button" tabindex="-1" class="nokta" data-nokta={n} title={c === 'isik' ? k.isik : c === 'perde' ? k.perde : k.cihaz[c]}><Ikon ad={noktaIkon[c] ?? c} boyut={20} /></button>; })}</div>
     <p class="yukleme" role="status" hidden>{k.yukleniyor}</p>
@@ -72,13 +72,10 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   :global(html[data-mod='gece']) .kahraman { --kart: var(--gece-panel); --kart-metin: var(--beyaz); --kart-ikincil: #c3cfe2; --oluk: #40557f; --kutu: #2c4370; --odak: var(--lamba); }
   .sahne { position: relative; aspect-ratio: 1; margin-top: var(--b2); }
   .sahne picture { display: contents; }
-  .sahne .kare, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sahne .kare { position: absolute; inset: 0; width: 100%; height: 100%; }
   .sahne .kare { object-fit: contain; opacity: 0; transition: opacity var(--gun); }
   :global(html:not([data-mod])) .sahne [data-kare='sabah'], :global(html[data-mod='sabah']) .sahne [data-kare='sabah'],
   :global(html[data-mod='aksam']) .sahne [data-kare='aksam'], :global(html[data-mod='gece']) .sahne [data-kare='gece'] { opacity: 1; }
-  canvas { opacity: 0; touch-action: pan-y; cursor: grab; transition: opacity 500ms; }
-  canvas:active { cursor: grabbing; }
-  .canli canvas { opacity: 1; }
   .canli .kare { opacity: 0 !important; transition: opacity 400ms 300ms; }
   .yukleme { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; padding: 8px 16px; border-radius: var(--r-tam); background: var(--kart); color: var(--kart-metin); font: var(--kucuk-guclu); }
 
@@ -186,19 +183,20 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   }
 </style>
 <script>
-  import { CIHAZLAR, KW, MODES, PERDELI, ROOMS, evKur, evKw, ilerle, modUygula, petek } from '../scripts/home-state.js';
-  const kok = document.documentElement, dil = kok.lang;
-  const bolum = document.querySelector<HTMLElement>('.kahraman')!, sahne = bolum.querySelector<HTMLElement>('.sahne')!, tuval = sahne.querySelector('canvas')!;
+  import { KW, MODES, ROOMS, evKw, modUygula, petek } from '../scripts/home-state.js';
+  import { aktifAd, azHareket, bildir, durum as ortak, genis, izle, kaydet, sahneEkle, sayi, yenile, yukle, yuzde } from '../scripts/ev-kontrol.js';
+  const kok = document.documentElement;
+  const bolum = document.querySelector<HTMLElement>('.kahraman')!, sahne = bolum.querySelector<HTMLElement>('.sahne')!;
   const M = JSON.parse(bolum.dataset.metin!), K = M.k;
   const tum = <T extends HTMLElement>(s: string, k: ParentNode = bolum) => [...k.querySelectorAll<T>(s)];
-  const sayi = (n: number, k: number) => n.toLocaleString(dil, { minimumFractionDigits: k, maximumFractionDigits: k });
-  const yuzde = (n: number) => (dil === 'tr' ? `%${n}` : `${n}%`);
-  const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches, genis = matchMedia('(min-width: 1100px)');
-  const durum: any = evKur('sabah'); let ev: any, yukleniyor: Promise<void> | undefined, gorunum = 'ev';
+  const durum: any = ortak; let ev: any, gorunum = 'ev';
+  const olay = (o: string, tur: string, ad: string, v: Record<string, string>) => kaydet(o + ad, tur, M.olay[ad.split('.')[0]].replace(/\{(\w)\}/g, (_: string, x: string) => v[x]));
   const yaz = (e: Element | null, m: string) => { if (e && e.textContent !== m) e.textContent = m; };
 
   const petekMetni = (d: any) => (d.cihaz.pencere ? K.petek.pencere : d.cihaz.klima ? K.petek.klima : petek(d) > 0.45 ? K.petek.isitiyor : petek(d) > 0.02 ? K.petek.tutuyor : K.petek.kapali);
   const goster = () => {
+    if (aktifAd() !== 'gun' && (kok.dataset.mod ?? 'sabah') !== durum.mod) kok.dataset.mod = durum.mod;
+    const r = bolum.querySelector<HTMLInputElement>(`[name=mod][value=${durum.mod}]`)!; if (!r.checked) { r.checked = true; yaz(bolum.querySelector('.durum'), M.modlar[durum.mod].durum); }
     for (const o of ROOMS) {
       const d = durum.odalar[o], p = bolum.querySelector<HTMLElement>(`[data-panel=${o}]`)!;
       tum(`[data-derece=${o}]`).forEach((e) => yaz(e, sayi(d.derece, 1) + '°'));
@@ -217,28 +215,25 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
     yaz(bolum.querySelector('[data-o=kw]'), sayi(evKw(durum), 2) + ' kW'); yaz(bolum.querySelector('[data-o=gunes]'), sayi((MODES as any)[durum.mod].gunes, 1) + ' kW');
     yaz(bolum.querySelector('[data-o=ic]'), sayi(ROOMS.reduce((t, o) => t + durum.odalar[o].derece, 0) / ROOMS.length, 1) + '°');
   };
-  const degisti = () => { goster(); ev?.guncelle(durum); yukle(); };
+  const degisti = () => { bildir(); baslat(); };
+
+  // Yapılan her iş ev günlüğüne düşer
+  const ayarYaz = (o: string, a: string) => { const v = durum.odalar[o][a], O = M.odalar[o]; if (a === 'hedef') olay(o, 'isi', 'hedef', { o: O, v: sayi(v, 1) + '°' }); else olay(o, 'isik', a === 'isik' && !v ? 'isikKapali' : a, { o: O, v: yuzde(v) }); };
+  const cihazCevir = (o: string, c: string) => { const d = durum.odalar[o].cihaz; d[c] = !d[c]; olay(o + c, c === 'pencere' ? 'guvenlik' : 'cihaz', d[c] ? 'ac' : 'kapat', { o: M.odalar[o], c: K.cihaz[c].toLocaleLowerCase(kok.lang) }); };
 
   // Etiket ve cihaz düğmelerini 3B noktaların üstünde tutar
-  let N: any; const ETIKET: any = { salon: [-4.3, 2.5, 1.9], mutfak: [0.5, 0.35, 2.1], banyo: [3.8, 2.45, 1.9], yatak: [-4.3, 5.42, 1.9], calisma: [-0.3, 3.25, 1.9] };
-  const yerlestir = (gor: string, iz: (p: number[]) => number[]) => {
+  const ETIKET: any = { salon: [-4.3, 2.5, 1.9], mutfak: [0.5, 0.35, 2.1], banyo: [3.8, 2.45, 1.9], yatak: [-4.3, 5.42, 1.9], calisma: [-0.3, 3.25, 1.9] };
+  const yerlestir = (gor: string, iz: (p: number[]) => number[], N: any) => {
     if (gor === 'hero') tum('.etiket-oda').forEach((e) => { const [x, y] = iz(ETIKET[e.dataset.git!]); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; });
     else tum('[data-nokta]').forEach((e) => { const ait = e.dataset.nokta!.startsWith(gor + '.'); e.classList.toggle('gorunur', ait); if (ait) { const [x, y] = iz(N[e.dataset.nokta!]); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } });
   };
 
   // Three.js ve model yalnızca gerektiğinde iner; o ana kadar aynı kadrajdan alınmış görsel görünür.
-  const yukle = () => (yukleniyor ??= (async () => {
-    const y = bolum.querySelector<HTMLElement>('.yukleme')!, z = setTimeout(() => { y.hidden = false; }, 600);
-    try {
-      const { createHouse, NOKTALAR } = await import('../scripts/house.js'); N = NOKTALAR;
-      ev = await createHouse(tuval, { durum, reduced: azHareket, kucuk: !genis.matches, onKare: yerlestir, onOda: git });
-      kamera(true); sahne.classList.add('canli');
-    } catch (e) { console.warn('3B sahne açılamadı, görsel kullanılıyor.', e); }
-    clearTimeout(z); y.hidden = true;
-  })());
-  const kamera = (aninda = false) => ev?.git(gorunum === 'ev' ? 'hero' : gorunum, { kay: genis.matches ? (gorunum === 'ev' ? -Math.min(300, innerWidth * 0.175) : 215) : 0, aninda });
+  const baslat = () => { const y = bolum.querySelector<HTMLElement>('.yukleme')!, z = setTimeout(() => { y.hidden = false; }, 600); yukle().finally(() => { clearTimeout(z); y.hidden = true; }); };
+  sahneEkle('ana', { bolum, kok: sahne, yuva: sahne.querySelector('.ev-yuva'), canliDurum: true, kare: yerlestir, oda: (o: string) => git(o), gir: (e: any) => { ev = e; e.guncelle(durum); kamera(true); } });
+  const kamera = (aninda = false) => aktifAd() === 'ana' && ev?.git(gorunum === 'ev' ? 'hero' : gorunum, { kay: genis.matches ? (gorunum === 'ev' ? -Math.min(300, innerWidth * 0.175) : 215) : 0, aninda });
   function git(o: string) {
-    if (o === gorunum) return; gorunum = o; bolum.dataset.gorunum = o; yukle();
+    if (o === gorunum) return; gorunum = o; bolum.dataset.gorunum = o; baslat();
     tum('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== o; });
     tum('.oda-sec button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.git === o)));
     if (o === 'ev') tum('.nokta').forEach((n) => n.classList.remove('gorunur'));
@@ -246,29 +241,27 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
     if (!genis.matches && o !== 'ev') scrollTo({ top: sahne.getBoundingClientRect().top + scrollY - 76, behavior: azHareket ? 'auto' : 'smooth' });
   }
   tum('[data-git]').forEach((b) => b.addEventListener('click', () => { git(b.dataset.git!); if (b.classList.contains('geri')) bolum.querySelector<HTMLElement>('.oda-sec button')!.focus({ preventScroll: true }); }));
-  genis.addEventListener('change', () => kamera());
   bolum.addEventListener('keydown', (e) => { if (e.key === 'Escape' && gorunum !== 'ev') { git('ev'); bolum.querySelector<HTMLElement>('.oda-sec button')!.focus({ preventScroll: true }); } });
 
-  bolum.querySelectorAll<HTMLInputElement>('[name=mod]').forEach((r) => r.addEventListener('change', () => { modUygula(durum, r.value); kok.dataset.mod = r.value; yaz(bolum.querySelector('.durum'), M.modlar[r.value].durum); degisti(); }));
+  bolum.querySelectorAll<HTMLInputElement>('[name=mod]').forEach((r) => r.addEventListener('change', () => { modUygula(durum, r.value); olay('', 'cihaz', 'mod', { v: M.modlar[r.value].ad }); yaz(bolum.querySelector('.durum'), M.modlar[r.value].durum); degisti(); }));
   tum('[data-panel]').forEach((p) => {
-    const d = durum.odalar[p.dataset.panel!];
-    p.addEventListener('input', (e) => { const g = e.target as HTMLInputElement; if (g.dataset.ayar) { d[g.dataset.ayar] = +g.value; degisti(); } });
-    p.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-cihaz],[data-adim]'); if (!b) return; if (b.dataset.cihaz) d.cihaz[b.dataset.cihaz] = !d.cihaz[b.dataset.cihaz]; else d.hedef = Math.min(28, Math.max(15, d.hedef + +b.dataset.adim!)); degisti(); });
+    const o = p.dataset.panel!, d = durum.odalar[o];
+    p.addEventListener('input', (e) => { const g = e.target as HTMLInputElement; if (g.dataset.ayar) { d[g.dataset.ayar] = +g.value; ayarYaz(o, g.dataset.ayar); degisti(); } });
+    p.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-cihaz],[data-adim]'); if (!b) return; if (b.dataset.cihaz) cihazCevir(o, b.dataset.cihaz); else { d.hedef = Math.min(28, Math.max(15, d.hedef + +b.dataset.adim!)); ayarYaz(o, 'hedef'); } degisti(); });
     // Kadranı daire boyunca sürükleme
     const kadran = p.querySelector<HTMLElement>('.kadran')!, g = kadran.querySelector('input')!; let tut = false;
-    const aci = (e: PointerEvent) => { const k = kadran.getBoundingClientRect(); let a = (Math.atan2(e.clientX - k.left - k.width / 2, -(e.clientY - k.top - k.height / 2)) * 180) / Math.PI; a = Math.max(-135, Math.min(135, a)); d.hedef = Math.round((15 + ((a + 135) / 270) * 13) * 2) / 2; degisti(); };
+    const aci = (e: PointerEvent) => { const k = kadran.getBoundingClientRect(); let a = (Math.atan2(e.clientX - k.left - k.width / 2, -(e.clientY - k.top - k.height / 2)) * 180) / Math.PI; a = Math.max(-135, Math.min(135, a)); d.hedef = Math.round((15 + ((a + 135) / 270) * 13) * 2) / 2; ayarYaz(o, 'hedef'); degisti(); };
     g.addEventListener('pointerdown', (e) => { e.preventDefault(); g.focus({ focusVisible: false } as any); tut = true; g.setPointerCapture(e.pointerId); aci(e); });
     g.addEventListener('pointermove', (e) => tut && aci(e)); for (const n of ['pointerup', 'pointercancel']) g.addEventListener(n, () => { tut = false; });
   });
   tum('[data-nokta]').forEach((n) => n.addEventListener('click', () => {
     const [o, c] = n.dataset.nokta!.split('.'), d = durum.odalar[o];
-    if (c === 'isik') d.isik = d.isik ? 0 : 80; else if (c === 'perde') d.perde = d.perde > 50 ? 0 : 100; else if (c === 'petek') d.hedef = petek(d) > 0.02 ? Math.max(15, Math.floor(d.derece) - 2) : Math.min(28, Math.ceil(d.derece) + 2); else d.cihaz[c] = !d.cihaz[c];
+    if (c === 'isik') { d.isik = d.isik ? 0 : 80; ayarYaz(o, 'isik'); } else if (c === 'perde') { d.perde = d.perde > 50 ? 0 : 100; ayarYaz(o, 'perde'); } else if (c === 'petek') { d.hedef = petek(d) > 0.02 ? Math.max(15, Math.floor(d.derece) - 2) : Math.min(28, Math.ceil(d.derece) + 2); ayarYaz(o, 'hedef'); } else cihazCevir(o, c);
     degisti();
   }));
-  setInterval(() => { if (document.hidden) return; ilerle(durum, 0.5); goster(); ev?.iste(); }, 500);
 
-  sahne.addEventListener('pointerenter', yukle, { once: true }); sahne.addEventListener('pointerdown', yukle, { once: true });
-  if (genis.matches && !(navigator as any).connection?.saveData) addEventListener('load', () => setTimeout(yukle, 900));
+  sahne.addEventListener('pointerenter', baslat, { once: true }); sahne.addEventListener('pointerdown', baslat, { once: true });
+  if (genis.matches && !(navigator as any).connection?.saveData) addEventListener('load', () => setTimeout(baslat, 900));
   const secili = bolum.querySelector<HTMLInputElement>('[name=mod]:checked'); if (secili && secili.value !== 'sabah') secili.dispatchEvent(new Event('change'));
-  goster();
+  izle(goster);
 </script>

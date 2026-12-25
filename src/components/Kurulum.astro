@@ -1,17 +1,64 @@
 ---
-import { metin } from '../i18n/index.js';
-const t = metin[Astro.props.dil].ana.kurulum;
+import { metin, yol } from '../i18n/index.js';
+import { ISLER, cihazListesi } from '../scripts/kurulum.js';
+import Ikon from './Ikon.astro'; import Buton from './Buton.astro';
+const { dil } = Astro.props;
+const t = metin[dil].ana.kurulum, ilk = cihazListesi(5, ['isik', 'isi', 'perde']);
+const ikon: Record<string, string> = { isik: 'lamba', isi: 'petek', perde: 'perde', guvenlik: 'kilit', enerji: 'enerji' };
 ---
-<section class="bolum" aria-labelledby="kurulum-baslik">
+<section class="bolum kurulum" aria-labelledby="kurulum-baslik" data-saat={t.saat} data-gun={t.gun}>
   <div class="kap">
-    <h2 id="kurulum-baslik">{t.baslik}</h2>
-    <ol>{t.adimlar.map((a, i) => <li><span aria-hidden="true">{i + 1}</span><div><h3>{a.ad}</h3><p class="ikincil">{a.metin}</p></div></li>)}</ol>
+    <div class="bas"><h2 id="kurulum-baslik">{t.baslik}</h2><p class="ikincil">{t.giris}</p></div>
+    <div class="duzen">
+      <form>
+        <div class="oda" role="group" aria-label={t.oda}><h3>{t.oda}</h3><div><button type="button" data-d="-1" aria-label={t.azalt}><Ikon ad="eksi" /></button><output aria-live="polite">5</output><button type="button" data-d="1" aria-label={t.artir}><Ikon ad="arti" /></button></div></div>
+        <div class="plan" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i class:list={{ var: i < 5 }}></i>)}</div>
+        <fieldset><legend>{t.isler}</legend>{ISLER.map((k, i) => <label class="is"><input class="gizli" type="checkbox" name="is" value={k} checked={i < 3} /><Ikon ad={ikon[k]} /><span>{t.is[k]}</span><b></b></label>)}</fieldset>
+      </form>
+      <div class="fis">
+        <ul>{Object.entries(t.parca).map(([k, ad]) => <li data-parca={k} hidden={!(k in ilk.l)}><span>{ad}</span><b>{ilk.l[k as 'kutu'] ?? 0}</b></li>)}</ul>
+        <dl><div><dt>{t.toplam}</dt><dd data-o="toplam">{ilk.toplam}</dd></div><div><dt>{t.sure}</dt><dd data-o="sure">{ilk.saat} {t.saat}</dd></div></dl>
+        <Buton class="randevu" href={yol('iletisim', dil)}>{t.randevu}</Buton>
+        <p class="kucuk ikincil">{t.not}</p>
+      </div>
+    </div>
+    <h3 class="surec">{t.surec}</h3>
+    <ol>{t.adimlar.map((a, i) => <li><span aria-hidden="true">{i + 1}</span><div><h4>{a.ad}</h4><p class="ikincil">{a.metin}</p></div></li>)}</ol>
   </div>
 </section>
 <style>
-  ol { display: grid; gap: var(--b6) var(--aralik); margin-top: var(--b7); }
-  li { display: flex; gap: var(--b4); }
-  span { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--sabah); font: 600 22px/1 var(--font-baslik); }
-  h3 { margin-block: 10px var(--b2); }
-  @media (min-width: 1100px) { ol { grid-template-columns: repeat(3, 1fr); } li { flex-direction: column; padding-right: var(--b6); } h3 { margin-top: 0; } }
+  .duzen { display: grid; gap: var(--b6); }
+  form { display: grid; gap: var(--b5); align-content: start; min-width: 0; }
+  .oda, .oda > div { display: flex; align-items: center; } .oda { justify-content: space-between; } .oda > div { gap: var(--b4); }
+  .oda button { display: grid; place-items: center; width: 52px; height: 52px; border: 1.5px solid var(--gece); border-radius: 50%; background: none; transition: background-color var(--hizli), color var(--hizli); } .oda button:hover { background: var(--gece); color: var(--beyaz); } .oda button:disabled { border-color: var(--pasif); background: var(--pasif); color: var(--pasif-metin); cursor: not-allowed; }
+  output { min-width: 1.2em; text-align: center; font: 600 40px/1 var(--font-baslik); }
+  .plan { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1.6fr; gap: 5px; padding: 6px; border-radius: 14px; background: var(--gece); }
+  .plan i { height: 62px; border-radius: 7px; background: var(--gece-panel); transition: background-color 320ms; } .plan i:nth-child(n + 5) { order: 1; } .plan i.var { background: var(--lamba); }
+  fieldset { min-width: 0; padding: 0; border: 0; } legend { margin-bottom: var(--b2); font: var(--h3); }
+  .is { display: flex; align-items: center; gap: var(--b3); min-height: 58px; border-bottom: 1px solid var(--cizgi); cursor: pointer; font: var(--govde-guclu); }
+  .is b { position: relative; width: 52px; height: 30px; margin-left: auto; border-radius: 15px; background: var(--kenar); transition: background-color 220ms; } .is b::before { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--beyaz); transition: translate 220ms cubic-bezier(.3, 1.4, .5, 1); }
+  .is :checked ~ b { background: var(--cini); } .is :checked ~ b::before { translate: 22px 0; } .is:has(:focus-visible) { outline: 3px solid var(--gece); outline-offset: 3px; border-radius: 8px; }
+  .fis { align-self: start; display: grid; gap: var(--b4); padding: var(--b5); border-radius: var(--r-buyuk); background: var(--aksam); }
+  .fis li { display: flex; justify-content: space-between; padding-block: 9px; border-bottom: 1px dashed rgb(22 36 63 / 0.35); } .fis li b { font-feature-settings: 'tnum'; } .fis .ikincil { color: var(--gece); }
+  .fis li.degisti b { animation: vur 420ms; } @keyframes vur { 40% { scale: 1.5; } }
+  dl { display: flex; justify-content: space-between; gap: var(--b4); } dd { margin: 0; font: 600 28px/36px var(--font-baslik); } dt { font: var(--kucuk); }
+  .surec { margin-top: var(--b8); }
+  ol { display: grid; gap: var(--b5) var(--aralik); margin-top: var(--b5); } ol li { display: flex; gap: var(--b4); } ol span { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--sabah); font: 600 19px/1 var(--font-baslik); } h4 { font: var(--govde-guclu); margin-top: 9px; }
+  @media (min-width: 1100px) { .duzen { grid-template-columns: 6fr 5fr; gap: var(--b9); } .fis { padding: var(--b6); } ol { grid-template-columns: repeat(3, 1fr); } }
 </style>
+<script>
+  import { cihazListesi } from '../scripts/kurulum.js';
+  const bolum = document.querySelector<HTMLElement>('.kurulum')!, form = bolum.querySelector('form')!, cikti = form.querySelector('output')!, dugme = [...form.querySelectorAll<HTMLButtonElement>('[data-d]')], bag = bolum.querySelector<HTMLAnchorElement>('.randevu')!, kok = bag.getAttribute('href')!;
+  let oda = 5;
+  const yaz = () => {
+    const isler = [...form.querySelectorAll<HTMLInputElement>('[name=is]:checked')].map((i) => i.value), s = cihazListesi(oda, isler);
+    cikti.textContent = String(oda); dugme[0].disabled = oda === 1; dugme[1].disabled = oda === 8;
+    form.querySelectorAll('.plan i').forEach((i, n) => i.classList.toggle('var', n < oda));
+    bolum.querySelectorAll<HTMLElement>('[data-parca]').forEach((li) => { const n = (s.l as any)[li.dataset.parca!] ?? 0, b = li.querySelector('b')!; li.hidden = !n; if (b.textContent !== String(n)) { b.textContent = String(n); li.classList.remove('degisti'); void li.offsetWidth; li.classList.add('degisti'); } });
+    bolum.querySelector('[data-o=toplam]')!.textContent = String(s.toplam);
+    bolum.querySelector('[data-o=sure]')!.textContent = s.saat <= 8 ? `${s.saat} ${bolum.dataset.saat}` : `${Math.ceil(s.saat / 8)} ${bolum.dataset.gun}`;
+    bag.href = `${kok}?oda=${oda}&is=${isler.join('.')}`;
+  };
+  dugme.forEach((b) => b.addEventListener('click', () => { oda = Math.min(8, Math.max(1, oda + Number(b.dataset.d))); yaz(); }));
+  form.addEventListener('change', yaz); form.addEventListener('submit', (e) => e.preventDefault()); yaz();
+</script>

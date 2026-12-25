@@ -13,21 +13,25 @@ const alan = (k: string) => ({ id: k, name: k, class: 'girdi', 'aria-describedby
         <h1 id="iletisim-baslik">{t.baslik}</h1><p>{t.giris}</p>
         <address><ul>{t.bilgi.map(([i, ad, v, href]) => <li><Ikon ad={i} /><div><span class="kucuk">{ad}</span>{href ? <a href={href}>{v}</a> : <span class="deger">{v}</span>}</div></li>)}</ul></address>
         <p class="kucuk">{t.saat}</p>
+        <div class="kesif"><h2>{t.kesif.baslik}</h2><ol>{t.kesif.adimlar.map(([s, m]) => <li><b>{s}</b><span>{m}</span></li>)}</ol></div>
       </div>
       <div class="kart">
-        <form novalidate data-hatalar={JSON.stringify(f.hatalar)}>
+        <form novalidate data-hatalar={JSON.stringify(f.hatalar)} data-plan={JSON.stringify({ metin: metin[dil].ana.kurulum.planMetni, is: metin[dil].ana.kurulum.is, sec: f.ziyaretYok, tamam: f.ziyaretTamam })}>
           <h2>{f.baslik}</h2>
           <p class="ozet hata" role="alert" hidden>{f.ozet}</p>
+          <p class="plan-notu tam" role="status" hidden><Ikon ad="tamam" boyut={20} />{f.planGeldi}</p>
           <div class="alan tam"><label for="ad">{f.ad}</label><input {...alan('ad')} autocomplete="name" required /><p class="hata" id="ad-hata" hidden></p></div>
           <div class="alan"><label for="posta">{f.posta}</label><input {...alan('posta')} type="email" autocomplete="email" required /><p class="hata" id="posta-hata" hidden></p></div>
           <div class="alan"><label for="telefon">{f.telefon} ({f.istege})</label><input {...alan('telefon')} type="tel" autocomplete="tel" /><p class="hata" id="telefon-hata" hidden></p></div>
           <div class="alan tam"><label for="ev">{f.ev}</label><select {...alan('ev')} required><option value="">{f.evSec}</option>{f.evler.map((e) => <option>{e}</option>)}</select><p class="hata" id="ev-hata" hidden></p></div>
           <fieldset class="tam"><legend class="etiket">{f.konu}</legend><div class="konular">{f.konular.map((k, i) => <label class="secim"><input type="checkbox" name="konu" value={k} checked={i === 0} />{k}</label>)}</div></fieldset>
+          <fieldset class="tam"><legend class="etiket">{f.ziyaret} ({f.istege})</legend><div class="gunler">{Array.from({ length: 6 }, () => <label class="gun-cip"><input class="gizli" type="radio" name="gun" /><small>&nbsp;</small><b>&nbsp;</b></label>)}</div></fieldset>
+          <fieldset class="tam"><legend class="etiket">{f.ziyaretSaat}</legend><div class="cipler">{['10', '13', '16'].map((s) => <label class="cip"><input class="gizli" type="radio" name="vakit" value={s} disabled />{s}{dil === 'tr' ? '.00' : ':00'}</label>)}</div><p class="kucuk ikincil zaman" aria-live="polite">{f.ziyaretYok}</p></fieldset>
           <div class="alan tam"><label for="mesaj">{f.mesaj}</label><textarea {...alan('mesaj')} placeholder={f.mesajIpucu} required></textarea><p class="hata" id="mesaj-hata" hidden></p></div>
           <Buton type="submit" class="tam gonder" data-bekle={f.gonderiliyor}>{f.gonder}</Buton>
           <p class="kucuk ikincil tam">{f.not}</p>
         </form>
-        <div class="tamam" tabindex="-1" hidden><span><Ikon ad="tamam" boyut={36} /></span><h2>{f.tamam}</h2><p>{f.tamamMetin}</p><Buton tur="ikincil" class="yeniden">{f.yeniden}</Buton></div>
+        <div class="tamam" tabindex="-1" hidden><span><Ikon ad="tamam" boyut={36} /></span><h2>{f.tamam}</h2><p class="zaman-tamam" hidden></p><p>{f.tamamMetin}</p><Buton tur="ikincil" class="yeniden">{f.yeniden}</Buton></div>
       </div>
     </div>
   </section>
@@ -42,9 +46,15 @@ const alan = (k: string) => ({ id: k, name: k, class: 'girdi', 'aria-describedby
   .ozet { padding: var(--b3) var(--b4); border-radius: var(--r-kontrol); background: #fbeceb; }
   fieldset { padding: 0; border: 0; min-width: 0; } .konular { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--b1); }
   select.girdi { appearance: none; padding-right: 44px; background: var(--beyaz) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316243f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E") right 14px center / 22px no-repeat; }
+  .plan-notu { display: flex; align-items: center; gap: var(--b2); padding: var(--b3) var(--b4); border-radius: var(--r-kontrol); background: var(--sabah); font: var(--kucuk-guclu); } .plan-notu :global(svg) { flex: none; }
+  .gunler { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--b2); margin-top: var(--b2); }
+  .gun-cip { display: grid; justify-items: center; min-height: 62px; padding: 8px 4px; border: 1.5px solid var(--kenar); border-radius: 12px; cursor: pointer; transition: background-color var(--hizli), border-color var(--hizli); } .gun-cip small { font: var(--kucuk); } .gun-cip b { font: 600 16px/22px var(--font-govde); white-space: nowrap; }
+  .gun-cip:hover { border-color: var(--gece); } .gun-cip:has(:checked) { background: var(--lamba); border-color: var(--gece); } .gun-cip:has(:focus-visible) { outline: 3px solid var(--gece); outline-offset: 3px; }
+  fieldset .cipler { margin-top: var(--b2); } .cip:has(:disabled) { border-color: var(--pasif); color: var(--pasif-metin); cursor: not-allowed; } .zaman { margin-top: var(--b2); }
+  .kesif { padding-top: var(--b5); border-top: 1px solid rgb(22 36 63 / 0.25); } .kesif li { display: flex; gap: var(--b4); padding-top: var(--b3); } .kesif b { flex: 0 0 64px; }
   textarea::placeholder { color: var(--pasif-metin); }
   .tamam { display: grid; gap: var(--b4); justify-items: start; align-content: center; min-height: 420px; } .tamam:focus { outline: none; } .tamam > span { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--lamba); box-shadow: 0 0 0 10px rgb(255 185 46 / 0.28); margin: 10px; }
-  @media (min-width: 640px) { .kart { padding: var(--b6); } form { grid-template-columns: 1fr 1fr; } h2, .ozet, .tam, form :global(.gonder) { grid-column: 1 / -1; } .konular { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 640px) { .kart { padding: var(--b6); } form { grid-template-columns: 1fr 1fr; } h2, .ozet, .tam, form :global(.gonder) { grid-column: 1 / -1; } .konular { grid-template-columns: repeat(4, 1fr); } .gunler { grid-template-columns: repeat(6, 1fr); } }
   @media (min-width: 1100px) { .sayfa { padding-block: var(--b7) var(--b9); --h1: 600 46px/54px var(--font-baslik); } .yazi { grid-column: 1 / span 5; } .kart { grid-column: 7 / -1; padding: var(--b7) 40px; } }
 </style>
 <script>
@@ -59,12 +69,32 @@ const alan = (k: string) => ({ id: k, name: k, class: 'girdi', 'aria-describedby
   };
   const adlar = Object.keys(KURALLAR);
   adlar.forEach((k) => { el(k).addEventListener('change', () => bak(k)); el(k).addEventListener('input', () => { if (el(k).hasAttribute('aria-invalid')) bak(k); }); });
+  // Ziyaret günü: yarından başlayarak pazar dışındaki altı gün. Cumartesi 14.00'te kapanır, 16.00 seçilemez.
+  const dil = document.documentElement.lang, P = JSON.parse(form.dataset.plan!), zaman = form.querySelector<HTMLElement>('.zaman')!, vakitler = [...form.querySelectorAll<HTMLInputElement>('[name=vakit]')];
+  const g = new Date(); g.setHours(12, 0, 0, 0);
+  form.querySelectorAll<HTMLElement>('.gun-cip').forEach((l) => {
+    do g.setDate(g.getDate() + 1); while (g.getDay() === 0);
+    const i = l.querySelector('input')!; i.value = `${g.getFullYear()}-${g.getMonth() + 1}-${g.getDate()}`; i.dataset.ad = g.toLocaleDateString(dil, { weekday: 'long', day: 'numeric', month: 'long' }); i.setAttribute('aria-label', i.dataset.ad); i.dataset.cmt = String(g.getDay() === 6);
+    l.querySelector('small')!.textContent = g.toLocaleDateString(dil, { weekday: 'short' }); l.querySelector('b')!.textContent = g.toLocaleDateString(dil, { day: 'numeric', month: 'short' });
+  });
+  const secilen = () => { const a = form.querySelector<HTMLInputElement>('[name=gun]:checked'), v = vakitler.find((x) => x.checked); return a ? P.tamam.replace('{v}', a.dataset.ad + (v ? `, ${v.parentElement!.textContent!.trim()}` : '')) : ''; };
+  const zamanYaz = () => { const a = form.querySelector<HTMLInputElement>('[name=gun]:checked'); vakitler.forEach((v) => { v.disabled = !a || (a.dataset.cmt === 'true' && v.value === '16'); if (v.disabled) v.checked = false; }); zaman.textContent = secilen() || P.sec; };
+  form.addEventListener('change', (e) => { if (['gun', 'vakit'].includes((e.target as HTMLInputElement).name)) zamanYaz(); }); zamanYaz();
+
+  // Ana sayfadaki hesaplayıcıdan gelen liste mesaja yazılır
+  const q = new URLSearchParams(location.search), oda = Number(q.get('oda')), isler = (q.get('is') ?? '').split('.').filter((k) => Object.hasOwn(P.is, k));
+  if (oda >= 1 && oda <= 8 && isler.length) {
+    el('mesaj').value = P.metin.replace('{n}', String(Math.round(oda))).replace('{l}', isler.map((k) => P.is[k].toLocaleLowerCase(dil)).join(', '));
+    const konu = [...form.querySelectorAll<HTMLInputElement>('[name=konu]')], sira = ['isik', 'isi', 'guvenlik', 'enerji']; konu.forEach((c, i) => { c.checked = isler.includes(sira[i]); });
+    form.querySelector<HTMLElement>('.plan-notu')!.hidden = false;
+  }
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const kotu = adlar.filter((k) => !bak(k)); ozet.hidden = kotu.length === 0;
     if (kotu.length) return el(kotu[0]).focus();
     gonder.disabled = true; gonder.textContent = gonder.dataset.bekle!;
+    const zt = tamam.querySelector<HTMLElement>('.zaman-tamam')!; zt.textContent = secilen(); zt.hidden = !zt.textContent;
     setTimeout(() => { form.hidden = true; tamam.hidden = false; tamam.focus(); }, 900); // demo: ağ isteği yok
   });
-  tamam.querySelector('.yeniden')!.addEventListener('click', () => { form.reset(); gonder.disabled = false; gonder.textContent = ilk; tamam.hidden = true; form.hidden = false; el('ad').focus(); });
+  tamam.querySelector('.yeniden')!.addEventListener('click', () => { form.reset(); zamanYaz(); form.querySelector<HTMLElement>('.plan-notu')!.hidden = true; gonder.disabled = false; gonder.textContent = ilk; tamam.hidden = true; form.hidden = false; el('ad').focus(); });
 </script>

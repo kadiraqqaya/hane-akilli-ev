@@ -94,7 +94,7 @@ export async function createHouse(canvas, { view = 'hero', durum = evKur('sabah'
   const bos = new CanvasTexture(document.createElement('canvas'));
   const dokuAl = async (ad) => { const t = await yukleyici.loadAsync(dokular[`../assets/ev3b/${ad}${ek}.webp`]); t.flipY = false; t.colorSpace = LinearSRGBColorSpace; t.anisotropy = 4; return t; };
   const set = {}; // kabuk ve eşya için ortak doku yuvaları
-  for (const p of ['kabuk', 'esya']) set[p] = { tS: { value: bos }, tA: { value: bos }, tG: { value: bos }, tAlt: { value: bos }, tUst: { value: bos }, olcek: { value: new Vector3(...MODLAR.map((m) => olcek[`${m}_${p}`] * (m === 'gece' ? 1.7 : 1.08))) }, olcekL: { value: new Vector2(olcek[`alt_${p}`], olcek[`ust_${p}`]) } };
+  for (const p of ['kabuk', 'esya']) set[p] = { tS: { value: bos }, tA: { value: bos }, tG: { value: bos }, tAlt: { value: bos }, tUst: { value: bos }, olcek: { value: new Vector3(...MODLAR.map((m) => olcek[`${m}_${p}`] * (m === 'gece' ? 2.5 : 1.08))) }, olcekL: { value: new Vector2(olcek[`alt_${p}`], olcek[`ust_${p}`]) } };
   const yuva = { sabah: 'tS', aksam: 'tA', gece: 'tG', alt: 'tAlt', ust: 'tUst' }, bekleyen = {};
   const dokuYukle = (k) => (bekleyen[k] ??= Promise.all(['kabuk', 'esya'].map(async (p) => { set[p][yuva[k]].value = await dokuAl(`${k}_${p}`); })).then(() => { hazir[k] = true; iste(); }));
   const hazir = {}; let kareNo = 0, gorunur = false, son = 0;
@@ -146,8 +146,10 @@ export async function createHouse(canvas, { view = 'hero', durum = evKur('sabah'
 
   // Yumuşatılmış durum: her değer hedefe doğru akar
   const V = {}, H = {}; let ilk = true, canli = false;
+  let sonMod = durum.mod; // ışığı inmemiş mod gösterilmez, inince geçilir
   const hedefle = () => {
-    MODLAR.forEach((m) => { H['m' + m] = +(durum.mod === m); });
+    if (hazir[durum.mod]) sonMod = durum.mod;
+    MODLAR.forEach((m) => { H['m' + m] = +(sonMod === m); });
     for (const o of ROOMS) {
       const d = durum.odalar[o], c = d.cihaz;
       H[o + 'i'] = d.isik / 100; H[o + 'p'] = d.perde / 100; H[o + 'k'] = +!!c.pencere; H[o + 'h'] = petek(d);
@@ -162,7 +164,7 @@ export async function createHouse(canvas, { view = 'hero', durum = evKur('sabah'
   const renkle = (m, a, b, k) => m.color.copy(kapali.set(a)).lerp(acik.set(b), k);
   const yurut = (dt, s) => {
     let fark = 0; const kare = dt * 60;
-    for (const k in H) { if (k[0] === 'm' && MODLAR.includes(k.slice(1)) && !hazir[k.slice(1)] && H[k]) { fark = 1; } const h = ilk || reduced ? 1 : 1 - (1 - (HIZ[k.at(-1)] && !k.includes('.') ? HIZ[k.at(-1)] : 0.085)) ** kare; V[k] = (V[k] ?? H[k]) + (H[k] - (V[k] ?? H[k])) * h; if (Math.abs(H[k] - V[k]) < 0.0015) V[k] = H[k]; fark += Math.abs(H[k] - V[k]); }
+    for (const k in H) { const h = ilk || reduced ? 1 : 1 - (1 - (HIZ[k.at(-1)] && !k.includes('.') ? HIZ[k.at(-1)] : 0.085)) ** kare; V[k] = (V[k] ?? H[k]) + (H[k] - (V[k] ?? H[k])) * h; if (Math.abs(H[k] - V[k]) < 0.0015) V[k] = H[k]; fark += Math.abs(H[k] - V[k]); }
     ortak.mod.value.set(V.msabah, V.maksam, V.mgece); P.set(0, 0, 0); MODLAR.forEach((m) => { P.x += LOOK[m].pos[0] * V['m' + m]; P.y += LOOK[m].pos[1] * V['m' + m]; P.z += LOOK[m].pos[2] * V['m' + m]; });
     sun.position.copy(P); kar(sun.color, 'sun'); sun.intensity = sayi('sunI'); kar(hemi.color, 'sky'); kar(hemi.groundColor, 'ground'); hemi.intensity = sayi('hemi'); kar(cam.color, 'cam'); kar(ortak.gok.value, 'sky'); renderer.toneMappingExposure = sayi('exp');
     const gz = 0.5 + 0.5 * V.mgece, titre = V['salon.tv'] ? 0.86 + 0.14 * Math.sin(s * 2.3) * Math.sin(s * 5.1) : 0;

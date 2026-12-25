@@ -1,6 +1,8 @@
 # Hane: akıllı ev sitesi
 
-Hane, ışığı, ısıyı, güvenliği ve enerjiyi tek sistemde toplayan kurgusal bir akıllı ev markasıdır. Site, Grafik Animasyon 1 finalindeki arayüz tasarımının çalışan sürümüdür. Ana sayfadaki ev gerçek zamanlı 3B bir kesit makettir: sabah, akşam ve gece modlarına geçer, odalara tıklayınca lambalar yanar.
+Hane, ışığı, ısıyı, güvenliği ve enerjiyi tek sistemde toplayan kurgusal bir akıllı ev markasıdır. Site, Grafik Animasyon 1 finalindeki arayüz tasarımının çalışan sürümüdür. Ana sayfadaki ev gerçek zamanlı 3B bir kesit makettir: sabah, akşam ve gece modlarına geçer; odalara girilip kalorifer, ışık, perde, pencere ve cihazlar tek tek yönetilir.
+
+Ev Blender'da kodla modellendi (`araclar/blender/ev.py`), ışığı dokulara pişirildi. Sayfadaki bütün bölümler aynı durumu paylaşır (`src/scripts/home-state.js`, `src/scripts/ev-kontrol.js`): kural kurucuda denenen kural evde çalışır, yapılan her iş ev günlüğüne yazılır. Tek bir 3B tuval vardır, kaydırdıkça görünen bölüme taşınır.
 
 **Canlı adres:** https://kadiraqqaya.github.io/hane-akilli-ev/
 
