@@ -20,6 +20,7 @@ const yerlestir = () => {
   if (!ev || !aktif) return;
   const s = aktif;
   if (tuval.parentElement !== s.yuva) s.yuva.append(tuval);
+  ev.dokun(s.kok, { tekParmak: s.ad !== 'gun' }); // gün bölümünde tek parmak hep sayfayı kaydırır
   s.gir(ev);
   requestAnimationFrame(() => requestAnimationFrame(() => { if (aktif === s) s.kok.classList.add('canli'); }));
 };

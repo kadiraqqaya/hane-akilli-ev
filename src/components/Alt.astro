@@ -21,6 +21,7 @@ const t = metin[dil];
   li a, li span { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration: none; }
   li a:hover { text-decoration: underline; }
   .not { padding-top: var(--b5); border-top: 1px solid var(--gece-panel); color: var(--cizgi); max-width: none; }
+  @media (max-width: 999px) { .ic { gap: var(--b5); } nav ul { display: grid; grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1000px) {
     .ic { grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .tanim { grid-column: span 4; } nav { grid-column: span 2; } section { grid-column: span 4; }

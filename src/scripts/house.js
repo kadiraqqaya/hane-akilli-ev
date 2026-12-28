@@ -191,6 +191,9 @@ export async function createHouse(canvas, { view = 'hero', durum = evKur('sabah'
   // Kamera: odalar arasında yumuşak uçuş
   const kam = { pos: new Vector3(), at: new Vector3(), fov: 32 }, bas = { pos: new Vector3(), at: new Vector3(), fov: 32 }; let gor = VIEWS[view], ad = view, ucus = 1, sure = 1.5;
   let yaw = 0, pitch = 0, yawH = 0, pitchH = 0, kayma = 0, kaymaH = 0, fareX = 0, fareY = 0;
+  // Parmakla yakınlaştırma: z büyütme, x ve y piksel cinsinden kayma, taban sahnenin kendi büyütmesi
+  const yakin = { z: 1, x: 0, y: 0, taban: 1 }, yakinH = { z: 1, x: 0, y: 0, taban: 1 }, EN_YAKIN = 4;
+  const yakinKur = (z, x, y) => { const w = canvas.clientWidth, h = canvas.clientHeight, s = (v, u) => Math.max(-u, Math.min(u, v)); yakinH.z = Math.max(1, Math.min(EN_YAKIN, z)); yakinH.x = s(x, ((yakinH.z - 1) * w) / 2); yakinH.y = s(y, ((yakinH.z - 1) * h) / 2); iste(); };
   const goster = (v) => { kam.pos.set(...v.pos); kam.at.set(...v.at); kam.fov = v.fov; }; goster(gor);
   const e3 = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const yerles = (dt) => {
@@ -199,8 +202,9 @@ export async function createHouse(canvas, { view = 'hero', durum = evKur('sabah'
     const off = kam.pos.clone().sub(kam.at), hero = ad === 'hero' || ad === 'cati' || ad === 'garaj'; const en = camera.aspect;
     off.multiplyScalar(hero ? Math.max(1, 1.5 / en) : Math.max(1, 1.18 / en)).applyAxisAngle(new Vector3(0, 1, 0), yaw + fareX * (hero ? 0.03 : 0.05)); off.y += pitch * (hero ? 6 : 1.4) - fareY * (hero ? 0.25 : 0.12);
     camera.position.copy(kam.at).add(off); camera.fov = kam.fov; camera.lookAt(kam.at);
-    const w = canvas.clientWidth, h = canvas.clientHeight; const ky = hero || kayma < 1 ? 0 : 42 * Math.min(1, kayma / 200); if (Math.abs(kayma) > 0.5) camera.setViewOffset(w, h, kayma, ky, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix();
-    return (1 - ucus) + Math.abs(yawH - yaw) + Math.abs(pitchH - pitch) + Math.abs(kaymaH - kayma) * 0.01;
+    const w = canvas.clientWidth, h = canvas.clientHeight; const ky = hero || kayma < 1 ? 0 : 42 * Math.min(1, kayma / 200); const ky2 = reduced ? 1 : 1 - 0.7 ** (dt * 60); let yf = 0; for (const a in yakin) { const f = yakinH[a] - yakin[a]; yakin[a] = Math.abs(f) < 0.001 ? yakinH[a] : yakin[a] + f * ky2; yf += Math.abs(f) * (a === 'x' || a === 'y' ? 0.01 : 1); }
+    camera.zoom = yakin.z * yakin.taban; const ox = kayma + yakin.x, oy = ky + yakin.y; if (Math.abs(ox) > 0.5 || Math.abs(oy) > 0.5) camera.setViewOffset(w, h, ox, oy, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix();
+    return (1 - ucus) + Math.abs(yawH - yaw) + Math.abs(pitchH - pitch) + Math.abs(kaymaH - kayma) * 0.01 + yf;
   };
   gorunur = true;
   const ciz = (z) => {
@@ -214,24 +218,47 @@ export async function createHouse(canvas, { view = 'hero', durum = evKur('sabah'
   new ResizeObserver(boyutla).observe(canvas); new IntersectionObserver(([x]) => { gorunur = x.isIntersecting; son = 0; iste(); }).observe(canvas); boyutla();
 
   // Dokunma: odaya veya cihaza en yakın nokta
+  let b = null; const buyuk = () => yakinH.z > 1.02;
   if (interactive) {
-    let b = null; const isin = new Raycaster();
+    const isin = new Raycaster();
     const oda = (p) => (p.z < -2.4 || p.z > 2.6 || p.x < -6.2 || p.x > 5.1 ? null : p.y > 2.92 ? (p.y > 5.7 ? null : p.x < -2 ? 'yatak' : p.x < 1.3 ? 'calisma' : null) : p.x < -1.2 ? 'salon' : p.x < 2.6 ? 'mutfak' : 'banyo');
     const vur = (e) => { const k = canvas.getBoundingClientRect(); isin.setFromCamera(new Vector2(((e.clientX - k.left) / k.width) * 2 - 1, 1 - ((e.clientY - k.top) / k.height) * 2), camera); const h = isin.intersectObject(ev3b, true).find((x) => !x.object.material.uniforms?.guc); return h && oda(h.point); };
     canvas.addEventListener('pointerdown', (e) => { b = { x: e.clientX, y: e.clientY, yaw: yawH, pitch: pitchH, git: false }; });
     addEventListener('pointermove', (e) => {
       if (!b) { if (e.pointerType === 'mouse' && !reduced && gorunur) { fareX = e.clientX / innerWidth - 0.5; fareY = e.clientY / innerHeight - 0.5; iste(); } return; }
-      const dx = e.clientX - b.x, dy = e.clientY - b.y; if (Math.abs(dx) + Math.abs(dy) > 6) b.git = true; if (!b.git) return;
+      const dx = e.clientX - b.x, dy = e.clientY - b.y; if (Math.abs(dx) + Math.abs(dy) > 6) b.git = true; if (!b.git || (e.pointerType === 'touch' && canvas.dataset.kaydir)) return;
       const s = ad === 'hero' ? 0.75 : 0.32; yawH = Math.max(-s, Math.min(s * 0.6, b.yaw - dx * 0.0035)); if (e.pointerType === 'mouse') pitchH = Math.max(-0.8, Math.min(1, b.pitch + dy * 0.004)); iste();
     });
     let bakilan = null; canvas.addEventListener('pointermove', (e) => { if (b || ad !== 'hero' || e.pointerType !== 'mouse') return; const o = vur(e); if (o !== bakilan) { bakilan = o; canvas.style.cursor = o ? 'pointer' : 'grab'; } });
     addEventListener('pointercancel', () => { b = null; });
     addEventListener('pointerup', (e) => { if (b && !b.git && ad === 'hero') { const o = vur(e); if (o) onOda?.(o); } b = null; });
   }
-  const git = (v, { kay, aninda } = {}) => { bas.pos.copy(kam.pos); bas.at.copy(kam.at); bas.fov = kam.fov; gor = VIEWS[v]; ad = v; ucus = reduced || aninda ? 1 : 0; if (ucus) goster(gor); yawH = pitchH = 0; if (kay !== undefined) kaymaH = kay; if (aninda) { yaw = pitch = 0; kayma = kaymaH; } canvas.style.cursor = 'grab'; iste(); };
+  // İki parmak yakınlaştırır ve kaydırır. Yakınken tek parmak evi kaydırır, uzakken sayfa kayar.
+  const bagli = new WeakSet();
+  const dokun = (kok, { tekParmak = true } = {}) => {
+    if (bagli.has(kok)) return; bagli.add(kok); let iki = null, tek = null;
+    const yer = (t) => { const k = canvas.getBoundingClientRect(); return [t.clientX - k.left - k.width / 2, t.clientY - k.top - k.height / 2]; };
+    const olc = ([p, q]) => { const [a, c] = yer(p), [d, f] = yer(q); return { u: Math.max(20, Math.hypot(a - d, c - f)), x: (a + d) / 2, y: (c + f) / 2 }; };
+    const kilit = () => { const k = tekParmak && buyuk(); kok.style.touchAction = k ? 'none' : ''; if (k) canvas.dataset.kaydir = '1'; else delete canvas.dataset.kaydir; };
+    const dur = (e) => e.cancelable && e.preventDefault();
+    const basla = (e) => {
+      const L = [...e.touches]; tek = iki = null; kilit();
+      if (L.length === 2 && L.every((t) => kok.contains(t.target))) { dur(e); b = null; const o = olc(L); iki = { u: o.u, z: yakinH.z, nx: (o.x + kaymaH + yakinH.x) / yakinH.z, ny: (o.y + yakinH.y) / yakinH.z }; }
+      else if (L.length === 1 && tekParmak && buyuk()) tek = { x: L[0].clientX, y: L[0].clientY, px: yakinH.x, py: yakinH.y };
+    };
+    kok.addEventListener('touchstart', basla, { passive: false });
+    kok.addEventListener('touchmove', (e) => {
+      if (iki && e.touches.length === 2) { dur(e); const o = olc([...e.touches]), z = Math.max(1, Math.min(EN_YAKIN, (iki.z * o.u) / iki.u)); yakinKur(z, iki.nx * z - o.x - kaymaH, iki.ny * z - o.y); kilit(); }
+      else if (tek && e.touches.length === 1) { dur(e); const t = e.touches[0]; yakinKur(yakinH.z, tek.px - t.clientX + tek.x, tek.py - t.clientY + tek.y); }
+    }, { passive: false });
+    for (const n of ['touchend', 'touchcancel']) kok.addEventListener(n, (e) => { if (yakinH.z < 1.06) yakinKur(1, 0, 0); basla(e); });
+    kok.addEventListener('gesturestart', (e) => e.preventDefault()); // iOS sayfa yakınlaştırması
+    kok.addEventListener('ev-git', kilit);
+  };
+  const git = (v, { kay, aninda, taban = 1 } = {}) => { yakinKur(1, 0, 0); yakinH.taban = taban; if (aninda) Object.assign(yakin, yakinH); canvas.dispatchEvent(new Event('ev-git', { bubbles: true })); bas.pos.copy(kam.pos); bas.at.copy(kam.at); bas.fov = kam.fov; gor = VIEWS[v]; ad = v; ucus = reduced || aninda ? 1 : 0; if (ucus) goster(gor); yawH = pitchH = 0; if (kay !== undefined) kaymaH = kay; if (aninda) { yaw = pitch = 0; kayma = kaymaH; } canvas.style.cursor = 'grab'; iste(); };
   if (!kucuk || !interactive) setTimeout(() => MODLAR.forEach(dokuYukle), interactive ? 1500 : 0);
   return {
-    git, iste, kaydir: (k) => { kaymaH = k; iste(); },
+    git, iste, dokun, kaydir: (k) => { kaymaH = k; iste(); },
     async guncelle(d) { durum = d; await dokuYukle(d.mod); iste(); },
     async snap(v, d) { durum = d; await dokuYukle(d.mod); git(v, { aninda: true, kay: 0 }); hedefle(); ilk = true; boyutla(); },
   };

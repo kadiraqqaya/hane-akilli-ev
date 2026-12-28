@@ -75,6 +75,7 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   .set { display: flex; align-items: center; justify-content: space-between; gap: var(--b3); margin-top: var(--b4); padding-top: var(--b4); border-top: 1px solid var(--oluk); } .set p { min-width: 0; font: var(--kucuk-guclu); } .set small { display: block; font: 400 13px/18px var(--font-govde); color: var(--kart-ikincil); } .set :global(.buton) { flex: none; min-height: 48px; padding: 8px 14px; white-space: nowrap; }
   .kahraman { --kart: var(--beyaz); --kart-metin: var(--gece); --kart-ikincil: var(--metin-ikincil); --oluk: #dbe3ea; --kutu: var(--sis); position: relative; isolation: isolate; overflow: hidden; background: var(--gok, var(--sabah)); color: var(--gok-metin, var(--gece)); padding-bottom: var(--b6); transition: background-color var(--gun), color var(--gun); }
   :global(html[data-mod='gece']) .kahraman { --kart: var(--gece-panel); --kart-metin: var(--beyaz); --kart-ikincil: #c3cfe2; --oluk: #40557f; --kutu: #2c4370; --odak: var(--lamba); }
+  .kahraman { touch-action: pan-y; } .oda-sec { touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
   .sahne { position: relative; aspect-ratio: 1; margin-top: var(--b2); }
   .sahne picture { display: contents; }
   .sahne .kare { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -164,10 +165,10 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   @media (max-width: 1099px) {
     .kahraman { display: flex; flex-direction: column; } .yazi-kap { order: -1; } .alt-kap { order: 1; } .panel-kap { order: 2; } .panel { margin-top: var(--b5); }
     .kahraman:not([data-gorunum='ev']) .yazi-kap, .kahraman:not([data-gorunum='ev']) .olcum, .kahraman:not([data-gorunum='ev']) .durum { display: none; }
-    .etiket-oda b { display: none; } .etiket-oda { padding: 3px; } .etiket-oda span { background: none; }
-    .nokta { scale: 0.86; }
+    .etiket-oda b { display: none; } .etiket-oda { min-height: 28px; padding: 0; font-size: 13px; } .etiket-oda span { background: none; }
+    .nokta { width: 40px; height: 40px; }
   }
-  @media (max-width: 639px) { .sahne { aspect-ratio: 1.25; } .sahne .kare { object-fit: cover; } }
+  @media (max-width: 639px) { .sahne { aspect-ratio: 1.25; overflow: hidden; } .kahraman[data-gorunum='ev'] .sahne { aspect-ratio: 1.5; } .sahne .kare { object-fit: cover; scale: 1.14; } }
   @media (min-width: 640px) and (max-width: 1099px) { .sahne { aspect-ratio: 1.5; } }
   @media (min-width: 1100px) {
     .kahraman { height: clamp(600px, calc(100svh - 88px), 900px); padding: 0; }
@@ -229,13 +230,20 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   const ETIKET: any = { salon: [-4.3, 2.5, 1.9], mutfak: [0.5, 0.35, 2.1], banyo: [3.8, 2.45, 1.9], yatak: [-4.3, 5.42, 1.9], calisma: [-0.3, 3.25, 1.9] };
   const yerlestir = (gor: string, iz: (p: number[]) => number[], N: any) => {
     if (gor === 'hero') tum('.etiket-oda').forEach((e) => { const [x, y] = iz(ETIKET[e.dataset.git!]); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; });
-    else tum('[data-nokta]').forEach((e) => { const ait = e.dataset.nokta!.startsWith(gor + '.'); e.classList.toggle('gorunur', ait); if (ait) { const [x, y] = iz(N[e.dataset.nokta!]); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } });
+    else {
+      const L: { e: HTMLElement; x: number; y: number }[] = [];
+      tum('[data-nokta]').forEach((e) => { const ait = e.dataset.nokta!.startsWith(gor + '.'); e.classList.toggle('gorunur', ait); if (ait) { const [x, y] = iz(N[e.dataset.nokta!]); L.push({ e, x, y }); } });
+      // Telefonda üst üste binen düğmeler birbirini iter
+      if (!genis.matches) for (let t = 0; t < 12; t++) L.forEach((a, i) => L.slice(i + 1).forEach((b) => { const dx = b.x - a.x || 0.1, dy = b.y - a.y, u = Math.hypot(dx, dy), it = (42 - u) / 2; if (it > 0) { a.x -= (dx / u) * it; a.y -= (dy / u) * it; b.x += (dx / u) * it; b.y += (dy / u) * it; } }));
+      L.forEach(({ e, x, y }) => { e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; });
+    }
   };
 
   // Three.js ve model yalnızca gerektiğinde iner; o ana kadar aynı kadrajdan alınmış görsel görünür.
   const baslat = () => { const y = bolum.querySelector<HTMLElement>('.yukleme')!, z = setTimeout(() => { y.hidden = false; }, 600); yukle().finally(() => { clearTimeout(z); y.hidden = true; }); };
   sahneEkle('ana', { bolum, kok: sahne, yuva: sahne.querySelector('.ev-yuva'), canliDurum: true, kare: yerlestir, oda: (o: string) => git(o), gir: (e: any) => { ev = e; e.guncelle(durum); kamera(true); } });
-  const kamera = (aninda = false) => aktifAd() === 'ana' && ev?.git(gorunum === 'ev' ? 'hero' : gorunum, { kay: genis.matches ? (gorunum === 'ev' ? -Math.min(300, innerWidth * 0.175) : 215) : 0, aninda });
+  const dar = matchMedia('(max-width: 639px)'); // telefonda ev kadrajı doldurur, görseldeki büyütmeyle aynı
+  const kamera = (aninda = false) => aktifAd() === 'ana' && ev?.git(gorunum === 'ev' ? 'hero' : gorunum, { kay: genis.matches ? (gorunum === 'ev' ? -Math.min(300, innerWidth * 0.175) : 215) : 0, aninda, taban: gorunum === 'ev' && dar.matches ? 1.14 : 1 });
   function git(o: string) {
     if (o === gorunum) return; gorunum = o; bolum.dataset.gorunum = o; baslat();
     tum('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== o; });
@@ -265,6 +273,8 @@ const noktalar = ROOMS.flatMap((o) => ['isik', 'petek', ...(PERDELI.includes(o) 
   }));
 
   sahne.addEventListener('pointerenter', baslat, { once: true }); sahne.addEventListener('pointerdown', baslat, { once: true });
+  // Telefonda ilk dokunuş veya kaydırmayla ev inmeye başlar, parmakla yakınlaştırma beklemeden çalışır
+  if (!genis.matches && !(navigator as any).connection?.saveData) for (const n of ['touchstart', 'scroll']) addEventListener(n, () => yukle(), { once: true, passive: true });
   if (genis.matches && !(navigator as any).connection?.saveData) addEventListener('load', () => setTimeout(baslat, 900));
   const secili = bolum.querySelector<HTMLInputElement>('[name=mod]:checked'); if (secili && secili.value !== 'sabah') secili.dispatchEvent(new Event('change'));
   izle(goster);

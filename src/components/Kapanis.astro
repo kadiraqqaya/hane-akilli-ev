@@ -15,6 +15,7 @@ const { dil, baslik, metin, buton, alt } = Astro.props;
   .kapanis { background: var(--gece-panel); color: var(--beyaz); padding-block: var(--b8) 0; overflow: hidden; }
   .yazi { display: grid; gap: var(--b5); justify-items: start; }
   .kapanis :global(.ev) { width: 100%; }
+  @media (max-width: 1099px) { .kapanis :global(.ev) { aspect-ratio: 1.75; object-fit: cover; } }
   @media (min-width: 1100px) {
     .kapanis { padding-block: var(--b7) var(--b5); }
     .yazi { grid-column: 1 / span 5; align-self: center; }

@@ -8,7 +8,7 @@ const { id, dil, hemen = false, baslik: B = 'h3' } = Astro.props;
 const u = metin[dil].urun[id], m = metin[dil].magaza, { fiyat, grup } = (URUNLER as any)[id];
 ---
 <article class="urun" data-id={id} data-grup={grup} data-fiyat={fiyat}>
-  <div class:list={['foto', grup]}><Picture src={gorsel(id)} alt="" widths={[300, 450, 600]} sizes="(min-width: 1100px) 282px, (min-width: 640px) 45vw, 88vw" formats={['avif']} fallbackFormat="webp" loading={hemen ? 'eager' : 'lazy'} /></div>
+  <div class:list={['foto', grup]}><Picture src={gorsel(id)} alt="" widths={[300, 450, 600]} sizes="(min-width: 1100px) 282px, 45vw" formats={['avif']} fallbackFormat="webp" loading={hemen ? 'eager' : 'lazy'} /></div>
   <B class="ad"><a href={yol('urunler', dil, id)}>{u.ad}</a></B>
   <p class="ikincil">{u.kisa}</p>
   <div class="alt"><b>{tl(fiyat, dil)}</b><Buton tur="ikincil" data-ekle={JSON.stringify({ [id]: 1 })} aria-label={`${m.ekle}: ${u.ad}`}>{m.ekle}</Buton></div>
@@ -21,4 +21,8 @@ const u = metin[dil].urun[id], m = metin[dil].magaza, { fiyat, grup } = (URUNLER
   p { margin-block: var(--b1) var(--b4); font: var(--kucuk); }
   .alt { display: flex; align-items: center; justify-content: space-between; gap: var(--b2); margin-top: auto; } .alt b { font: 600 20px/28px var(--font-govde); white-space: nowrap; }
   .alt :global(.buton) { position: relative; z-index: 1; min-height: 44px; padding: 8px 14px; font: var(--kucuk-guclu); white-space: nowrap; }
+  @media (max-width: 639px) {
+    .ad { margin-top: var(--b3); font-size: 17px; line-height: 22px; } p { margin-bottom: var(--b3); font-size: 14px; line-height: 19px; }
+    .alt { flex-direction: column; align-items: stretch; } .alt b { font-size: 18px; line-height: 24px; }
+  }
 </style>

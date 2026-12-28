@@ -2,6 +2,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
+/* Sayfa yana kaymaz; art arda dokunmak sayfayı yakınlaştırmaz (iki parmakla yakınlaştırma metinlerde açık kalır) */
+html, body { overflow-x: clip; }
+html, a, button, label, input, select, summary { touch-action: manipulation; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 100px; }
 body { font: var(--govde); color: var(--gece); background: var(--beyaz); font-synthesis: none; overflow-wrap: break-word; }
 img, svg, canvas { display: block; max-width: 100%; }
@@ -53,6 +56,7 @@ select.girdi { appearance: none; padding-right: 44px; background: var(--beyaz) u
 }
 
 /* 3B evin gezdiği sahneler */
+:has(> .ev-yuva) { touch-action: pan-y; }
 .ev-yuva, .ev-tuval { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ev-tuval { touch-action: pan-y; cursor: grab; } .ev-tuval:active { cursor: grabbing; }
 .ev-yuva { opacity: 0; transition: opacity 350ms; } .canli .ev-yuva { opacity: 1; }
@@ -68,6 +72,6 @@ select.girdi { appearance: none; padding-right: 44px; background: var(--beyaz) u
 @media (min-width: 1100px) { .bas { grid-template-columns: repeat(12, minmax(0, 1fr)); } .bas > h2 { grid-column: 1 / span 7; } .bas > p { grid-column: 8 / -1; align-self: end; } }
 
 /* Ürün ızgarası */
-.urun-izgara { display: grid; gap: var(--b7) var(--aralik); }
-@media (min-width: 640px) { .urun-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.urun-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--b6) 14px; }
+@media (min-width: 640px) { .urun-izgara { gap: var(--b7) var(--aralik); } }
 @media (min-width: 1100px) { .urun-izgara { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
