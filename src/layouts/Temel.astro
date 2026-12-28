@@ -9,7 +9,7 @@ const { sayfa, dil, mod, sema, urun, seo } = Astro.props;
 const t = metin[dil];
 const { baslik, aciklama } = seo ?? t.seo[sayfa];
 const tam = (p: string) => new URL(p, Astro.site).href;
-const kurum = { '@type': 'Organization', '@id': tam(yol('ana', 'tr')) + '#hane', name: 'Hane', url: tam(yol('ana', 'tr')), logo: tam(dosya('favicon.svg')), description: t.alt.aciklama };
+const kurum = { '@type': 'Organization', '@id': tam(yol('ana', 'tr')) + '#sahane', name: 'şaHANE', url: tam(yol('ana', 'tr')), logo: tam(dosya('favicon.svg')), description: t.alt.aciklama };
 const grafik = { '@context': 'https://schema.org', '@graph': [kurum, { '@type': 'WebPage', url: tam(yol(sayfa, dil, urun)), name: baslik, description: aciklama, inLanguage: dil, publisher: { '@id': kurum['@id'] } }, ...(sema ? [sema] : [])] };
 ---
 <!doctype html>
@@ -22,7 +22,7 @@ const grafik = { '@context': 'https://schema.org', '@graph': [kurum, { '@type': 
     <link rel="canonical" href={tam(yol(sayfa, dil, urun))} />
     <link rel="alternate" hreflang="tr" href={tam(yol(sayfa, 'tr', urun))} /><link rel="alternate" hreflang="en" href={tam(yol(sayfa, 'en', urun))} /><link rel="alternate" hreflang="x-default" href={tam(yol(sayfa, 'tr', urun))} />
   </Fragment>}
-  <meta property="og:type" content="website" /><meta property="og:site_name" content="Hane" /><meta property="og:locale" content={t.og} />
+  <meta property="og:type" content="website" /><meta property="og:site_name" content="şaHANE" /><meta property="og:locale" content={t.og} />
   <meta property="og:title" content={baslik} /><meta property="og:description" content={aciklama} /><meta property="og:url" content={tam(yol(sayfa, dil, urun))} />
   <meta property="og:image" content={tam(dosya(`og-${dil}.jpg`))} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={t.ana.evAlt} />
   <meta name="twitter:card" content="summary_large_image" />

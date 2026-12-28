@@ -1,10 +1,10 @@
-# Hane: akıllı ev sitesi
+# şaHANE: akıllı ev sitesi
 
-Hane, akıllı ev ürünleri satan ve montajını yapan kurgusal bir markadır. Site, Grafik Animasyon 1 finalindeki arayüz tasarımının çalışan sürümüdür. Ana sayfadaki ev gerçek zamanlı 3B bir kesit makettir: ziyaretçi odalara girip kalorifer, ışık, perde, pencere ve cihazları dener, sonra o odanın ürünlerini sepete ekler.
+şaHANE, akıllı ev ürünleri satan ve montajını yapan kurgusal bir markadır. Site, Grafik Animasyon 1 finalindeki arayüz tasarımının çalışan sürümüdür. Ana sayfadaki ev gerçek zamanlı 3B bir kesit makettir: ziyaretçi odalara girip kalorifer, ışık, perde, pencere ve cihazları dener, sonra o odanın ürünlerini sepete ekler.
 
 Ev Blender'da kodla modellendi (`araclar/blender/ev.py`, ürün görselleri `urunler.py`), ışığı dokulara pişirildi. Sayfadaki bütün bölümler aynı durumu paylaşır (`src/scripts/home-state.js`, `src/scripts/ev-kontrol.js`): seçilen paket evde çalışır, odadaki ürünler sepete eklenir. Tek bir 3B tuval vardır, kaydırdıkça görünen bölüme taşınır.
 
-**Canlı adres:** https://hane-akilli-ev.vercel.app/
+**Canlı adres:** https://sahane-akilli-ev.vercel.app/
 
 ## Özellikler
 
@@ -66,6 +66,6 @@ Lighthouse, mobil ayar, canlı site (26 Aralık 2026): performans, erişilebilir
 - Yazı tipi: Mona Sans (GitHub, SIL Open Font License)
 - Ev ve ürün modelleri: `araclar/blender/` içindeki betiklerle Blender'da bu proje için üretildi
 - İkonlar ve logo: proje için SVG olarak çizildi
-- Hane, ürünler, fiyatlar ve iletişim bilgileri kurgusaldır; satış yapılmaz
+- şaHANE, ürünler, fiyatlar ve iletişim bilgileri kurgusaldır; satış yapılmaz
 
 Geliştirmede yapay zekâ araçlarından yararlanıldı.

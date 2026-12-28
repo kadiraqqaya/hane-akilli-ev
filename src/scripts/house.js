@@ -1,4 +1,4 @@
-// Hane'nin 3B evi. Model ve ışık Blender'da hazırlanır (araclar/blender/ev.py):
+// şaHANE'nin 3B evi. Model ve ışık Blender'da hazırlanır (araclar/blender/ev.py):
 // sabit parçaların ışığı dokuya pişirilmiştir, burada günün saatine ve lambalara göre karıştırılır.
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, DirectionalLight, DoubleSide, Group, HemisphereLight,
@@ -72,7 +72,7 @@ const tvCiz = (g, w, h, s) => {
   g.fillStyle = '#f4f0e4'; for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(x + i * 70, h * 0.83, 66, 26, 6); g.fill(); }
   g.fillStyle = '#ffb92e'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) g.fillRect(x + 8 + i * 70 + j * 14, h * 0.83 + 7, 9, 8);
 };
-// Monitör: Hane'nin kendi enerji ekranı
+// Monitör: şaHANE'nin kendi enerji ekranı
 const monCiz = (g, w, h, s) => {
   g.fillStyle = '#16243f'; g.fillRect(0, 0, w, h); g.fillStyle = '#22355a'; g.fillRect(0, 0, 90, h);
   g.fillStyle = '#ffb92e'; g.beginPath(); g.roundRect(24, 24, 42, 42, 10); g.fill();

@@ -1,6 +1,6 @@
 // Sepet yalnızca bu tarayıcıda saklanır. Sayfadaki her parça buradan okur, değişince haber alır.
 import { gecerliMi, sepetHesap } from './urunler.js';
-const ANAHTAR = 'hane-sepet', EN_COK = 20, okuyan = new Set();
+const ANAHTAR = 'sahane-sepet', EN_COK = 20, okuyan = new Set();
 const oku = () => { try { const v = JSON.parse(localStorage.getItem(ANAHTAR) ?? '{}'); return Object.fromEntries(Object.entries(v ?? {}).filter(([k, n]) => gecerliMi(k) && Number.isInteger(n) && n > 0 && n <= EN_COK)); } catch { return {}; } };
 export let sepet = oku();
 export const para = (n) => `${n.toLocaleString(document.documentElement.lang)} TL`;

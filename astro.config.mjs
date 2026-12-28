@@ -8,7 +8,7 @@ const sahneSayfasi = {
 
 // Vercel kök adreste yayınlar; alt klasörde yayın için SITE_BASE verilir.
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://hane-akilli-ev.vercel.app',
+  site: process.env.SITE_URL ?? 'https://sahane-akilli-ev.vercel.app',
   base: process.env.SITE_BASE ?? '/',
   trailingSlash: 'always',
   integrations: [sahneSayfasi],

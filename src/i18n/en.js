@@ -2,16 +2,16 @@ export default {
   dil: 'en', og: 'en_US', atla: 'Skip to content',
   menu: { ana: 'Home', urunler: 'Products', paketler: 'Packages', enerji: 'Savings', iletisim: 'Contact', ac: 'Open menu', kapat: 'Close menu', ad: 'Main menu', dil: 'Language', randevu: 'Free home visit' },
   seo: {
-    ana: { baslik: 'Hane: Smart home products and installation', aciklama: 'Smart switches, radiator valves, locks and curtain motors. Try them in a 3D house, choose a package and let Hane install it.' },
-    urunler: { baslik: 'Smart home products and prices | Hane', aciklama: 'Hub, switch relay, thermostat, radiator valve, smart lock and sensors. See the prices and check whether your own devices will work.' },
-    paketler: { baslik: 'Smart home packages with installation | Hane', aciklama: 'Compare the Light, Comfort and Whole Home packages or build your own by number of rooms. Installation is included in every package.' },
-    enerji: { baslik: 'Energy management and savings calculator | Hane', aciklama: 'See what each device at home uses, compare it with your solar output and estimate how much you could take off your monthly bill.' },
-    iletisim: { baslik: 'Book a home visit and contact | Hane', aciklama: 'Ask the Hane team for a free home visit. We walk through your home and work out together which devices would really help.' },
-    yok: { baslik: 'Page not found | Hane', aciklama: 'We could not find the page you were looking for. Go back to the home page or get in touch with Hane.' },
+    ana: { baslik: 'şaHANE: Smart home products and installation', aciklama: 'Smart switches, radiator valves, locks and curtain motors. Try them in a 3D house, choose a package and let şaHANE install it.' },
+    urunler: { baslik: 'Smart home products and prices | şaHANE', aciklama: 'Hub, switch relay, thermostat, radiator valve, smart lock and sensors. See the prices and check whether your own devices will work.' },
+    paketler: { baslik: 'Smart home packages with installation | şaHANE', aciklama: 'Compare the Light, Comfort and Whole Home packages or build your own by number of rooms. Installation is included in every package.' },
+    enerji: { baslik: 'Energy management and savings calculator | şaHANE', aciklama: 'See what each device at home uses, compare it with your solar output and estimate how much you could take off your monthly bill.' },
+    iletisim: { baslik: 'Book a home visit and contact | şaHANE', aciklama: 'Ask the şaHANE team for a free home visit. We walk through your home and work out together which devices would really help.' },
+    yok: { baslik: 'Page not found | şaHANE', aciklama: 'We could not find the page you were looking for. Go back to the home page or get in touch with şaHANE.' },
   },
   ana: {
-    baslik: 'We make your home smart in a day',
-    giris: 'We sell smart devices for lights, heating, curtains and locks, and we install them too. Click a room and try before you buy.',
+    baslik: 'We make your home şaHANE in a day',
+    giris: '“Şahane” is Turkish for wonderful, “hane” for home. We sell and install smart lights, heating, curtains and locks. Click a room and try before you buy.',
     fiyat: 'From {v} for a three-bedroom home, installed', paketGor: 'See packages', urunGor: 'Browse products', odaSeti: 'What the {o} needs', enerjiLink: 'Estimate savings',
     evAlt: 'Cutaway model of a two-storey house: living room and kitchen below, bedroom and study above, solar panels on the roof',
     modAd: 'Time of day', isikAd: 'Lights', isikIpucu: 'Tap a room to switch its lamp.',
@@ -31,7 +31,7 @@ export default {
       olcum: { guc: 'Using now', gunes: 'Solar output', ic: 'Average indoors' },
     },
     gun: {
-      baslik: 'A day in the house', giris: 'Scroll to see what the house does from morning to night.', yaptik: 'What Hane did', urun: 'The product behind it', guc: 'Using', gunes: 'Solar', saatler: 'Steps of the day',
+      baslik: 'A day in the house', giris: 'Scroll to see what the house does from morning to night.', yaptik: 'What şaHANE did', urun: 'The product behind it', guc: 'Using', gunes: 'Solar', saatler: 'Steps of the day',
       adimlar: [
         { saat: '06:50', ad: 'Ten minutes before the alarm', metin: 'The bedroom curtain opens slowly. Daylight wakes you before the alarm does.', is: [['perde', 'Curtain opened over ten minutes'], ['petek', 'Room warmed from 19 to 21 degrees']], kw: 0.5, gunes: 0.2 },
         { saat: '07:15', ad: 'Coffee is ready as you come down', metin: 'A motion sensor notices you leaving the bedroom. The kitchen light and the coffee machine start right then.', is: [['kahve', 'Coffee machine started'], ['lamba', 'Kitchen light on at 80%']], kw: 1.6, gunes: 0.6 },
@@ -53,7 +53,7 @@ export default {
       ],
     },
     kurulum: {
-      baslik: 'Build your own package', giris: 'Choose your rooms and the jobs you want. Products, installation and the total price appear right away.', oda: 'Number of rooms', azalt: 'One room fewer', artir: 'One room more', isler: 'What should Hane manage?', is: { isik: 'Light', isi: 'Heat', perde: 'Curtains', guvenlik: 'Security', enerji: 'Energy metering' },
+      baslik: 'Build your own package', giris: 'Choose your rooms and the jobs you want. Products, installation and the total price appear right away.', oda: 'Number of rooms', azalt: 'One room fewer', artir: 'One room more', isler: 'What should şaHANE manage?', is: { isik: 'Light', isi: 'Heat', perde: 'Curtains', guvenlik: 'Security', enerji: 'Energy metering' },
       toplam: 'Total devices', sure: 'Installation time', saat: 'hours', gun: 'days', urunler: 'Products', montaj: 'Installation', tutar: 'Total', ekle: 'Add all to basket', not: 'The list assumes an average home. The free visit gives the exact number, so you never buy too many.',
       surec: 'Installation day',
       adimlar: [
@@ -62,15 +62,15 @@ export default {
         { ad: 'We set it up together', metin: 'We build your first rules with you and call a week later to adjust them.' },
       ],
     },
-    kapanis: { baslik: 'Let’s turn the lights on together', metin: 'Let us visit for free and tell you what would really help and what it would cost.', alt: 'Model house at night with its rooms lit' },
+    kapanis: { baslik: 'No excuses, just a şaHANE home', metin: 'Let us visit for free and tell you what would really help and what it would cost.', alt: 'Model house at night with its rooms lit' },
   },
   enerji: {
     baslik: 'See where your bill comes from',
-    giris: 'Hane measures the current in your fuse box, splits it by device, and moves heavy loads to the hours when the sun is strong and the rate is low.',
+    giris: 'şaHANE measures the current in your fuse box, splits it by device, and moves heavy loads to the hours when the sun is strong and the rate is low.',
     alt: 'Roof with solar panels and terrace seen from above',
     hesap: {
-      baslik: 'How much could you save?', giris: 'Choose your total monthly electricity and gas bill, then tick what Hane should manage.',
-      fatura: 'Total monthly bill', secenek: 'What should Hane manage?',
+      baslik: 'How much could you save?', giris: 'Choose your total monthly electricity and gas bill, then tick what şaHANE should manage.',
+      fatura: 'Total monthly bill', secenek: 'What should şaHANE manage?',
       kalemler: [['isitma', 'Heating', 14], ['isik', 'Lighting', 4], ['bekleme', 'Standby power', 5], ['gunes', 'Rooftop solar', 28]],
       aylik: 'Estimated monthly saving', yillik: 'Per year', yeni: 'Your new bill', para: 'TL',
       not: 'The rates are sample values chosen for this project. Real savings depend on insulation and how you use your home.',
@@ -105,7 +105,7 @@ export default {
   iletisim: {
     baslik: 'Let’s walk through your home and see what it needs',
     giris: 'Fill in the form and we will call within one working day to agree a time. A visit takes about 45 minutes.',
-    bilgi: [['telefon', 'Phone', '+90 242 000 00 00', 'tel:+902420000000'], ['posta', 'Email', 'merhaba@hane.example', 'mailto:merhaba@hane.example'], ['konum', 'Address', 'Örnek Mahallesi, Işık Sokak No: 12, Konyaaltı, Antalya', '']],
+    bilgi: [['telefon', 'Phone', '+90 242 000 00 00', 'tel:+902420000000'], ['posta', 'Email', 'merhaba@sahane.example', 'mailto:merhaba@sahane.example'], ['konum', 'Address', 'Örnek Mahallesi, Işık Sokak No: 12, Konyaaltı, Antalya', '']],
     saat: 'Weekdays 09:00–18:00, Saturday 10:00–14:00',
     kesif: { baslik: 'What happens at the visit?', adimlar: [['5 min', 'We meet and ask about your daily routine.'], ['25 min', 'We look at the rooms, the fuse box and the boiler.'], ['15 min', 'We write the device list and the price at your table.']] },
     form: {
@@ -117,6 +117,6 @@ export default {
       ozet: 'Some fields need attention. Fix the marked ones.', tamam: 'Visit requested', tamamSiparis: 'Order received', tamamMetin: 'A real company would call you now. This is a demo, so nothing was sent and no payment was taken.', siparis: 'Complete your order', siparisGonder: 'Place order', siparisNot: 'You pay on installation day, once the devices are working.', duzenle: 'Edit basket', yeniden: 'Write a new request',
     },
   },
-  yok: { baslik: 'Nobody’s in this room', metin: 'The page you wanted has moved or never existed. Switch on the light and find your way out.', yak: 'Switch on the light', sondur: 'Switch off the light', don: 'Back to the home page', alt: 'A living room at night' },
-  alt: { aciklama: 'Smart home products, installation and support. Sold in Antalya, installed in your home.', sayfalar: 'Pages', iletisim: 'Contact', not: 'Hane is a fictional brand; products and prices are samples and nothing is sold. Final project for Web Design Fundamentals, Akdeniz University, 2026.' },
+  yok: { baslik: 'No page, and no excuse', metin: 'Nobody’s in this room. The page you wanted has moved or never existed. Switch on the light and find your way out.', yak: 'Switch on the light', sondur: 'Switch off the light', don: 'Back to the home page', alt: 'A living room at night' },
+  alt: { aciklama: 'Smart home products, installation and support. Sold in Antalya, installed in your home.', sayfalar: 'Pages', iletisim: 'Contact', not: 'şaHANE is a fictional brand; products and prices are samples and nothing is sold. Final project for Web Design Fundamentals, Akdeniz University, 2026.' },
 };

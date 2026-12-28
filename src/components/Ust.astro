@@ -6,7 +6,7 @@ const m = metin[dil].menu, s = metin[dil].magaza.sepet;
 ---
 <header class="ust">
   <div class="kap satir">
-    <a class="marka" href={yol('ana', dil)} aria-label={`Hane, ${m.ana}`}><Logo /></a>
+    <a class="marka" href={yol('ana', dil)} aria-label={`şaHANE, ${m.ana}`}><Logo /></a>
     <nav class="genis" aria-label={m.ad}>
       <ul>{linkler.map((l) => <li><a href={yol(l, dil)} aria-current={l === sayfa ? 'page' : undefined}>{m[l]}</a></li>)}</ul>
     </nav>
@@ -18,7 +18,7 @@ const m = metin[dil].menu, s = metin[dil].magaza.sepet;
 <dialog id="mobil-menu" class="koyu" aria-label={m.ad}>
   <div class="cekmece">
     <div class="satir">
-      <a class="marka" href={yol('ana', dil)} aria-label={`Hane, ${m.ana}`}><Logo /></a>
+      <a class="marka" href={yol('ana', dil)} aria-label={`şaHANE, ${m.ana}`}><Logo /></a>
       <button class="kapat" type="button" aria-label={m.kapat}><Ikon ad="kapat" boyut={28} /></button>
     </div>
     <nav aria-label={m.ad}>

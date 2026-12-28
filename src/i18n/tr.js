@@ -2,15 +2,15 @@ export default {
   dil: 'tr', og: 'tr_TR', atla: 'İçeriğe geç',
   menu: { ana: 'Ana sayfa', urunler: 'Ürünler', paketler: 'Paketler', enerji: 'Tasarruf', iletisim: 'İletişim', ac: 'Menüyü aç', kapat: 'Menüyü kapat', ad: 'Ana menü', dil: 'Dil seçimi', randevu: 'Ücretsiz keşif' },
   seo: {
-    ana: { baslik: 'Hane: Akıllı ev ürünleri ve montajı', aciklama: 'Akıllı anahtar, petek vanası, kilit ve perde motoru. Üç boyutlu evde deneyin, paketinizi seçin, montajını Hane yapsın.' },
-    urunler: { baslik: 'Akıllı ev ürünleri ve fiyatları | Hane', aciklama: 'Merkez kutu, anahtar rölesi, termostat, petek vanası, akıllı kilit ve sensörler. Fiyatları görün, evdeki cihazınızla uyumunu kontrol edin.' },
-    paketler: { baslik: 'Akıllı ev paketleri, montaj dahil | Hane', aciklama: 'Işık, Konfor ve Tam Ev paketlerini karşılaştırın ya da oda sayınıza göre kendi paketinizi çıkarın. Paketlerde montaj fiyata dahildir.' },
-    enerji: { baslik: 'Enerji yönetimi ve tasarruf hesabı | Hane', aciklama: 'Evinizdeki tüketimi cihaz cihaz görün, güneş üretimiyle karşılaştırın ve aylık faturanızdan ne kadar tasarruf edebileceğinizi hesaplayın.' },
-    iletisim: { baslik: 'Keşif randevusu ve iletişim | Hane', aciklama: 'Hane ekibinden ücretsiz keşif randevusu isteyin. Evinizi gezelim, hangi cihazların gerçekten işe yarayacağını birlikte belirleyelim.' },
-    yok: { baslik: 'Sayfa bulunamadı | Hane', aciklama: 'Aradığınız sayfa bulunamadı. Ana sayfaya dönebilir veya Hane ile iletişime geçebilirsiniz.' },
+    ana: { baslik: 'şaHANE: Akıllı ev ürünleri ve montajı', aciklama: 'Akıllı anahtar, petek vanası, kilit ve perde motoru. Üç boyutlu evde deneyin, paketinizi seçin, montajını şaHANE yapsın.' },
+    urunler: { baslik: 'Akıllı ev ürünleri ve fiyatları | şaHANE', aciklama: 'Merkez kutu, anahtar rölesi, termostat, petek vanası, akıllı kilit ve sensörler. Fiyatları görün, evdeki cihazınızla uyumunu kontrol edin.' },
+    paketler: { baslik: 'Akıllı ev paketleri, montaj dahil | şaHANE', aciklama: 'Işık, Konfor ve Tam Ev paketlerini karşılaştırın ya da oda sayınıza göre kendi paketinizi çıkarın. Paketlerde montaj fiyata dahildir.' },
+    enerji: { baslik: 'Enerji yönetimi ve tasarruf hesabı | şaHANE', aciklama: 'Evinizdeki tüketimi cihaz cihaz görün, güneş üretimiyle karşılaştırın ve aylık faturanızdan ne kadar tasarruf edebileceğinizi hesaplayın.' },
+    iletisim: { baslik: 'Keşif randevusu ve iletişim | şaHANE', aciklama: 'şaHANE ekibinden ücretsiz keşif randevusu isteyin. Evinizi gezelim, hangi cihazların gerçekten işe yarayacağını birlikte belirleyelim.' },
+    yok: { baslik: 'Sayfa bulunamadı | şaHANE', aciklama: 'Aradığınız sayfa bulunamadı. Ana sayfaya dönebilir veya şaHANE ile iletişime geçebilirsiniz.' },
   },
   ana: {
-    baslik: 'Evinizi bir günde akıllı yapıyoruz',
+    baslik: 'Evinizi bir günde şaHANE yapıyoruz',
     giris: 'Işık, kalorifer, perde ve kilit için akıllı cihazlar satıyor, montajını da yapıyoruz. Bir odaya tıklayın, almadan önce deneyin.',
     fiyat: '3+1 ev için {v}’den, montaj dahil', paketGor: 'Paketleri gör', urunGor: 'Ürünlere bak', odaSeti: '{o} için gerekenler', enerjiLink: 'Tasarrufu hesapla',
     evAlt: 'İki katlı bir evin kesit maketi: altta salon ve mutfak, üstte yatak ve çalışma odası, çatıda güneş panelleri',
@@ -31,7 +31,7 @@ export default {
       olcum: { guc: 'Anlık tüketim', gunes: 'Güneş üretimi', ic: 'Ev ortalaması' },
     },
     gun: {
-      baslik: 'Evin bir günü', giris: 'Kaydırın, evin sabahtan geceye ne yaptığını izleyin.', yaptik: 'Hane ne yaptı?', urun: 'Bunu yapan ürün', guc: 'Tüketim', gunes: 'Güneş', saatler: 'Günün adımları',
+      baslik: 'Evin bir günü', giris: 'Kaydırın, evin sabahtan geceye ne yaptığını izleyin.', yaptik: 'şaHANE ne yaptı?', urun: 'Bunu yapan ürün', guc: 'Tüketim', gunes: 'Güneş', saatler: 'Günün adımları',
       adimlar: [
         { saat: '06.50', ad: 'Alarmdan on dakika önce', metin: 'Yatak odasının perdesi yavaşça açılır. Gün ışığı sizi alarmdan önce uyandırır.', is: [['perde', 'Perde on dakikada açıldı'], ['petek', 'Oda 19 dereceden 21’e çıktı']], kw: 0.5, gunes: 0.2 },
         { saat: '07.15', ad: 'Kahve siz inerken hazır', metin: 'Yatak odasından çıktığınızı hareket sensörü anlar. Mutfağın ışığı ve kahve makinesi o an çalışır.', is: [['kahve', 'Kahve makinesi başladı'], ['lamba', 'Mutfak ışığı %80 yandı']], kw: 1.6, gunes: 0.6 },
@@ -53,7 +53,7 @@ export default {
       ],
     },
     kurulum: {
-      baslik: 'Kendi paketinizi çıkarın', giris: 'Oda sayınızı ve istediğiniz işleri seçin. Ürünler, montaj ve toplam fiyat hemen çıksın.', oda: 'Oda sayısı', azalt: 'Bir oda azalt', artir: 'Bir oda artır', isler: 'Hane neyi yönetsin?', is: { isik: 'Işık', isi: 'Isı', perde: 'Perde', guvenlik: 'Güvenlik', enerji: 'Enerji ölçümü' },
+      baslik: 'Kendi paketinizi çıkarın', giris: 'Oda sayınızı ve istediğiniz işleri seçin. Ürünler, montaj ve toplam fiyat hemen çıksın.', oda: 'Oda sayısı', azalt: 'Bir oda azalt', artir: 'Bir oda artır', isler: 'şaHANE neyi yönetsin?', is: { isik: 'Işık', isi: 'Isı', perde: 'Perde', guvenlik: 'Güvenlik', enerji: 'Enerji ölçümü' },
       toplam: 'Toplam cihaz', sure: 'Kurulum süresi', saat: 'saat', gun: 'gün', urunler: 'Ürünler', montaj: 'Montaj', tutar: 'Toplam', ekle: 'Hepsini sepete ekle', not: 'Liste ortalama bir ev içindir. Kesin sayı ücretsiz keşifte belli olur, fazla ürünü almazsınız.',
       surec: 'Kurulum günü',
       adimlar: [
@@ -62,15 +62,15 @@ export default {
         { ad: 'Birlikte ayarlarız', metin: 'İlk kurallarınızı sizinle kurar, bir hafta sonra arayıp düzeltiriz.' },
       ],
     },
-    kapanis: { baslik: 'Işıkları birlikte açalım', metin: 'Evinizi ücretsiz gezelim, neyin gerçekten işe yarayacağını ve kaç lira tutacağını söyleyelim.', alt: 'Gece karanlığında, odalarının ışığı yanan ev maketi' },
+    kapanis: { baslik: 'baHANE yok, şaHANE var', metin: 'Evinizi ücretsiz gezelim, neyin gerçekten işe yarayacağını ve kaç lira tutacağını söyleyelim.', alt: 'Gece karanlığında, odalarının ışığı yanan ev maketi' },
   },
   enerji: {
     baslik: 'Faturanın nereden geldiğini görün',
-    giris: 'Hane panodaki akımı ölçer, tüketimi cihazlara ayırır ve büyük yükleri güneşin bol, tarifenin ucuz olduğu saate kaydırır.',
+    giris: 'şaHANE panodaki akımı ölçer, tüketimi cihazlara ayırır ve büyük yükleri güneşin bol, tarifenin ucuz olduğu saate kaydırır.',
     alt: 'Güneş panelleri olan çatının ve terasın yukarıdan görünümü',
     hesap: {
-      baslik: 'Ne kadar tasarruf edersiniz?', giris: 'Aylık elektrik ve gaz faturanızın toplamını seçin, sonra Hane’nin yöneteceği işleri işaretleyin.',
-      fatura: 'Aylık toplam fatura', secenek: 'Hane neyi yönetsin?',
+      baslik: 'Ne kadar tasarruf edersiniz?', giris: 'Aylık elektrik ve gaz faturanızın toplamını seçin, sonra şaHANE’nin yöneteceği işleri işaretleyin.',
+      fatura: 'Aylık toplam fatura', secenek: 'şaHANE neyi yönetsin?',
       kalemler: [['isitma', 'Isıtma', 14], ['isik', 'Aydınlatma', 4], ['bekleme', 'Bekleme tüketimi', 5], ['gunes', 'Çatıda güneş paneli', 28]],
       aylik: 'Aylık tahmini tasarruf', yillik: 'Yılda', yeni: 'Yeni faturanız', para: 'TL',
       not: 'Oranlar bu proje için seçilmiş örnek değerlerdir. Gerçek tasarruf evin yalıtımına ve kullanımına göre değişir.',
@@ -105,7 +105,7 @@ export default {
   iletisim: {
     baslik: 'Evinizi gezelim, ne gerektiğine birlikte bakalım',
     giris: 'Formu doldurun, bir iş günü içinde arayıp keşif saatini kararlaştıralım. Keşif yaklaşık 45 dakika sürer.',
-    bilgi: [['telefon', 'Telefon', '0242 000 00 00', 'tel:+902420000000'], ['posta', 'E-posta', 'merhaba@hane.example', 'mailto:merhaba@hane.example'], ['konum', 'Adres', 'Örnek Mahallesi, Işık Sokak No: 12, Konyaaltı, Antalya', '']],
+    bilgi: [['telefon', 'Telefon', '0242 000 00 00', 'tel:+902420000000'], ['posta', 'E-posta', 'merhaba@sahane.example', 'mailto:merhaba@sahane.example'], ['konum', 'Adres', 'Örnek Mahallesi, Işık Sokak No: 12, Konyaaltı, Antalya', '']],
     saat: 'Hafta içi 09.00–18.00, cumartesi 10.00–14.00',
     kesif: { baslik: 'Keşifte ne olur?', adimlar: [['5 dk', 'Tanışırız, günlük düzeninizi sorarız.'], ['25 dk', 'Odaları, panoyu ve kombiyi gezeriz.'], ['15 dk', 'Cihaz listesini ve fiyatı masada çıkarırız.']] },
     form: {
@@ -117,6 +117,6 @@ export default {
       ozet: 'Bazı alanlar eksik. İşaretli alanları düzeltin.', tamam: 'Keşif isteğiniz alındı', tamamSiparis: 'Siparişiniz alındı', tamamMetin: 'Gerçek bir şirkette şimdi sizi arardık. Bu bir demo olduğu için bilgi gönderilmedi, ödeme alınmadı.', siparis: 'Siparişi tamamla', siparisGonder: 'Siparişi ver', siparisNot: 'Ödemeyi montaj günü, cihazlar çalışınca yaparsınız.', duzenle: 'Sepeti düzenle', yeniden: 'Yeni istek yaz',
     },
   },
-  yok: { baslik: 'Bu odada kimse yok', metin: 'Aradığınız sayfa taşınmış veya hiç olmamış olabilir. Işığı yakıp çıkışı bulabilirsiniz.', yak: 'Işığı yak', sondur: 'Işığı söndür', don: 'Ana sayfaya dön', alt: 'Gece vakti bir salon' },
-  alt: { aciklama: 'Akıllı ev ürünleri, montaj ve destek. Antalya’da satıyor, evinizde kuruyoruz.', sayfalar: 'Sayfalar', iletisim: 'İletişim', not: 'Hane kurgusal bir markadır; ürünler ve fiyatlar örnektir, satış yapılmaz. Akdeniz Üniversitesi Web Tasarımının Temelleri dersi final projesi, 2026.' },
+  yok: { baslik: 'Sayfa yok, baHANEmiz de yok', metin: 'Bu odada kimse yok. Aradığınız sayfa taşınmış veya hiç olmamış olabilir. Işığı yakıp çıkışı bulabilirsiniz.', yak: 'Işığı yak', sondur: 'Işığı söndür', don: 'Ana sayfaya dön', alt: 'Gece vakti bir salon' },
+  alt: { aciklama: 'Akıllı ev ürünleri, montaj ve destek. Antalya’da satıyor, evinizde kuruyoruz.', sayfalar: 'Sayfalar', iletisim: 'İletişim', not: 'şaHANE kurgusal bir markadır; ürünler ve fiyatlar örnektir, satış yapılmaz. Akdeniz Üniversitesi Web Tasarımının Temelleri dersi final projesi, 2026.' },
 };

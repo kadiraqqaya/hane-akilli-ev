@@ -4,7 +4,7 @@ const s = [['Ana sayfa', '/', ['3B ev ve oda paneli', 'Güvenceler', 'En çok al
 ---
 <Pafta baslik="Site haritası">
   <h1>Site haritası</h1><p>Ana menüde beş sayfa var; sepet her sayfadan açılır, bulunamayan adresler özel 404 sayfasına düşer. Her sayfanın Türkçe ve İngilizce sürümü aynı yapıyı kullanır; dil düğmesi ziyaretçiyi aynı sayfada tutar.</p>
-  <section class="agac"><div class="kok"><b>Hane</b><span>TR ve EN</span></div><div class="dik"></div><div class="yatay"></div>
+  <section class="agac"><div class="kok"><b>şaHANE</b><span>TR ve EN</span></div><div class="dik"></div><div class="yatay"></div>
     <ul>{s.map(([a, u, l]) => <li><div class="dal"></div><div class="sayfa"><b>{a}</b><span>{u}</span></div>{l.map((x) => <div class="alt"><i></i><span>{x}</span></div>)}</li>)}</ul><p class="ek"><b>Her sayfada</b><span>Sepet, dil seçimi, ücretsiz keşif düğmesi, footer</span></p><p class="ek"><b>404</b><span>Işık anahtarı, ana sayfaya dönüş</span></p></section>
   <section class="yollar"><h2>Kullanıcının izlediği yol</h2><ol>{['Ana sayfada evi dener', 'Ürün ya da paket seçer', 'Sepette toplamı görür', 'Formla siparişi tamamlar'].map((x, i) => <li><b>{i + 1}</b><span>{x}</span></li>)}</ol></section>
 </Pafta>

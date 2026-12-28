@@ -10,9 +10,9 @@ const t = metin[dil], m = t.magaza, d = m.detay, u = t.urun[id], { fiyat, grup }
 const paketler = Object.entries(PAKETLER).filter(([, p]) => id in p.icerik);
 const hepsi = Object.keys(URUNLER).filter((x) => x !== id), benzer = [...hepsi.filter((x) => (URUNLER as any)[x].grup === grup), ...hepsi.filter((x) => (URUNLER as any)[x].grup !== grup)].slice(0, 4);
 const foto = await getImage({ src: gorsel(id), width: 900, format: 'webp' }), tam = (p: string) => new URL(p, Astro.site).href;
-const sema = { '@type': 'Product', name: u.ad, description: u.metin, image: tam(foto.src), brand: { '@type': 'Brand', name: 'Hane' }, offers: { '@type': 'Offer', price: fiyat, priceCurrency: 'TRY', url: tam(yol('urunler', dil, id)) } };
+const sema = { '@type': 'Product', name: u.ad, description: u.metin, image: tam(foto.src), brand: { '@type': 'Brand', name: 'şaHANE' }, offers: { '@type': 'Offer', price: fiyat, priceCurrency: 'TRY', url: tam(yol('urunler', dil, id)) } };
 ---
-<Temel sayfa="urunler" {dil} urun={id} {sema} seo={{ baslik: `${u.ad}: ${tl(fiyat, dil)} | Hane`, aciklama: `${u.kisa} ${u.metin}`.slice(0, 157).replace(/\s\S*$/, '…') }}>
+<Temel sayfa="urunler" {dil} urun={id} {sema} seo={{ baslik: `${u.ad}: ${tl(fiyat, dil)} | şaHANE`, aciklama: `${u.kisa} ${u.metin}`.slice(0, 157).replace(/\s\S*$/, '…') }}>
   <article class="kap detay" data-urun={id} data-ad={u.ad} data-ekle-yazi={m.ekle}>
     <nav aria-label={d.yol}><ol><li><a href={yol('urunler', dil)}>{t.menu.urunler}</a></li><li aria-current="page">{u.ad}</li></ol></nav>
     <div class="ust">
