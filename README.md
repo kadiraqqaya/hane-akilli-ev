@@ -59,7 +59,7 @@ Tasarım dosyaları (`web.psd`, `mobil.psd`, `stil_rehberi.psd`) Grafik Animasyo
 
 ## Ölçümler
 
-Lighthouse, mobil ayar, canlı site (26 Aralık 2026): performans, erişilebilirlik, en iyi uygulamalar ve SEO altı sayfada da 100.
+Lighthouse, mobil ayar, canlı site (28 Aralık 2026): performans, erişilebilirlik, en iyi uygulamalar ve SEO altı sayfada da 100.
 
 ## Kaynaklar
 
